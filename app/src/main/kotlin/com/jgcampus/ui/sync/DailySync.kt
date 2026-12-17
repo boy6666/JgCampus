@@ -19,6 +19,7 @@ import com.jgcampus.data.model.computeGradeStats
 import com.jgcampus.data.model.usableFor
 import com.jgcampus.data.net.JgException
 import com.jgcampus.data.net.isNetworkError
+import com.jgcampus.core.logic.AdjustDiff
 import com.jgcampus.core.logic.WeekResolver
 import com.jgcampus.ui.exams.ExamPageCache
 import com.jgcampus.ui.schedule.SchedulePageCache
@@ -61,6 +62,9 @@ object DailySync {
 
     /** 本次同步发生变化的数据种类；非空即提示一次，由课表页消费后清空 */
     val changed = mutableStateOf<List<String>>(emptyList())
+
+    /** 调课变化摘要（AdjustDiff 产物）：课表页提示条消费，点按查看/关闭后清空 */
+    val adjustSummaries = mutableStateOf<List<String>>(emptyList())
 
     private var job: Job? = null
     private var started = false
@@ -139,6 +143,7 @@ object DailySync {
         phase.value = SyncPhase.Idle
         prompt.value = null
         changed.value = emptyList()
+        adjustSummaries.value = emptyList()
     }
 
     private suspend fun run(app: JgApplication, cachedFirst: Semester?, today: LocalDate) {
@@ -187,6 +192,7 @@ object DailySync {
         syncExams(app, sem, today, changes)
         syncGrades(app, sem, today, changes)
         syncCurrentWeek(app)
+        syncAdjust(app, changes)
         if (changes.isNotEmpty()) changed.value = changes
         // 整趟走完才记「今天已跑完」。考试/成绩接口失败已被 runCatching 吞掉、也算走完——
         // 它们不能把门控永远卡在「没同步过」（旧实现每次打开都重跑）。
@@ -312,6 +318,23 @@ object DailySync {
         ) ?: return
         // 每次校正都落盘：日期供 UI 灰字「周次更新于 X」展示
         runCatching { app.store.saveCurrentWeek(resolved, LocalDate.now()) }
+    }
+
+    /**
+     * 调停补课同步（规格 v1.1 Task 3.3，静默降级）：抓取 → 与基线 diff →
+     * 变化进 changes（「调课」）+ [adjustSummaries]（课表页提示条）。
+     * 首基线（本地无记录）不提示全量；每次成功抓取都刷新基线（记录消失是常态）。
+     * 取数失败静默：调课不是可操作数据，后台轮询（Task 3.4）会再补。
+     */
+    private suspend fun syncAdjust(app: JgApplication, changes: MutableList<String>) {
+        val newRecords = runCatching { app.client.fetchAdjust() }.getOrNull() ?: return
+        val baseline = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+        val summaries = AdjustDiff.compute(baseline, newRecords)
+        runCatching { app.store.saveAdjustBaseline(newRecords) }
+        if (summaries.isNotEmpty()) {
+            changes.add("调课")
+            adjustSummaries.value = summaries
+        }
     }
 
     /** 零请求路径仍然要把「学期选择」列表补全（磁盘上只有取过数的学期有文件，比服务器给的少） */

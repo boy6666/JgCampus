@@ -441,10 +441,30 @@ fun ScheduleScreen(
     // 课程详情对话框的选中课程与所在日期（ScheduleGrid 点击回调提升；"全部"页日期为 null）
     var detailCourse by remember { mutableStateOf<com.jgcampus.data.model.Course?>(null) }
     var detailDate by remember { mutableStateOf<LocalDate?>(null) }
+    // 调课变化明细对话框（Task 3.3）：提示条与 overlay 对话框共用，声明在函数体作用域
+    var showAdjustDialog by remember { mutableStateOf(false) }
 
     ScreenScaffold(
         // 页面自己的玻璃浮层（对话框等，主窗口坐标；全局「更多」菜单由外壳提供）
         overlay = {
+        // 调课变化明细（Task 3.3）：提示条点按展开，关闭即消费掉摘要
+        GlassDialog(
+            visible = showAdjustDialog,
+            onDismissRequest = { showAdjustDialog = false; DailySync.adjustSummaries.value = emptyList() },
+            title = "调课变化",
+            textString = DailySync.adjustSummaries.value.take(5).joinToString("\n") +
+                if (DailySync.adjustSummaries.value.size > 5) "\n…等 ${DailySync.adjustSummaries.value.size} 条变化" else "",
+            confirmText = "知道了",
+            onConfirm = {
+                showAdjustDialog = false
+                DailySync.adjustSummaries.value = emptyList()
+            },
+            dismissText = null,
+            onDismiss = {
+                showAdjustDialog = false
+                DailySync.adjustSummaries.value = emptyList()
+            },
+        )
         // 每日同步发现数据变了：玻璃对话框（原来的 Toast 会被切页销毁、也压不住底栏）
         GlassDialog(
             visible = pendingChanges.isNotEmpty(),
@@ -681,6 +701,13 @@ fun ScheduleScreen(
                 // HolidayAdjustCalendar 离线表驱动，不联网；周次来自首页免登录校正（DailySync）。
                 // 与「数据有更新」对话框互不相干；壁纸模式下提高不透明度保证可读。
                 HolidayWeekBanner(app = app)
+                // 调课变化提示条（Task 3.3）：DailySync diff 摘要，点按展开明细
+                if (DailySync.adjustSummaries.value.isNotEmpty()) {
+                    AdjustChangeBanner(
+                        count = DailySync.adjustSummaries.value.size,
+                        onClick = { Haptics.tap(); showAdjustDialog = true },
+                    )
+                }
 
                 // 离线不再有页内横幅：当日同步失败只由底栏那颗「同步失败」芯片说明，
                 // 点它才展开说明对话框（避免横幅与芯片同时出现）。

@@ -83,4 +83,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // kotlin.test 断言（与 core 一致）；框架自动落到 junit4
     testImplementation(kotlin("test"))
+    // org.json 在 JVM 单测里是 Android 桩（not mocked），用真实实现替换
+    testImplementation("org.json:json:20240303")
 }

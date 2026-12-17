@@ -70,6 +70,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val lastSyncDay = stringPreferencesKey("last_sync_day")
         val authCurrentWeek = intPreferencesKey("auth_current_week")
         val authCurrentWeekDate = stringPreferencesKey("auth_current_week_date")
+        val adjustBaseline = stringPreferencesKey("adjust_baseline_json")
         val splashAd = booleanPreferencesKey("splash_ad")
     }
 
@@ -218,6 +219,16 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
             it[K.authCurrentWeek] = week
             it[K.authCurrentWeekDate] = correctedOn.toString()
         }
+    }
+
+    // ---- 调停补课基线（规格 v1.1 Task 3.3，diff 的旧侧） ----
+
+    suspend fun loadAdjustBaseline(): List<com.jgcampus.core.model.AdjustRecord> =
+        prefs()[K.adjustBaseline]?.let { com.jgcampus.data.model.AdjustBaselineCodec.fromJson(it) }
+            ?: emptyList()
+
+    suspend fun saveAdjustBaseline(records: List<com.jgcampus.core.model.AdjustRecord>) {
+        update { it[K.adjustBaseline] = com.jgcampus.data.model.AdjustBaselineCodec.toJson(records) }
     }
 
     // ---- 课程颜色映射缓存 ----
