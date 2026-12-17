@@ -9,6 +9,8 @@
     <!-- 玻璃组件交互触感 -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 调课变化后台通知（API 33+ 运行时授权；未授权时应用内提示条仍可用） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name="com.jgcampus.JgApplication"

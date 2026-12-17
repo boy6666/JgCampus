@@ -41,6 +41,8 @@ class JgApplication : Application() {
         // 教务客户端：cookie 持久化到应用私有目录，重启可复用会话
         jw = JwClient(FileCookieJar(applicationContext))
         client = JgClient(jw)
+        // 调停补课后台轮询（2h 周期；KEEP 沿用既有计时）
+        com.jgcampus.sync.AdjustPollWorker.schedule(this)
     }
 
     companion object {

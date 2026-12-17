@@ -68,6 +68,9 @@ dependencies {
     // 二维码渲染（扫码登录）
     implementation("com.google.zxing:core:3.5.3")
 
+    // 后台调度（调课轮询 / 晨间课程通知）
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+
     // 液态玻璃效果库（Kotlin 2.4.10 编译的 KMP 库，minSdk 21）
     implementation("io.github.kyant0:backdrop:2.0.1")
     // backdrop 以 implementation 发布 shapes（Capsule 等形状），需显式引入
