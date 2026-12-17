@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -67,6 +68,8 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val themeMode = stringPreferencesKey("theme_mode")
         val tabletUi = booleanPreferencesKey("tablet_ui")
         val lastSyncDay = stringPreferencesKey("last_sync_day")
+        val authCurrentWeek = intPreferencesKey("auth_current_week")
+        val authCurrentWeekDate = stringPreferencesKey("auth_current_week_date")
         val splashAd = booleanPreferencesKey("splash_ad")
     }
 
@@ -199,6 +202,22 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     suspend fun saveLastSyncDay(day: String) {
         update { it[K.lastSyncDay] = day }
+    }
+
+    // ---- 权威周次缓存（首页「本学期第N周」，规格 v1.1 §2.2） ----
+
+    /** 返回 (周次, 最近校正日期)；无缓存或数据损坏返回 null。 */
+    suspend fun loadCurrentWeek(): Pair<Int, java.time.LocalDate>? {
+        val week = prefs()[K.authCurrentWeek] ?: return null
+        val date = prefs()[K.authCurrentWeekDate] ?: return null
+        return runCatching { week to java.time.LocalDate.parse(date) }.getOrNull()
+    }
+
+    suspend fun saveCurrentWeek(week: Int, correctedOn: java.time.LocalDate) {
+        update {
+            it[K.authCurrentWeek] = week
+            it[K.authCurrentWeekDate] = correctedOn.toString()
+        }
     }
 
     // ---- 课程颜色映射缓存 ----

@@ -1,7 +1,9 @@
 package com.jgcampus.data.net
 
 import com.jgcampus.JgApplication
+import com.jgcampus.core.logic.WeekResolver
 import com.jgcampus.core.net.JwClient
+import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.JwParser
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.model.ExamRecord
@@ -167,6 +169,22 @@ class JgClient(private val jw: JwClient) {
             )
         }
     }
+
+    // ---------- 权威周次（规格 v1.1 §2.2） ----------
+
+    /**
+     * 首页权威周次（免登录，不依赖会话）：教务登录页「本学期第N周」，服务器计算、
+     * 放假不计入教学周自动顺延。网络失败/无标记返回 null（上层沿用缓存兜底）。
+     */
+    suspend fun fetchCurrentWeek(): Int? = withContext(Dispatchers.IO) {
+        runCatching { HomeParser.parseCurrentWeek(jw.fetchHomeHtml()) }.getOrNull()
+    }
+
+    /** 第三级兜底：KNOWN_TERM_START 固定开学日推算（不知假期，仅当首页与缓存都拿不到时用）。 */
+    fun currentWeekFromKnownTermStart(today: java.time.LocalDate = java.time.LocalDate.now()): Int? =
+        KNOWN_TERM_START[currentTmId]?.let { (monday, _) ->
+            WeekResolver.weekFromTermStart(java.time.LocalDate.parse(monday), today)
+        }
 
     // ---------- 辅助 ----------
 

@@ -150,6 +150,12 @@ class JwClient(
     fun fetchGradeHtml(tmId: String): String =
         get("$base/student/index.php?c=Search&a=cj&tm_id=$tmId")
 
+    /**
+     * 首页（登录页，免登录可达）：含「本学期第N周」权威教学周标记。
+     * 解析交给 [com.jgcampus.core.parser.HomeParser]。
+     */
+    fun fetchHomeHtml(): String = get(base)
+
     // ---------- 基础 ----------
 
     /** 退出登录：请求教务登出地址，尽力而为。本地会话清理由调用方操作 CookieJar。 */

@@ -19,6 +19,7 @@ import com.jgcampus.data.model.computeGradeStats
 import com.jgcampus.data.model.usableFor
 import com.jgcampus.data.net.JgException
 import com.jgcampus.data.net.isNetworkError
+import com.jgcampus.core.logic.WeekResolver
 import com.jgcampus.ui.exams.ExamPageCache
 import com.jgcampus.ui.schedule.SchedulePageCache
 import com.jgcampus.widget.WidgetPusher
@@ -185,6 +186,7 @@ object DailySync {
         if (!syncSchedule(app, sem, today, changes)) return
         syncExams(app, sem, today, changes)
         syncGrades(app, sem, today, changes)
+        syncCurrentWeek(app)
         if (changes.isNotEmpty()) changed.value = changes
         // 整趟走完才记「今天已跑完」。考试/成绩接口失败已被 runCatching 吞掉、也算走完——
         // 它们不能把门控永远卡在「没同步过」（旧实现每次打开都重跑）。
@@ -293,6 +295,23 @@ object DailySync {
             ExamPageCache.gradeFallbackState.value = null
             ExamPageCache.loaded = true
         }
+    }
+
+    /**
+     * 权威周次校正（静默，规格 v1.1 §2.2）：免登录首页「本学期第N周」→ 三级兜底
+     * （首页权威值 > 上次权威缓存 > KNOWN_TERM_START 推算）→ 持久化。
+     * 失败不打扰：芯片与 changed 都不碰——周次不是可操作数据，拉不到自然沿用缓存。
+     * 不依赖会话，因此放本序列最后，即使前面步骤被会话失效打断也会走到这里。
+     */
+    private suspend fun syncCurrentWeek(app: JgApplication) {
+        val fetched = runCatching { app.client.fetchCurrentWeek() }.getOrNull()
+        val resolved = WeekResolver.resolve(
+            fetched = fetched,
+            cached = runCatching { app.store.loadCurrentWeek() }.getOrNull()?.first,
+            fallback = app.client.currentWeekFromKnownTermStart(),
+        ) ?: return
+        // 每次校正都落盘：日期供 UI 灰字「周次更新于 X」展示
+        runCatching { app.store.saveCurrentWeek(resolved, LocalDate.now()) }
     }
 
     /** 零请求路径仍然要把「学期选择」列表补全（磁盘上只有取过数的学期有文件，比服务器给的少） */
