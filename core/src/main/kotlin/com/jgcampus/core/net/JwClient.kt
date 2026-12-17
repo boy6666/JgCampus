@@ -19,8 +19,10 @@ import java.util.concurrent.TimeUnit
  *  2. 账密登录：loginWithPassword()，点击式验证码需 App 端展示图片让用户点
  *
  * Cookie 持久化交给上层（Android 端存于私有目录；Session 与 /room/ 教室预约共用）。
+ *
+ * open 仅用于 app 单测打桩（覆写 fetch*Html 返回本地样本），业务代码不得继承。
  */
-class JwClient(
+open class JwClient(
     val cookieJar: CookieJar = InMemoryCookieJar(),
     private val host: String = "jw.xujc.com",
 ) {
@@ -138,8 +140,8 @@ class JwClient(
     fun fetchTimetableHtml(tmId: String): String =
         get("$base/student/index.php?c=Default&a=Kb&tm_id=$tmId")
 
-    /** 调停补课 HTML */
-    fun fetchAdjustHtml(): String =
+    /** 调停补课 HTML（open 仅供测试打桩） */
+    open fun fetchAdjustHtml(): String =
         get("$base/student/index.php?c=Default&a=tbk")
 
     /** 考试安排 HTML（注意 c=Search） */

@@ -170,6 +170,16 @@ class JgClient(private val jw: JwClient) {
         }
     }
 
+    /**
+     * 调停补课记录（规格 §2「调停补课」）：直接透传 core [AdjustRecord]
+     * （无正方同构模型需镜像；diff 与通知消费同一类型，规格 v1.1 Task 3.1）。
+     */
+    suspend fun fetchAdjust(): List<com.jgcampus.core.model.AdjustRecord> = withContext(Dispatchers.IO) {
+        val html = jw.fetchAdjustHtml()
+        if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
+        JwParser.parseAdjust(html)
+    }
+
     // ---------- 权威周次（规格 v1.1 §2.2） ----------
 
     /**
