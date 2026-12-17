@@ -1,0 +1,53 @@
+package com.jgcampus
+
+import android.app.Application
+import android.content.Context
+import com.jgcampus.app.vm.FileCookieJar
+import com.jgcampus.core.net.JwClient
+import com.jgcampus.data.cache.ScheduleCache
+import com.jgcampus.data.net.JgClient
+import com.jgcampus.data.pref.SettingsStore
+import com.jgcampus.ui.TabletUi
+import com.jgcampus.ui.glass.Haptics
+import com.jgcampus.ui.wallpaper.Wallpaper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/** 应用级依赖容器（单例），对齐 JgApplication 形状。 */
+class JgApplication : Application() {
+
+    lateinit var store: SettingsStore
+        private set
+    lateinit var cache: ScheduleCache
+        private set
+    lateinit var client: JgClient
+        private set
+    lateinit var jw: JwClient
+        private set
+
+    /** 每日同步专用作用域（应用级）：切页不销毁。 */
+    val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+        CrashGuard.install(this)
+        store = SettingsStore(applicationContext)
+        cache = ScheduleCache(applicationContext)
+        Haptics.attach(applicationContext)
+        Wallpaper.attach(applicationContext)
+        TabletUi.attach(applicationContext)
+        // 教务客户端：cookie 持久化到应用私有目录，重启可复用会话
+        jw = JwClient(FileCookieJar(applicationContext))
+        client = JgClient(jw)
+    }
+
+    companion object {
+        lateinit var instance: JgApplication
+            private set
+
+        fun deps(context: Context): JgApplication =
+            context.applicationContext as JgApplication
+    }
+}

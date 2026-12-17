@@ -1,0 +1,17 @@
+# ===== SDD 本地件（规格走本地 spec 分支；记忆文件不公开） =====
+spec/
+tmp/
+progress.txt
+lessons.md
+
+# ===== Android / Gradle =====
+*.iml
+.gradle/
+/local.properties
+.idea/
+.kotlin/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx

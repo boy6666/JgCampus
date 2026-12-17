@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+var g_mark_red = ['未开始', '禁考'];
+</script>
+<div id="main2">
+  <h3>考试安排&nbsp;&nbsp;
+  </h3>
+  <div class="message">
+<p><b>考务提示：</b></p>
+<p>1．请牢记以下课程考试时间、地点，按时参加考试。迟到<b>30分钟</b>，不准进入考场，该场考试以缺考论处。</p>
+<p>2．请提前<b>10分钟</b>到达考场，自觉<b>检查随身物品</b>并配合<b>完成考场清理</b>。</p>
+<p>3．<b>禁止携带物品</b>：与考试相关的材料（如复习卡片，除非任课教师另有规定）、空白纸张，手机、耳机及各类智能设备（如智能手表、智能手环、智能指环、智能眼镜等）。</p>
+<p><span class="red">※日常佩戴智能眼镜的考生，须更换为普通光学眼镜参加考试。</span></p>
+  </div>
+  <div id="content">
+  <table cellpadding="0" class="data small" id="data_table">
+    <thead>
+    <tr>
+      <th>序号</th>
+      <th>考试名称</th>
+      <th>考试日期</th>
+      <th>星期</th>
+      <th>考试时段</th>
+      <th>考试时间</th>
+      <th>考试地点</th>
+      <th>考试课程</th>
+      <th>考核方式</th>
+      <th>状态</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr><td colspan="12" class="left">&nbsp;当前没有记录</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>

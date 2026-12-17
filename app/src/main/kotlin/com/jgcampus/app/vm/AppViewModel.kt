@@ -1,0 +1,133 @@
+package com.jgcampus.app.vm
+
+import android.content.Context
+import com.jgcampus.app.QrCodec
+import com.jgcampus.app.Screen
+import com.jgcampus.core.net.JwClient
+import com.jgcampus.core.parser.JwParser
+import com.jgcampus.core.model.Course
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+/** 全局 UI 状态 */
+sealed class UiState {
+    object Idle : UiState()
+    object Loading : UiState()
+    data class Error(val message: String) : UiState()
+    data class Done(val info: String) : UiState()
+}
+
+/** 扫码登录状态 */
+sealed class QrFlow {
+    object Idle : QrFlow()
+    /** @param secondsLeft 二维码剩余秒数（从拿到 ticket 链接那一刻起算 60s，与展示时机无关） */
+    data class Waiting(val qrPng: android.graphics.Bitmap, val ticket: String, val secondsLeft: Int) : QrFlow()
+    object Confirming : QrFlow()
+    data class Failed(val msg: String) : QrFlow()
+}
+
+class AppViewModel(
+    private val ctx: Context,
+    /** 共享的教务客户端：由 JgApplication 提供，登录后 DailySync 等复用同一会话 */
+    private val sharedJw: JwClient? = null,
+) {
+
+    companion object {
+        /** 二维码有效期（秒）：实测教务 ticket 约 1 分钟失效，从获取链接起算 */
+        const val QR_VALID_SECONDS = 60
+    }
+
+    private val client = sharedJw ?: JwClient(FileCookieJar(ctx))
+
+    private val _screen = MutableStateFlow<Screen>(Screen.Login)
+    val screen: StateFlow<Screen> = _screen
+
+    private val _qr = MutableStateFlow<QrFlow>(QrFlow.Idle)
+    val qr: StateFlow<QrFlow> = _qr
+
+    private val _state = MutableStateFlow<UiState>(UiState.Idle)
+    val state: StateFlow<UiState> = _state
+
+    private val _courses = MutableStateFlow<List<Course>>(emptyList())
+    val courses: StateFlow<List<Course>> = _courses
+
+    /** 发起扫码登录：拿 ticket -> 渲染二维码 -> 倒计时+轮询 -> 确认后进课表；到期自动换新码 */
+    fun startQrLogin() {
+        _qr.value = QrFlow.Confirming
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val (url, ticket) = client.getQrTicket()
+                // 60s 倒计时从"获取到链接"这一刻起算（getQrTicket 返回即计时），而非二维码渲染完成时
+                val acquiredAt = System.currentTimeMillis()
+                val bmp = QrCodec.render(url)
+                _qr.value = QrFlow.Waiting(bmp, ticket, QR_VALID_SECONDS)
+                while (true) {
+                    kotlinx.coroutines.delay(1000)
+                    val left = QR_VALID_SECONDS -
+                        ((System.currentTimeMillis() - acquiredAt) / 1000L).toInt()
+                    if (left <= 0) {
+                        // 到期自动换新码（静默重启，不打断用户）
+                        startQrLogin()
+                        return@launch
+                    }
+                    if (left != (_qr.value as? QrFlow.Waiting)?.secondsLeft) {
+                        val cur = _qr.value as? QrFlow.Waiting ?: return@launch
+                        _qr.value = cur.copy(secondsLeft = left)
+                    }
+                    // 每 2 秒轮询一次（奇数秒跳过即可近似）
+                    if (left % 2 == 0) {
+                        when (client.pollQrTicket(ticket)) {
+                            JwClient.QrState.CONFIRMED -> {
+                                _qr.value = QrFlow.Idle
+                                // 确认后的换取窗口极短，必须立即提交
+                                if (client.confirmQrLogin(ticket)) {
+                                    _state.value = UiState.Done("登录成功")
+                                    loadTimetable()
+                                } else {
+                                    _qr.value = QrFlow.Failed("换取会话失败")
+                                }
+                                return@launch
+                            }
+                            JwClient.QrState.EXPIRED -> {
+                                // 服务端判定过期（如票被使用过）也自动换新码
+                                startQrLogin()
+                                return@launch
+                            }
+                            JwClient.QrState.PENDING -> {}
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                _qr.value = QrFlow.Failed(e.message ?: "网络错误（需要校园网）")
+            }
+        }
+    }
+
+    /** 拉取并解析课表 */
+    fun loadTimetable(tmId: String = "20261") {
+        _state.value = UiState.Loading
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val html = client.fetchTimetableHtml(tmId)
+                val courses = JwParser.parseTimetable(html)
+                _courses.value = courses
+                _state.value = if (courses.isEmpty())
+                    UiState.Error("课表为空或解析失败")
+                else UiState.Done("${courses.size} 门排课")
+                _screen.value = Screen.Schedule(tmId)
+            } catch (e: Exception) {
+                _state.value = UiState.Error(e.message ?: "加载失败")
+            }
+        }
+    }
+
+    fun logout() {
+        (client.cookieJar as? FileCookieJar)?.clear()
+        _screen.value = Screen.Login
+        _courses.value = emptyList()
+    }
+}
