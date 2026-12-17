@@ -220,11 +220,16 @@ fun ScheduleScreen(
     val fallbackNotice by SchedulePageCache.fallbackNoticeState
 
     val weekCount = weekDates?.weekCount ?: 20
+    // 权威周次（首页免登录校正）：WeekDates 拿不到时的当周定位来源（规格 v1.1 §2.2）
+    var authWeek by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) {
+        authWeek = runCatching { app.store.loadCurrentWeek() }.getOrNull()?.first
+    }
     // 快调条展开时才全量预组合周页（切换 tab 时不背这份组合成本）
     val quickWeekActive by SchedulePageCache.quickWeekActiveState
     val pagerState = rememberPagerState(pageCount = { weekCount + 1 }, initialPage = 1)
     val currentPage = pagerState.currentPage // 0=全部，1..N=周
-    val thisWeek = weekDates?.weekOf(LocalDate.now())?.coerceIn(1, weekCount)
+    val thisWeek = (weekDates?.weekOf(LocalDate.now()) ?: authWeek)?.coerceIn(1, weekCount)
     // 返回手势优先回本周课表（再次返回才交给外层：切 tab / 退出）；
     // 对话框与二级页浮层打开时让位，避免在浮层背后偷偷翻周
     val host = LocalPageHost.current
@@ -237,12 +242,14 @@ fun ScheduleScreen(
 
     // 定位当周：跳转不能写在取数分支里——冷启动预热（MainActivity）、缓存秒开、
     // 当日新鲜缓存直接 return 这几条路径都不经过 fetchAndApply，写漏的表现就是
-    // 「打开软件停在第 1 周」。统一由这一个 effect 消费 weekDates：任何一条路径把
-    // 周次日期送进状态都会定位一次，换学期（WeekDates 换实例）同理。
-    // weekDates 为 null（拿不到开学日期）时不动，留在 initialPage=1。
-    LaunchedEffect(weekDates) {
-        val wd = weekDates ?: return@LaunchedEffect
-        pagerState.scrollToPage(wd.weekOf(LocalDate.now()))
+    // 「打开软件停在第 1 周」。统一由这一个 effect 消费周次来源：任何一条路径把
+    // 周次送进状态都会定位一次，换学期（WeekDates 换实例）同理。
+    // 周次来源优先级：WeekDates（开学日推算） > 权威周次（首页「本学期第N周」）。
+    // 两者都没有 → 定位「全部」页（不过滤周次）——绝不停在第 1 周假装是本周，
+    // 否则单双周课会被整周隐藏（2026-12-17 用户反馈「周四周五课全没了」的根因）。
+    LaunchedEffect(weekDates, authWeek) {
+        val target = weekDates?.weekOf(LocalDate.now()) ?: authWeek
+        pagerState.scrollToPage(target?.coerceIn(1, weekCount) ?: 0)
     }
 
     // 底栏长按快调周次：把当前周/总周数与翻页入口交给外壳底栏；
