@@ -1,25 +1,40 @@
 /*
  * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
+ * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、节次编号与作息表
+ * 换为嘉庚教务部《上课时间表》、网格行序适配等）。完整许可见根目录 LICENSE 与 NOTICE。
  */
 package com.jgcampus.data.model
 
 /** 节次时间（上课起止时间）。 */
 data class SectionTime(val section: Int, val start: String, val end: String)
 
-/** 广州航海学院默认 11 节上课时间表（每节 45 分钟）。
- *  第 11 节有真实时间（详情/小部件可用），课表网格时间列不显示（见 ScheduleGrid）。 */
+/**
+ * 嘉庚学院 13 行上课时间表（教务部《上课时间表》
+ * https://jwb.xujc.com/2020/1006/c5996a124191/page.htm，2026-12-17 核对）。
+ *
+ * 编号沿用嘉庚课表行序（JwParser 输出的行号即网格行号）：
+ * 第 1-4 节、午 1(51)、午 2(52)、第 5-8 节、第 9-11 节。
+ * 官方页面只列到第 10 节（21:10 结束）；第 11 节按 10 分钟间隔推算为 21:20-22:05，**待核实**。
+ */
 val kDefaultSectionTimes: List<SectionTime> = listOf(
-    SectionTime(1, "08:10", "08:55"),
-    SectionTime(2, "09:05", "09:50"),
-    SectionTime(3, "10:10", "10:55"),
-    SectionTime(4, "11:05", "11:50"),
-    SectionTime(5, "14:00", "14:45"),
-    SectionTime(6, "14:55", "15:40"),
-    SectionTime(7, "16:00", "16:45"),
-    SectionTime(8, "16:55", "17:40"),
-    SectionTime(9, "18:40", "19:25"),
-    SectionTime(10, "19:35", "20:20"),
-    SectionTime(11, "20:30", "21:15"),
+    SectionTime(1, "08:00", "08:45"),
+    SectionTime(2, "08:55", "09:40"),
+    SectionTime(3, "10:00", "10:45"),
+    SectionTime(4, "10:55", "11:40"),
+    SectionTime(51, "12:30", "13:15"), // 午1
+    SectionTime(52, "13:25", "14:10"), // 午2
+    SectionTime(5, "14:30", "15:15"),
+    SectionTime(6, "15:25", "16:10"),
+    SectionTime(7, "16:30", "17:15"),
+    SectionTime(8, "17:25", "18:10"),
+    SectionTime(9, "19:30", "20:15"),
+    SectionTime(10, "20:25", "21:10"),
+    SectionTime(11, "21:20", "22:05"), // 推算，待核实
 )
+
+/** 节次显示标签：午间两节显示「午1/午2」，其余显示节次号。 */
+fun sectionLabel(section: Int): String = when (section) {
+    51 -> "午1"
+    52 -> "午2"
+    else -> "$section"
+}

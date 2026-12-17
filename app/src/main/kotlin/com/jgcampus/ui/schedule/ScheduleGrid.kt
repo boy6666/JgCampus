@@ -57,6 +57,7 @@ import com.jgcampus.data.model.HolidayAdjustCalendar
 import com.jgcampus.data.model.MakeupDay
 import com.jgcampus.data.model.SectionTime
 import com.jgcampus.data.model.kDefaultSectionTimes
+import com.jgcampus.data.model.sectionLabel
 import com.jgcampus.data.model.skipKey
 import com.jgcampus.data.model.WeekDates
 import com.jgcampus.ui.wallpaper.Wallpaper
@@ -93,7 +94,8 @@ fun ScheduleGrid(
     showTeacherName: Boolean = true,
     showGridLines: Boolean = false,
     courseColorIndex: Map<String, Int>? = null,
-    sectionCount: Int = 11,
+    // 嘉庚 13 行（第1-4节、午1/午2、第5-8节、第9-11节）：行数随作息表走，行号即解析器输出
+    sectionCount: Int = kDefaultSectionTimes.size,
     allowHorizontalScroll: Boolean = false,
     sectionTimes: List<SectionTime> = kDefaultSectionTimes,
     /** 底部预留高度（玻璃底栏浮层高度）：行高计算时扣除，让网格底边落在底栏上方 */
@@ -261,6 +263,7 @@ fun ScheduleGrid(
                 }
                 // 节次号与时间（跨行三行显示）
                 for (i in 0 until sectionCount) {
+                    val sectionNo = sectionTimes.getOrNull(i)?.section ?: (i + 1)
                     Box(
                         Modifier.offset(0.dp, (i * rowH).dp)
                             .width(timeColumnWidth)
@@ -268,17 +271,17 @@ fun ScheduleGrid(
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            // 第 11 节：隐藏节号但保留占位（行高由外层 Box 的 offset+height 固定）
-                            if (i + 1 != 11) {
+                            // 晚间末节（第 11 节）：隐藏节号但保留占位（行高由外层 Box 的 offset+height 固定）
+                            if (sectionNo != 11) {
                                 Text(
-                                    "${i + 1}",
+                                    sectionLabel(sectionNo),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = labelInk,
                                 )
                             }
-                            if (i < sectionTimes.size && sectionTimes[i].section <= 10) {
-                                // 仅前 10 节显示起止时间；第 11 节节号与时间都不显示
+                            if (sectionNo != 11 && i < sectionTimes.size) {
+                                // 晚间末节节号与时间都不显示；午1/午2 与其余节次显示起止时间
                                 Text(sectionTimes[i].start, fontSize = 8.5.sp, color = mutedInk, lineHeight = 10.sp)
                                 Text(sectionTimes[i].end, fontSize = 8.5.sp, color = mutedInk, lineHeight = 10.sp)
                             }
