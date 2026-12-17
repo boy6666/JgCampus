@@ -81,4 +81,6 @@ dependencies {
     implementation("androidx.navigationevent:navigationevent-compose:1.2.0")
 
     testImplementation("junit:junit:4.13.2")
+    // kotlin.test 断言（与 core 一致）；框架自动落到 junit4
+    testImplementation(kotlin("test"))
 }

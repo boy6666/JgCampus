@@ -7,6 +7,8 @@ package com.jgcampus.data.model
 
 import java.time.LocalDate
 
+import com.jgcampus.core.logic.TermCalendar
+
 /** 调休补班日：该周末照常上课，补的是 [replaysDate] 那一天的课表。 */
 data class MakeupDay(
     val holidayName: String,
@@ -40,6 +42,12 @@ object HolidayAdjustCalendar {
     /** 公告原文：补班日 → 它偿还的是哪个假 */
     private val rawMakeups: List<Pair<LocalDate, String>>
 
+    /** 学校临时停课段（无补班配对）：「假期中」判定与周次折抵也要算它们 */
+    private val schoolOffBlocks: List<Block>
+
+    /** 公告假期段（putOff 建的 Block，含配对信息）：holidayBlocks 的来源之一 */
+    private val announcementBlocks: List<Block>
+
     /** 一段连续假期 */
     private data class Block(val name: String, val start: LocalDate, val end: LocalDate)
 
@@ -58,9 +66,12 @@ object HolidayAdjustCalendar {
         }
         // 只入放假日表、不建 Block：pair() 按 Block 区间反推「被占工作日 ↔ 补班日」，
         // 为学校临时停课新建 Block 会把已核对的 2026 国庆 9/20→10/6、10/10→10/7 重新配对。
+        val schoolOff = mutableListOf<Block>()
         fun putSchoolOff(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int, name: String) {
-            var day = LocalDate.of(y1, m1, d1)
+            val start = LocalDate.of(y1, m1, d1)
             val end = LocalDate.of(y2, m2, d2)
+            schoolOff.add(Block(name, start, end))
+            var day = start
             while (!day.isAfter(end)) {
                 off[day] = name
                 day = day.plusDays(1)
@@ -86,6 +97,8 @@ object HolidayAdjustCalendar {
         // ---- 2027：次年公告尚未发布，先只记法定日本身（无补班） ----
         putOff(2027, 1, 1, 2027, 1, 1, "元旦")
         offDays = off
+        schoolOffBlocks = schoolOff
+        announcementBlocks = blocks
 
         rawMakeups = listOf(
             LocalDate.of(2025, 1, 26) to "春节",
@@ -108,6 +121,25 @@ object HolidayAdjustCalendar {
 
     /** 该日是调休补班日则返回其安排（补哪天），否则 null。 */
     fun makeupOf(date: LocalDate): MakeupDay? = makeupDays[date]
+
+    /**
+     * 全部假期块（公告 Block + 学校停课段），按开始日升序。
+     * 供 TermCalendar 周次折抵（规格 v1.1 §2.17）与 UI「距放假倒数」使用。
+     */
+    fun holidayBlocks(): List<TermCalendar.Holiday> =
+        (announcementBlocks + schoolOffBlocks)
+            .sortedBy { it.start.toEpochDay() }
+            .map { TermCalendar.Holiday(it.name, it.start, it.end) }
+
+    /**
+     * 下一个假期（严格晚于 [from] 开始的最早一段）。
+     * 已在假期中（含当天开始）返回 null——「假期中」用 [holidayName] 判定展示；
+     * 假期表耗尽（如 2027 年只录到元旦）也返回 null。
+     */
+    fun nextHoliday(from: LocalDate): TermCalendar.Holiday? {
+        if (holidayName(from) != null) return null // 假期中（含学校停课段）：UI 走「假期中」横幅
+        return holidayBlocks().firstOrNull { it.start.isAfter(from) }
+    }
 
     /**
      * 假期块末尾被占工作日 ↔ 补班日，逐一配对。

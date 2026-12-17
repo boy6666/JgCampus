@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,6 +101,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /** 课表页：PageView 滑动切周 + 学期/周次面板 + 更多菜单。 */
@@ -675,6 +677,11 @@ fun ScheduleScreen(
                         }
                     },
                 )
+                // 假期横幅 / 距放假倒数 + 权威周次灰字（规格 v1.1 §2.17）：
+                // HolidayAdjustCalendar 离线表驱动，不联网；周次来自首页免登录校正（DailySync）。
+                // 与「数据有更新」对话框互不相干；壁纸模式下提高不透明度保证可读。
+                HolidayWeekBanner(app = app)
+
                 // 离线不再有页内横幅：当日同步失败只由底栏那颗「同步失败」芯片说明，
                 // 点它才展开说明对话框（避免横幅与芯片同时出现）。
                 Box(Modifier.weight(1f).fillMaxWidth()) {
