@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/login-10.min.css?630" rel="stylesheet">
+<link href="http://static.xujc.com/inc/captcha.css?924" rel="stylesheet">
+<script src="http://static.xujc.com/inc/jquery-1.8.3.min.js"></script>
+<script src="http://static.xujc.com/inc/layer/layer.js"></script>
+<script src="http://static.xujc.com/inc/jquery.qrcode.min.js"></script>
+<script src="http://static.xujc.com/inc/js.cookie.min.js"></script>
+<script src="http://static.xujc.com/inc/clicaptcha.min.js?924" charset="utf-8"></script>
+</head>
+<body>
+<form action="/index.php?c=Login&a=login" method="post" name="form1" id="form1">
+<div id="logo"><img src="http://static.xujc.com/img/20/logo.png"></div>
+<div id="banner"><img src="http://static.xujc.com/img/20/banner6.jpg"></div>
+<div id="wrapper">
+  <div id="content">
+    <div id="left">
+<div id="login">
+  <div id="dr">
+<p>
+<label>用户名:</label>
+<input type="text" name="username" id="username" value="" autocomplete="off" />
+</p><p>
+<label>密　码:</label>
+<input type="password" name="password" id="password" value="" autocomplete="off" />
+</p><p>
+<label>类　别:</label>
+<select name="user_lb" id="user_lb">
+<option value="学生">学生</option>
+<option value="教师">教师</option>
+<option value="管理员">管理员</option>
+</select>
+</p><p>
+<input type="button" id="loginbtn" value="登　录" class="button" />
+<input type="hidden" id="imginfo" name="imginfo">
+<input type="button" id="loginqr" value="扫码登录" class="button" />
+</p>
+  </div>
+</div>
+<br>
+<div id="url">
+<ul>
+<li><a href="/pub/index.php" target="_blank">全校课表查询</a></li>
+<li><a href="http://welcome.xujc.com/" target="_blank">新生服务平台</a></li>
+<li><a href="https://jwb.xujc.com" target="_blank">教务部</a></li>
+<li><a href="http://mail.xujc.com" target="_blank">邮件系统</a></li>
+<li><a href="http://teach.xujc.com" target="_blank">教学文件系统</a></li>
+<li><a href="http://tyxt.xujc.com:8585/EPLATE/" target="_blank">体育管理系统</a></li>
+</ul>
+</div>
+    </div>
+    <div id="main">
+<div id="new">
+  <div id="n1"><a href="https://jwb.xujc.com" target="_blank"></a></div>
+  <div id="n2">
+<ul>
+<li>2026-11-30 <a href="https://mp.weixin.qq.com/s/VpNXYzovteMs5vuPcY227g" target="_blank">2026年下半年全国大学英语四、六级考试考生须知</a></li><li>2026-12-10 <a href="https://jwb.xujc.com/2026/1210/c3389a174573/page.htm" target="_blank">2026—2027学年第一学期转专业初审结果通知</a> <img src="http://static.xujc.com/img/new.gif" /></li><li>2026-12-07 <a href="https://jwb.xujc.com/2026/1207/c3389a174467/page.htm" target="_blank">关于2026年下半年全国大学英语四、六级考试期间教学楼封闭的通知</a></li><li>2026-12-04 <a href="http://jwb.xujc.com/262701/list.htm" target="_blank">2026—2027学年第一学期体育俱乐部调补课通知</a></li><li>2026-12-03 <a href="https://jwb.xujc.com/2026/1203/c3389a174425/page.htm" target="_blank">2026—2027学年第一学期转专业选拔考试通知</a></li><li>2026-11-30 <a href="https://jwb.xujc.com/2026/1130/c3389a174328/page.htm" target="_blank">2026—2027学年第二学期在校生公共外语语种变更事宜通知</a></li><li>2026-11-30 <a href="https://jwb.xujc.com/2026/1130/c3389a174323/page.htm" target="_blank">关于2027年3月批次预毕业生学籍信息确认的通知</a></li><li>2026-11-25 <a href="https://jwb.xujc.com/2026/1125/c3389a174247/page.htm" target="_blank">关于李梦佳同学转（出）学申请的公示</a></li><li>2026-11-23 <a href="https://jwb.xujc.com/2026/1123/c3389a174208/page.htm" target="_blank">2026—2027学年第一学期期中考试缺考学生名单公示</a></li><li>2026-11-23 <a href="https://mp.weixin.qq.com/s/OEG-KiWOM-R0Jv1OLSOhAw" target="_blank">2026—2027学年第一学期转专业手续办理通知</a></li></ul>
+  </div>
+</div>
+<div id="notice">
+  <div id="t1"></div>
+  <div id="t2">
+<ol>
+  <li>请使用微信关注厦门大学嘉庚学院微服务(jgxy_service)，认证绑定后，点击“校园服务-->教务系统相关”可查询成绩、课表、考试安排、综合测评等。</li>
+  <li>教务系统使用校内邮箱密码验证(教师类别除外)；学生若在邮件系统中修改密码，则密码将于一小时内在教务系统里生效！</li>
+  <li>学生若忘记密码，请携带本人证件到主楼3号楼612教务部修改；建议在邮件系统中设置取回密码提示问题！</li>
+</ol>
+  </div>
+</div>
+    </div>
+    <div id="right">
+<div id="xl"><p id="xiaoli"></p></div>
+<div id="wfw"></div>
+    </div>
+  </div>
+</div>
+<div id="links">
+<p>
+<a class="topmenu" href="https://www.xujc.com" target="_blank">学校主页</a> |
+<a class="topmenu" href="http://mail.xujc.com" target="_blank">邮件系统</a> |
+<a class="topmenu" href="http://teach.xujc.com" target="_blank">教学文件系统</a> |
+<a class="topmenu" href="https://xyfw.xujc.com" target="_blank">校园服务在线</a> |
+<a class="topmenu" href="https://it.xujc.com" target="_blank">IT服务中心</a> |
+<a class="topmenu" href="https://www.xujc.com/info/e6n0eg7l.html" target="_blank">联系方式</a>
+</p>
+</div>
+<div id="footer"><p>Copyright &copy; 2013 厦门大学嘉庚学院, All Rights Reserved</p></div>
+</form>
+<form action="/index.php?c=Login&a=qrlogin" method="post" id="qrLoginForm">
+<input type="hidden" name="ticket" id="ticket" value="" />
+<input type="hidden" name="userlb" id="userlb" value="" />
+</form>
+<script>var xiaoli = document.getElementById("xiaoli");s1 = '<table width=120 height=120 border=0 cellpadding=0 cellspacing=0><tr align=center><td>2026年12月</td></tr><tr align=center><td>10</td></tr><tr align=center><td>星期四</td></tr><tr align=center><td>本学期第13周</td></tr></table>';xiaoli.innerHTML = s1;</script>
+<script>
+$(function(){
+	$('#loginbtn').click(function() {
+		if (!fnOnSubmit()) {
+			return false;
+		}
+		$('#imginfo').clicaptcha({
+			src: '/imginfo.php',
+			callback: function(){
+				$('#form1').submit();
+			}
+		});
+	});
+	$('#loginqr').click(function() {
+		$('#qr_img').cliqrcode();
+		$("#cliqrcode-mask").off('click').click(function() {
+			$("#cliqrcode-container").hide();
+			$(this).hide();
+			clearTimeout(qr_time);
+		});
+		getQrCode();
+	});
+});
+function refresh()
+{
+	getQrCode();
+}
+function getQrCode()
+{
+	$.ajax({
+		url: '/imgqrcode.php',
+		dataType: "json",
+		beforeSend: function () {
+			$("#cliqrcode-container .cliqrcode-img").hide();
+			$("#loading").show();
+		},
+		success: function (data) {
+			if (data.code == 1) {
+				$("#loading").hide();
+				setQrCode(data.data.url);
+				$("#qr_invalid").hide();
+				$("#cliqrcode-container .cliqrcode-img").show();
+
+				$("#ticket").val(data.data.ticket);
+				$("#userlb").val($("#user_lb").val());
+				// 倒计时刷新
+				setTimeout(countDown, 3000);
+			} else if (data.code == 0) {
+				$("#loading").html('<h2>获取登录二维码失败</h2>');
+			}
+		},
+		error: function (xhr, status, error) {
+			$("#loading").html('<h2>获取登录二维码失败</h2><h3 class="red">' + xhr.responseText  + '</h3>');
+		}
+	});
+}
+// 倒计时
+var qr_time;
+function countDown()
+{
+	isUsed();
+	qr_time = setTimeout(countDown, 1500);
+}
+function isUsed()
+{
+	$.ajax({
+		url: '/imgqrcode.php',
+		data: {"ticket": $("#ticket").val()},
+		type: "get",
+		dataType: "text",
+		timeout: 5000,
+		error: function () {
+			clearTimeout(qr_time);
+			$("#qr_invalid").show();
+		},
+		success: function (data) {
+			if (data == 1) {
+				clearTimeout(qr_time);
+				$('#qrLoginForm').submit();
+			}
+			if (data == 0) {
+				$("#qr_invalid").hide();
+			}
+			if (data == 2) {
+				clearTimeout(qr_time);
+				$("#qr_invalid").show();
+			}
+		}
+	});
+}
+function setQrCode(url)
+{
+	$('#qr_code').html('');
+	$('#qr_code').qrcode({
+		'text': url,
+		'width': 190,
+		'height': 190
+	});
+}
+function fnOnSubmit()
+{
+	var form = document.getElementById('form1');
+	if (form == null) return;
+	if (form.username.value == '' || form.password.value == '') {
+		if (form.username.value == '') {
+			form.username.focus();
+		} else {
+			form.password.focus();
+		}
+		layer.msg('必须输入用户名和密码才能登录。', {time: 5000});
+		return false;
+	}
+	return true;
+}
+function fnFocus()
+{
+	var form = document.getElementById('form1');
+	if (form == null) return;
+	if (form.username.value == '') {
+		form.username.focus();
+	} else if (form.password.value == '') {
+		form.password.focus();
+	}
+}
+if (window.addEventListener) {
+	window.addEventListener("load", fnFocus, false);
+} else if (window.attachEvent) {
+	window.attachEvent("onload", fnFocus);
+}
+</script>
+</body></html>
