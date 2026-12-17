@@ -32,12 +32,12 @@ class JwParserTest {
     @Test
     fun `parseCourseCell - 完整四行`() {
         val c = JwParser.parseCourseCell(
-            "软件质量与测试(A)(24软件)(1班)\n辜萍萍\n主5#408\n1-16周(每周)", 1, 1, 2
+            "示例课程甲(A)(24软件)(1班)\n甲老师\n主楼#101\n1-16周(每周)", 1, 1, 2
         )!!
-        assertEquals("软件质量与测试(A)", c.name)
+        assertEquals("示例课程甲(A)", c.name)
         assertEquals("(24软件)(1班)", c.clazz)
-        assertEquals("辜萍萍", c.teacher)
-        assertEquals("主5#408", c.room)
+        assertEquals("甲老师", c.teacher)
+        assertEquals("主楼#101", c.room)
         assertEquals(1, c.day)
         assertEquals(1, c.startSection)
         assertEquals(2, c.endSection)
@@ -47,26 +47,26 @@ class JwParserTest {
     @Test
     fun `parseCourseCell - 多段周次`() {
         val c = JwParser.parseCourseCell(
-            "编译原理(24软件)(1班)\n郭一晶\n理工#305B\n2-6周(双周) 10-12周(双周)", 5, 3, 4
+            "示例课程戊(24软件)(1班)\n戊老师\n理工#203\n2-6周(双周) 10-12周(双周)", 5, 3, 4
         )!!
-        assertEquals("编译原理", c.name)
+        assertEquals("示例课程戊", c.name)
         assertEquals(listOf(2, 4, 6, 10, 12), c.weeks)
     }
 
     @Test
     fun `parseTimetable - 真实样本全量解析`() {
         val courses = JwParser.parseTimetable(res("kb_sample.html"))
-        // 样本 41 个 daycss 格中仅 11 个有内容（其余为空网格占位），2026 春季实际排课 11 条
+        // 样本 41 个 daycss 格中仅 11 个有内容（其余为空网格占位），合成样本保持同一排课结构
         assertEquals(11, courses.size, "应解析出 11 门排课，实际 ${courses.size}")
-        // 抽查：软件质量与测试 周一 1-2节
-        val swqc = courses.filter { it.name.contains("软件质量与测试") }
-        assertTrue(swqc.isNotEmpty())
-        val mon = swqc.first()
+        // 抽查：示例课程甲 周一 1-2节
+        val kc1 = courses.filter { it.name.contains("示例课程甲") }
+        assertTrue(kc1.isNotEmpty())
+        val mon = kc1.first()
         assertEquals(1, mon.day)
-        assertEquals("辜萍萍", mon.teacher)
-        // 抽查：编译原理含双周多段
-        val byyl = courses.filter { it.name.contains("编译原理") }
-        assertTrue(byyl.any { it.weeks.size < 16 }, "编译原理应为部分周次")
+        assertEquals("甲老师", mon.teacher)
+        // 抽查：示例课程戊（原编译原理位）含双周多段
+        val kc5 = courses.filter { it.name.contains("示例课程戊") }
+        assertTrue(kc5.any { it.weeks.size < 16 }, "示例课程戊应为部分周次")
         // 所有课程周次合法
         assertTrue(courses.all { it.weeks.isNotEmpty() })
         assertTrue(courses.all { it.day in 1..7 })
@@ -86,8 +86,8 @@ class JwParserTest {
     fun `parseGrades - 真实成绩样本`() {
         val grades = JwParser.parseGrades(res("cj_sample.html"))
         assertTrue(grades.size >= 3, "至少 3 门成绩，实际 ${grades.size}")
-        val java = grades.first { it.courseName.contains("Java") }
-        assertEquals("97", java.score)
-        assertEquals("3", java.credit)
+        val kc2 = grades.first { it.courseName.contains("示例课程二") }
+        assertEquals("91", kc2.score)
+        assertEquals("3", kc2.credit)
     }
 }
