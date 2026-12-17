@@ -85,8 +85,8 @@ open class JwClient(
 
     // ---------- 登录：账密（兜底，含点击式验证码） ----------
 
-    /** 获取验证码图（350x200 JPG）与要点的字（顺序即点击顺序）。 */
-    fun getCaptcha(): Captcha {
+    /** 获取验证码图（350x200 JPG）与要点的字（顺序即点击顺序）。open 仅供测试打桩。 */
+    open fun getCaptcha(): Captcha {
         val req = Request.Builder().url("$base/imginfo.php").header("User-Agent", UA).build()
         client.newCall(req).execute().use { resp ->
             val bytes = resp.body?.bytes() ?: ByteArray(0)
@@ -100,9 +100,9 @@ open class JwClient(
 
     /**
      * 账密登录。imgInfo 格式 "x1,y1-x2,y2|350|200"（用户点选坐标，按提示字顺序）。
-     * 可先调 checkCaptcha() 预校验；失败返回 false。
+     * 可先调 checkCaptcha() 预校验；失败返回 false。open 仅供测试打桩。
      */
-    fun loginWithPassword(username: String, password: String, imgInfo: String): Boolean {
+    open fun loginWithPassword(username: String, password: String, imgInfo: String): Boolean {
         // 预校验（可省，直接提交也行）
         checkCaptcha(imgInfo)
         val body = FormBody.Builder()
@@ -123,7 +123,8 @@ open class JwClient(
         }
     }
 
-    fun checkCaptcha(imgInfo: String): Boolean {
+    /** open 仅供测试打桩。 */
+    open fun checkCaptcha(imgInfo: String): Boolean {
         val body = FormBody.Builder().add("do", "check").add("info", imgInfo).build()
         val req = Request.Builder().url("$base/imginfo.php").post(body).header("User-Agent", UA).build()
         client.newCall(req).execute().use { return bodyText(it).trim() == "1" }
