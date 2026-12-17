@@ -100,7 +100,7 @@ fun AppRoot() {
                 )
             }
             !loggedIn -> {
-                // 复用已验证的扫码登录页（60s 倒计时 + 过期自动换码）
+                // 复用已验证的扫码登录页（60s 倒计时 + 过期自动换码）+ 账密兜底
                 val vm = remember { AppViewModel(ctx, app.jw) }
                 LaunchedEffect(vm) {
                     vm.state.collect {
@@ -110,7 +110,7 @@ fun AppRoot() {
                         }
                     }
                 }
-                LoginScreen(vm)
+                LoginScreen(vm, app.store)
             }
             else -> MainTabs(
                 onLogout = {

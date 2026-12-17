@@ -71,6 +71,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val authCurrentWeek = intPreferencesKey("auth_current_week")
         val authCurrentWeekDate = stringPreferencesKey("auth_current_week_date")
         val adjustBaseline = stringPreferencesKey("adjust_baseline_json")
+        val rememberPassword = booleanPreferencesKey("remember_password")
         val splashAd = booleanPreferencesKey("splash_ad")
     }
 
@@ -229,6 +230,14 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     suspend fun saveAdjustBaseline(records: List<com.jgcampus.core.model.AdjustRecord>) {
         update { it[K.adjustBaseline] = com.jgcampus.data.model.AdjustBaselineCodec.toJson(records) }
+    }
+
+    // ---- 记住密码（可选开关，默认关；仅免输入，不自动重登——PRD 红线不变） ----
+
+    suspend fun loadRememberPassword(): Boolean = prefs()[K.rememberPassword] ?: false
+
+    suspend fun saveRememberPassword(value: Boolean) {
+        update { it[K.rememberPassword] = value }
     }
 
     // ---- 课程颜色映射缓存 ----

@@ -55,6 +55,14 @@ class AppViewModel(
     private val _courses = MutableStateFlow<List<Course>>(emptyList())
     val courses: StateFlow<List<Course>> = _courses
 
+    /** 账密登录控制器：与扫码共用同一会话客户端（生产用 IO 作用域） */
+    val password = PasswordLoginController(client, CoroutineScope(Dispatchers.IO))
+
+    /** 账密登录成功后由 UI 层调用：翻转全局状态（AppRoot 收到「登录成功」即进门） */
+    fun notifyLoginSuccess() {
+        _state.value = UiState.Done("登录成功")
+    }
+
     /** 发起扫码登录：拿 ticket -> 渲染二维码 -> 倒计时+轮询 -> 确认后进课表；到期自动换新码 */
     fun startQrLogin() {
         _qr.value = QrFlow.Confirming
