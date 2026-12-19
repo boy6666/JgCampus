@@ -11,37 +11,30 @@ import com.jgcampus.data.model.ExamRecord
 import com.jgcampus.data.model.GradeRecord
 import com.jgcampus.data.model.ScheduleResult
 import com.jgcampus.data.model.Semester
+import com.jgcampus.data.model.sectionToGridRow
 import com.jgcampus.data.model.WeekDates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
  * 嘉庚教务数据门面：包装 core 层 [JwClient]/[JwParser]，
- * 输出 UI 层（GzmtuView 移植）期望的正方同构模型。
+ * 输出 UI 层（GzmtuView 移植）使用的模型。
  *
- * 学期编码映射：嘉庚 tm_id = 学年起始年 + 学期序号（20261 = 2026-2027 第1学期），
- * UI 层用正方编码（xnm+xqm，xqm: 3=第1学期 12=第2学期），在此双向转换。
+ * 学期编码：嘉庚原生 tm_id（学年起始年 + 学期序号，如 20261 = 2026-2027 第1学期），
+ * 全链单编码无翻译（2026-12-19 Phase 3.6A，正方 xnm/xqm 映射已删）。
  */
 class JgClient(private val jw: JwClient) {
 
-    /** 当前学期 tm_id（嘉庚编码，如 "20261"）。 */
+    /** 当前学期 tm_id（嘉庚编码，如 "20261"；Phase 3.6B 起改由日期推算，此处为过渡保留）。 */
     var currentTmId: String = "20261"
-
-    // ---------- 学期编码转换 ----------
-
-    fun Semester.toTmId(): String = xnm + when (xqm) {
-        "3" -> "1"
-        "12" -> "2"
-        else -> "3"
-    }
 
     // ---------- DailySync 依赖的接口 ----------
 
     suspend fun fetchSemesters(): List<Semester> = withContext(Dispatchers.IO) {
         val html = jw.fetchTimetableHtml(currentTmId)
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
-        JwParser.parseSemesters(html).map { it.id.toAppSemester() }
-            .ifEmpty { listOf(currentTmId.toAppSemester()) }
+        JwParser.parseSemesters(html).map { Semester(it.id) }
+            .ifEmpty { listOf(Semester(currentTmId)) }
     }
 
     fun sortSemesters(sems: List<Semester>): List<Semester> =
@@ -69,18 +62,19 @@ class JgClient(private val jw: JwClient) {
         }
     }
 
-    /** 生成候选学期列表（纯函数，对齐 GzmtuView 语义）：学年窗口内每学年只保留第1/2学期。 */
+    /** 生成候选学期列表（纯函数）：学年窗口内每学年只保留第1/2学期（tm_id 序号 1/2）。 */
     fun buildSemesterCandidates(
-        xnmValues: List<String>,
+        years: List<String>,
         currentYear: Int,
     ): List<Semester> {
-        val years = sortedSetOf<Int>()
-        for (v in xnmValues) {
+        val lower = currentYear - YEAR_WINDOW
+        val valid = sortedSetOf<Int>()
+        for (v in years) {
             val y = v.toIntOrNull()
-            if (y != null && y >= currentYear - YEAR_WINDOW && y <= currentYear) years.add(y)
+            if (y != null && y >= lower && y <= currentYear) valid.add(y)
         }
         val list = mutableListOf<Semester>()
-        for (y in years) for (q in listOf("3", "12")) list.add(Semester(xnm = y.toString(), xqm = q))
+        for (y in valid) for (q in listOf("1", "2")) list.add(Semester("$y$q"))
         return sortSemesters(list)
     }
 
@@ -94,9 +88,13 @@ class JgClient(private val jw: JwClient) {
     val isScheduleFallbackActive: Boolean get() = false
 
     suspend fun fetchSchedule(sem: Semester): ScheduleResult = withContext(Dispatchers.IO) {
-        val html = jw.fetchTimetableHtml(sem.toTmId())
+        // Wdkc（我的课程）为主源：每行一条独立排课，无网格 rowspan/多段格，不丢段（2026-12-19 起）；
+        // 节次为语义编号（午1=51），网格行号映射在门面层做（sectionToGridRow）
+        val html = jw.fetchMyCoursesHtml(sem.tmId)
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
-        val courses = JwParser.parseTimetable(html).map { c ->
+        val courses = JwParser.parseMyCourses(html).map { c ->
+            val startRow = sectionToGridRow(c.startSection)
+            val endRow = sectionToGridRow(c.endSection)
             Course(
                 name = c.name,
                 teacher = c.teacher,
@@ -104,7 +102,7 @@ class JgClient(private val jw: JwClient) {
                 campus = "",
                 className = c.clazz,
                 dayOfWeek = c.day,
-                sections = (c.startSection..c.endSection).toList(),
+                sections = (startRow..endRow).toList(),
                 weeks = c.weeks,
                 weeksText = if (c.weeks.isEmpty()) "" else formatWeeks(c.weeks),
                 credit = 0.0,
@@ -125,12 +123,10 @@ class JgClient(private val jw: JwClient) {
      */
     suspend fun fetchWeekDates(): WeekDates? = withContext(Dispatchers.IO) {
         KNOWN_TERM_START[currentTmId]?.let { (monday, weeks) ->
-            val app = currentTmId.toAppSemester()
             WeekDates(
                 week1Monday = java.time.LocalDate.parse(monday),
                 weekCount = weeks,
-                xnm = app.xnm,
-                xqm = app.xqm,
+                tmId = currentTmId,
             )
         }
     }
@@ -154,7 +150,7 @@ class JgClient(private val jw: JwClient) {
     }
 
     suspend fun fetchGrades(sem: Semester): List<GradeRecord> = withContext(Dispatchers.IO) {
-        val html = jw.fetchGradeHtml(sem.toTmId())
+        val html = jw.fetchGradeHtml(sem.tmId)
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
         JwParser.parseGrades(html).map { g ->
             GradeRecord(
@@ -199,22 +195,12 @@ class JgClient(private val jw: JwClient) {
 
     // ---------- 辅助 ----------
 
-    private fun String.toAppSemester(): Semester {
-        val xnm = take(4)
-        val xqm = when (drop(4)) {
-            "1" -> "3"
-            "2" -> "12"
-            else -> "16"
-        }
-        return Semester(xnm, xqm)
-    }
-
     /** 会话判定：反向检查登录页特征（正向 tm_id/daycss 会误伤考试页/考勤页，2026-12-19 修复）。 */
     private fun isLoggedInHtml(html: String): Boolean = !JwSessionCheck.isLoggedOut(html)
 
-    /** 从课表页顶栏解析学生姓名（如"欢迎您，吴友诚"）。 */
+    /** 从课表页顶栏解析学生姓名（如"欢迎您，吴友诚"）；Wdkc 页欢迎语是学号（DEMO24006，9 字符）。 */
     private fun parseStudentName(html: String): String {
-        val m = Regex("""欢迎[^，,]*[，,]\s*([^<\s]{2,8})<""").find(html)
+        val m = Regex("""欢迎[^，,]*[，,]\s*([^<\s]{2,12})<""").find(html)
         return m?.groupValues?.get(1)?.trim() ?: ""
     }
 

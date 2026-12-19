@@ -29,6 +29,85 @@ object JwParser {
             .filter { it.id.isNotEmpty() }
     }
 
+    // ---------- 我的课程（Wdkc，2026-12-19 起为课表数据主源） ----------
+
+    private val WDKC_DAY_NAMES = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    private val WDKC_NOON_SECTIONS = mapOf("午1" to 51, "午2" to 52)
+
+    /** 课程名(班级)拆分：末尾**以数字开头**的括号组（如 (24软件)/(1班)）归班级，其余（如 (A) 变体号）属课程名。 */
+    private fun splitNameClass(raw: String): Pair<String, String> {
+        var nameAndClass = raw
+        val classBuf = StringBuilder()
+        while (true) {
+            val m = Regex("\\(([^)]*)\\)$").find(nameAndClass) ?: break
+            val content = m.groupValues[1]
+            if (!content.matches(Regex("\\d.*"))) break
+            classBuf.insert(0, m.value)
+            nameAndClass = nameAndClass.substring(0, m.range.first)
+        }
+        return nameAndClass.trim() to classBuf.toString()
+    }
+
+    /**
+     * 解析「我的课程」页（?c=Default&a=Wdkc，tm_id 选学期）：
+     * 每行「上课时间地点」= 一条独立排课，行格式
+     *   周四5-6节(双周)(理工#406)(2-16周)(可选教师标注)
+     * 节次为语义编号（午1=51、午2=52）；单/双周作用于周次范围。
+     * 无 rowspan/多段格，不丢段（Kb 网格页曾因多段格子丢课，2026-12-19 切换到此数据源）。
+     * 网格行号映射由 app 层门面负责（core 保持语义数据）。
+     */
+    fun parseMyCourses(html: String): List<Course> {
+        val doc = Jsoup.parse(html)
+        val out = mutableListOf<Course>()
+        for (row in doc.select("#data_table tbody tr")) {
+            val tds = row.select("td")
+            if (tds.size < 8) continue // 跳过「备注信息」展开行（单个 colspan 大格）
+            val nameRaw = tds.getOrNull(1)?.text()?.trim() ?: continue
+            if (nameRaw.isEmpty()) continue
+            val (name, clazz) = splitNameClass(nameRaw)
+            val teacher = tds.getOrNull(3)?.html()
+                ?.replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "，")
+                ?.let { Jsoup.parse(it).wholeText() }
+                ?.replace(Regex("\\s+"), "")
+                ?.trim() ?: ""
+            val timeCell = tds.getOrNull(4) ?: continue
+            val timeLines = timeCell.html()
+                .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+                .let { Jsoup.parse(it).wholeText() }
+                .split("\n").map { it.trim() }.filter { it.isNotEmpty() }
+            for (line in timeLines) {
+                parseWdkcTimeLine(line)?.let {
+                    out += it.copy(name = name, clazz = clazz, teacher = teacher)
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * 解析一条上课时间行：返回 Course（name/teacher 为空占位，由 [parseMyCourses] 填充）。
+     * 频次（每周/单周/双周）作用于周次范围；范围缺省为止端相同（单周次）。
+     */
+    internal fun parseWdkcTimeLine(line: String): Course? {
+        val m = Regex(
+            """^(周[一二三四五六日])(午1|午2|\d+)(?:-(午1|午2|\d+))?节\((每周|单周|双周)\)\(([^)]+)\)\((\d+)(?:-(\d+))?周\)(?:\(([^)]*)\))?\s*$""",
+        ).find(line.trim()) ?: return null
+        val g = m.groupValues
+        val day = WDKC_DAY_NAMES.indexOf(g[1]) + 1
+        fun sec(s: String): Int = WDKC_NOON_SECTIONS[s] ?: s.toInt()
+        val start = sec(g[2])
+        val end = if (g[3].isEmpty()) start else sec(g[3])
+        val base = if (g[7].isEmpty()) listOf(g[6].toInt()) else (g[6].toInt()..g[7].toInt()).toList()
+        val weeks = when (g[4]) {
+            "单周" -> base.filter { it % 2 == 1 }
+            "双周" -> base.filter { it % 2 == 0 }
+            else -> base // 每周
+        }
+        if (weeks.isEmpty()) return null
+        return Course(name = "", clazz = "", teacher = "", room = g[5], day = day,
+            startSection = start, endSection = end, weeks = weeks)
+    }
+
     // ---------- 个人课表 ----------
 
     fun parseTimetable(html: String): List<Course> {
@@ -109,17 +188,7 @@ object JwParser {
         if (head.isEmpty()) return emptyList()
 
         // 课程名(班级)拆分：末尾以数字开头的括号组归班级（如 (24软件)/(1班)）
-        var nameAndClass = head[0]
-        val classBuf = StringBuilder()
-        while (true) {
-            val m = Regex("\\(([^)]*)\\)$").find(nameAndClass) ?: break
-            val content = m.groupValues[1]
-            if (!content.matches(Regex("\\d.*"))) break
-            classBuf.insert(0, m.value)
-            nameAndClass = nameAndClass.substring(0, m.range.first)
-        }
-        val name = nameAndClass.trim()
-        val clazz = classBuf.toString()
+        val (name, clazz) = splitNameClass(head[0])
         val teacher = head.getOrNull(1) ?: ""
 
         fun weeksOf(seg: List<String>): List<Int>? =

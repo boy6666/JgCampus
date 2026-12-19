@@ -38,3 +38,17 @@ fun sectionLabel(section: Int): String = when (section) {
     52 -> "午2"
     else -> "$section"
 }
+
+/**
+ * 语义节次号 → 课表网格行号。
+ * 网格行序 = [kDefaultSectionTimes] 顺序：1-4 节占 1-4 行、午1(51)→5、午2(52)→6、
+ * 第 5-8 节占 7-10 行、第 9-11 节占 11-13 行。
+ * Wdkc 数据源的节次是语义编号，网格按行号定位，门面层（JgClient）负责转换；
+ * 映射单调，连续节次区间转换后仍连续。
+ */
+fun sectionToGridRow(section: Int): Int = when (section) {
+    51 -> 5
+    52 -> 6
+    in 1..4 -> section
+    else -> section + 2 // 第 5-11 节
+}

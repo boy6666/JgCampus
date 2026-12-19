@@ -1,0 +1,37 @@
+package com.jgcampus.data.model
+
+import org.junit.Test
+import kotlin.test.assertEquals
+
+/** 语义节次号 → 网格行号（行序：1-4、午1→5、午2→6、5-8→7-10、9-11→11-13）。 */
+class SectionRowMappingTest {
+
+    @Test
+    fun `上午四节不变`() {
+        assertEquals(1, sectionToGridRow(1))
+        assertEquals(4, sectionToGridRow(4))
+    }
+
+    @Test
+    fun `午1午2占第5第6行`() {
+        assertEquals(5, sectionToGridRow(51))
+        assertEquals(6, sectionToGridRow(52))
+    }
+
+    @Test
+    fun `下午晚间节次整体后移两行`() {
+        assertEquals(7, sectionToGridRow(5))
+        assertEquals(10, sectionToGridRow(8))
+        assertEquals(11, sectionToGridRow(9))
+        assertEquals(13, sectionToGridRow(11))
+    }
+
+    @Test
+    fun `映射保持连续区间连续（9-10节 → 11-12行）`() {
+        val s = sectionToGridRow(9)
+        val e = sectionToGridRow(10)
+        assertEquals(11, s)
+        assertEquals(12, e)
+        assertEquals(e - s, 10 - 9, "映射必须单调，区间跨度不变")
+    }
+}

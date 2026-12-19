@@ -12,9 +12,8 @@ import java.time.temporal.ChronoUnit
 /** 学期周次-日期信息（由手机版时间表页面的第 1 周日期推导）。 */
 data class WeekDates(
     val week1Monday: LocalDate,  // 第 1 周周一（开学日期）
-    val weekCount: Int,          // 学期总周数（广州航海学院固定 20 周）
-    val xnm: String,             // 页面所属学期（用于与用户所选学期比对）
-    val xqm: String,
+    val weekCount: Int,          // 学期总周数（嘉庚固定 20 周）
+    val tmId: String,            // 页面所属学期 tm_id（用于与用户所选学期比对；空串=页面未标注）
 ) {
     /** 第 [week] 周的周一。 */
     fun mondayOf(week: Int): LocalDate = week1Monday.plusDays((week - 1) * 7L)
@@ -33,15 +32,14 @@ data class WeekDates(
 
     /** 是否属于指定学期。 */
     fun matches(semester: Semester): Boolean =
-        xnm == semester.xnm && xqm == semester.xqm
+        tmId == semester.tmId
 
     companion object {
         /** 序列化为 JSON（供缓存使用）。 */
         fun toJson(wd: WeekDates): JSONObject = JSONObject().apply {
             put("week1Monday", wd.week1Monday.toString())
             put("weekCount", wd.weekCount)
-            put("xnm", wd.xnm)
-            put("xqm", wd.xqm)
+            put("tmId", wd.tmId)
         }
 
         /** 从 JSON 还原；解析失败返回 null。 */
@@ -51,8 +49,7 @@ data class WeekDates(
                 WeekDates(
                     week1Monday = LocalDate.parse(json.getString("week1Monday")),
                     weekCount = json.getInt("weekCount"),
-                    xnm = json.getString("xnm"),
-                    xqm = json.getString("xqm"),
+                    tmId = json.getString("tmId"),
                 )
             } catch (e: Exception) {
                 null
@@ -64,13 +61,13 @@ data class WeekDates(
 /**
  * 这次从手机版时间表页取回的日期，能不能当作 [semester] 的日期用（null 直接不可用）：
  * - 页面标注的学期一致 → 用；
- * - 页面没带学期标识（正则没抓到 xnm/xqm）且 [semester] 就是当前学期 → 按当前学期页接受；
+ * - 页面没带学期标识（tmId 为空）且 [semester] 就是当前学期 → 按当前学期页接受；
  * - 明确标着别的学期 → 弃用（调用方回退到同学期的上一份缓存）。
  */
 fun WeekDates?.usableFor(semester: Semester, current: Semester?): WeekDates? = when {
     this == null -> null
     matches(semester) -> this
-    xnm.isBlank() && xqm.isBlank() && semester == current -> this
+    tmId.isBlank() && semester == current -> this
     else -> null
 }
 

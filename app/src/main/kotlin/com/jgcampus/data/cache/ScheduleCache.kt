@@ -48,10 +48,17 @@ data class FallbackResult<T>(
  */
 class ScheduleCache(private val context: Context) {
 
-    private fun dir(): File =
-        File(context.filesDir, "schedule_cache").apply { mkdirs() }
+    /**
+     * 缓存目录 v2（Phase 3.6A：学期文件名从 xnm_xqm 改为 tm_id 单编码，旧格式读不出）。
+     * 发现旧版目录时一次性删除，旧缓存整体作废、升级后首次打开自动重同步。
+     */
+    private fun dir(): File {
+        val legacy = File(context.filesDir, "schedule_cache")
+        if (legacy.exists()) legacy.deleteRecursively()
+        return File(context.filesDir, "schedule_cache_v2").apply { mkdirs() }
+    }
 
-    private fun fileName(s: Semester) = "${s.xnm}_${s.xqm}.json"
+    private fun fileName(s: Semester) = "${s.tmId}.json"
 
     /**
      * 原子落盘：先写同名 `.tmp` 再 rename 覆盖。
@@ -160,11 +167,11 @@ class ScheduleCache(private val context: Context) {
     suspend fun loadCachedSemesters(): List<Semester> = withContext(Dispatchers.IO) {
         try {
             val sems = sortedSetOf<Semester>(compareByDescending { it.rank })
-            val re = Regex("""^(?:exams_pc_|exams_|grades_)?(\d{4})_(\d{1,2})\.json$""")
+            val re = Regex("""^(?:exams_pc_|exams_|grades_)?(\d{5})\.json$""")
             dir().listFiles()?.forEach { f ->
                 val m = re.find(f.name)
                 if (m != null) {
-                    val sem = Semester(xnm = m.groupValues[1], xqm = m.groupValues[2])
+                    val sem = Semester(m.groupValues[1])
                     if (sem.isStandard) sems.add(sem)
                 }
             }
@@ -212,7 +219,7 @@ class ScheduleCache(private val context: Context) {
         fromJson: (JSONObject) -> T,
     ): CachedItems<T>? = withContext(Dispatchers.IO) {
         try {
-            val file = File(dir(), "${kind}_${s.xnm}_${s.xqm}.json")
+            val file = File(dir(), "${kind}_${s.tmId}.json")
             if (!file.exists()) return@withContext null
             val json = JSONObject(file.readText())
             val fetchedAt = LocalDate.parse(json.getString("fetchedAt"))
@@ -335,7 +342,7 @@ class ScheduleCache(private val context: Context) {
                 put("fetchedAt", LocalDate.now().toString())
                 put("items", JSONArray().apply { for (it in items) put(toJson(it)) })
             }
-            writeAtomically(File(dir(), "${kind}_${s.xnm}_${s.xqm}.json"), json.toString())
+            writeAtomically(File(dir(), "${kind}_${s.tmId}.json"), json.toString())
         } catch (_: Exception) {
         }
     }

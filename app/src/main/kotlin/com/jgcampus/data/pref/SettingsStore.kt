@@ -47,9 +47,8 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     // ---- DataStore 键 ----
     private object K {
-        // v2：0.1.4 在 PC 探测失败时把「规则候选」当有效学期写进缓存，首位是尚未开课的
-        // 第二学期，升级后会连续 3 天被这份脏列表挡住。换键让它一次性失效、重新探测。
-        val validSemesters = stringPreferencesKey("valid_semesters_v2")
+        // v3：0.3.2 学期编码改嘉庚原生 tmId（Phase 3.6A），v2 存的 xnm/xqm 格式读不出 → 换键一次性失效重探测
+        val validSemesters = stringPreferencesKey("valid_semesters_v3")
         val baseUrl = stringPreferencesKey("zf_base_url")
         val courseColorMap = stringPreferencesKey("course_color_map")
         val showStudentName = booleanPreferencesKey("show_student_name")
@@ -173,7 +172,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
             val list = mutableListOf<Semester>()
             for (i in 0 until items.length()) {
                 val m = items.getJSONObject(i)
-                val sem = Semester(xnm = m.getString("xnm"), xqm = m.getString("xqm"))
+                val sem = Semester(m.getString("tmId"))
                 if (sem.isStandard) list.add(sem)
             }
             list
@@ -186,7 +185,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val json = JSONObject().apply {
             put("fetchedAt", System.currentTimeMillis())
             put("items", org.json.JSONArray().apply {
-                for (s in semesters) put(JSONObject().put("xnm", s.xnm).put("xqm", s.xqm))
+                for (s in semesters) put(JSONObject().put("tmId", s.tmId))
             })
         }
         runBlocking { update { it[K.validSemesters] = json.toString() } }

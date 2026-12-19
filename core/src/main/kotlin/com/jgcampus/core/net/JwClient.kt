@@ -145,6 +145,14 @@ open class JwClient(
     open fun fetchAdjustHtml(): String =
         get("$base/student/index.php?c=Default&a=tbk")
 
+    /**
+     * 我的课程 HTML（Wdkc）：**课表数据主源**（2026-12-19 起）。
+     * 每行「上课时间地点」= 一条独立排课，语义节次编号（午1=51），无网格 rowspan/多段格。
+     * 解析见 [com.jgcampus.core.parser.JwParser.parseMyCourses]；open 仅供测试打桩。
+     */
+    open fun fetchMyCoursesHtml(tmId: String): String =
+        get("$base/student/index.php?c=Default&a=Wdkc&tm_id=$tmId")
+
     /** 考试安排 HTML（注意 c=Search） */
     fun fetchExamHtml(): String =
         get("$base/student/index.php?c=Search&a=ksap")
