@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- 调课变化后台通知（API 33+ 运行时授权；未授权时应用内提示条仍可用） -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 课前 15 分钟提醒（Task 6.2）：精确闹钟在 API 31+ 需系统授权，未授时降级 setWindow -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name="com.jgcampus.JgApplication"
@@ -27,5 +30,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 课前 15 分钟提醒：闹钟广播 + 开机补排（均不 exported，只收自家/系统受保护广播） -->
+        <receiver
+            android:name="com.jgcampus.notify.PreClassReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.jgcampus.notify.PreClassBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

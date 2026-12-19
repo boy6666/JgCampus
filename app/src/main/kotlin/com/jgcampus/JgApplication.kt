@@ -13,6 +13,7 @@ import com.jgcampus.ui.wallpaper.Wallpaper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** 应用级依赖容器（单例），对齐 JgApplication 形状。 */
 class JgApplication : Application() {
@@ -48,6 +49,21 @@ class JgApplication : Application() {
             this,
             runCatching { store.loadMorningDigest() }.getOrDefault(false),
         )
+        // 课前提醒：用本地缓存重排今天剩余的闹钟（重启/清后台后恢复）
+        syncScope.launch {
+            runCatching {
+                val today = java.time.LocalDate.now()
+                val caches = cache.loadCachedSemesters().mapNotNull { cache.load(it) }
+                val cached = com.jgcampus.notify.MorningDigest.pickCache(caches, today) ?: return@launch
+                com.jgcampus.notify.PreClassAlarmScheduler.reschedule(
+                    this@JgApplication,
+                    cached.result.courses,
+                    cached.weekDates,
+                    runCatching { store.loadSkippedCourses() }.getOrDefault(emptySet()),
+                    runCatching { store.loadPreClassReminder() }.getOrDefault(false),
+                )
+            }
+        }
     }
 
     companion object {

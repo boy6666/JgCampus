@@ -221,6 +221,7 @@ object DailySync {
                 SchedulePageCache.weekDatesState.value = healed.weekDates
             }
             pushWidget(app, healed.result.courses, healed.weekDates)
+            reschedulePreClass(app, healed.result.courses, healed.weekDates)
             return true
         }
         val fetched = try {
@@ -253,7 +254,23 @@ object DailySync {
         SchedulePageCache.errorState.value = null
         SchedulePageCache.loadedState.value = true
         pushWidget(app, schedule.courses, matchWd)
+        reschedulePreClass(app, schedule.courses, matchWd)
         return true
+    }
+
+    /** 课前提醒随课表刷新重排（开关关/数据缺失内部静默处理）。 */
+    private fun reschedulePreClass(
+        app: JgApplication,
+        courses: List<com.jgcampus.data.model.Course>,
+        wd: com.jgcampus.data.model.WeekDates?,
+    ) {
+        runCatching {
+            com.jgcampus.notify.PreClassAlarmScheduler.reschedule(
+                app, courses, wd,
+                app.store.loadSkippedCourses(),
+                app.store.loadPreClassReminder(),
+            )
+        }
     }
 
     private suspend fun syncExams(

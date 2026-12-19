@@ -59,6 +59,7 @@ fun FeatureDisplayScreen(
     var holidayAdjust by remember { mutableStateOf(false) }
     var hapticFeedback by remember { mutableStateOf(false) }
     var morningDigest by remember { mutableStateOf(false) }
+    var preClassReminder by remember { mutableStateOf(false) }
 
     // API 33+ 通知权限请求（开启每日摘要时触发；结果不影响开关状态）
     val notifPermissionLauncher = rememberLauncherForActivityResult(
@@ -79,6 +80,7 @@ fun FeatureDisplayScreen(
         holidayAdjust = app.store.loadHolidayAdjust()
         hapticFeedback = app.store.loadHapticFeedback()
         morningDigest = app.store.loadMorningDigest()
+        preClassReminder = app.store.loadPreClassReminder()
         loaded = true
     }
 
@@ -206,6 +208,30 @@ fun FeatureDisplayScreen(
                             ) == PackageManager.PERMISSION_GRANTED
                             if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
+                    },
+                )
+                ToggleRow(
+                    title = "课前 15 分钟提醒",
+                    subtitle = "当天有课时在开课前 15 分钟本地提醒（重启后自动恢复）",
+                    value = preClassReminder,
+                    loaded = loaded,
+                    onChanged = { next ->
+                        preClassReminder = next
+                        app.store.savePreClassReminder(next)
+                        if (next && Build.VERSION.SDK_INT >= 33) {
+                            val granted = ContextCompat.checkSelfPermission(
+                                ctx, Manifest.permission.POST_NOTIFICATIONS,
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        // 立即按当前页面缓存重排/清空，不必等下次同步
+                        com.jgcampus.notify.PreClassAlarmScheduler.reschedule(
+                            ctx,
+                            SchedulePageCache.coursesState.value,
+                            SchedulePageCache.weekDatesState.value,
+                            app.store.loadSkippedCourses(),
+                            next,
+                        )
                     },
                 )
             }

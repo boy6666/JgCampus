@@ -41,6 +41,14 @@ class MorningWorker(
         val digest = MorningDigest.build(cached.result.courses, today, cached.weekDates, skipped)
             ?: return Result.success()
         notify(app, digest.title, digest.body)
+        // 顺带把今天的课前提醒重排一遍（即使当天没同步，也保证提醒链不缺排）
+        if (runCatching { app.store.loadPreClassReminder() }.getOrDefault(false)) {
+            runCatching {
+                PreClassAlarmScheduler.reschedule(
+                    app, cached.result.courses, cached.weekDates, skipped, enabled = true,
+                )
+            }
+        }
         return Result.success()
     }
 
