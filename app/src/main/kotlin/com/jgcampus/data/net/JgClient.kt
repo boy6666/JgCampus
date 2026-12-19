@@ -59,12 +59,14 @@ class JgClient(private val jw: JwClient) {
         }
     }
 
-    /** 生成候选学期列表（纯函数）：学年窗口内每学年只保留第1/2学期（tm_id 序号 1/2）。 */
+    /** 生成候选学期列表（纯函数）：学年窗口内每学年只保留第1/2学期（tm_id 序号 1/2）。
+     *  [enrollYear] 学号反推的入学年作候选下界；缺省（学号不可得）回退 YEAR_WINDOW 年窗口。 */
     fun buildSemesterCandidates(
         years: List<String>,
         currentYear: Int,
+        enrollYear: Int? = null,
     ): List<Semester> {
-        val lower = currentYear - YEAR_WINDOW
+        val lower = enrollYear ?: (currentYear - YEAR_WINDOW)
         val valid = sortedSetOf<Int>()
         for (v in years) {
             val y = v.toIntOrNull()
@@ -74,6 +76,12 @@ class JgClient(private val jw: JwClient) {
         for (y in valid) for (q in listOf("1", "2")) list.add(Semester("$y$q"))
         return sortSemesters(list)
     }
+
+    /** 学号 → 入学年（启发式，详见 [enrollmentYearFrom]）；cookie 读不到或学号不可用时返回 null。 */
+    fun loadEnrollmentYear(): Int? =
+        (jw.cookieJar as? com.jgcampus.app.vm.FileCookieJar)
+            ?.cookieValue("jgxy_jw_user")
+            ?.let { enrollmentYearFrom(it) }
 
     /** 退出登录：请求教务登出地址（尽力而为），并清空本地会话。 */
     suspend fun logout() = withContext(Dispatchers.IO) {
@@ -238,6 +246,17 @@ class JgClient(private val jw: JwClient) {
                 1 -> "${y - 1}1"
                 else -> "${y - 1}2"
             }
+        }
+
+        /**
+         * 学号反推入学年（纯函数，启发式）：取第一段连续数字的前两位为年份后两位
+         * （swe24006 → 2024）。越界（<2010 或 >[thisYear]）或无数字返回 null——
+         * 学号格式存在特例（交换生等），只作候选下界约束，不作权威。
+         */
+        fun enrollmentYearFrom(studentId: String, thisYear: Int = java.time.LocalDate.now().year): Int? {
+            val digits = Regex("""\d{2,}""").find(studentId)?.value ?: return null
+            val year = 2000 + (digits.take(2).toIntOrNull() ?: return null)
+            return if (year in 2010..thisYear) year else null
         }
 
         /** 已确认的学期开学日期表（第1周周一, 总周数）——待校历核实后维护。 */

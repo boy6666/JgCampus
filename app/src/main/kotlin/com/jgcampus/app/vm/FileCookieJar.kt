@@ -22,6 +22,10 @@ class FileCookieJar(ctx: Context) : CookieJar {
     override fun loadForRequest(url: HttpUrl): List<Cookie> =
         load().filter { it.matches(url) }
 
+    /** 按名读取 cookie 值（如 jgxy_jw_user=学号）；无此 cookie 返回 null。 */
+    fun cookieValue(name: String): String? =
+        load().firstOrNull { it.name == name }?.value
+
     @Synchronized
     fun clear() = file.delete()
 

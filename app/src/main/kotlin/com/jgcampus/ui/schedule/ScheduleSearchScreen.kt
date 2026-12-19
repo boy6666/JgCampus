@@ -936,7 +936,7 @@ private suspend fun collectAllData(
     val pacer = RequestPacer()
     pacer.await()
     val years = app.client.fetchYearList()
-    val candidates = app.client.buildSemesterCandidates(years, LocalDate.now().year)
+    val candidates = app.client.buildSemesterCandidates(years, LocalDate.now().year, app.client.loadEnrollmentYear())
     if (candidates.isEmpty()) throw IllegalStateException("未获取到学期列表")
 
     var semesters = 0
