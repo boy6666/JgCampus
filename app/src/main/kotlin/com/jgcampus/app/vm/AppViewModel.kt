@@ -55,11 +55,20 @@ class AppViewModel(
     private val _courses = MutableStateFlow<List<Course>>(emptyList())
     val courses: StateFlow<List<Course>> = _courses
 
+    /**
+     * 登录完成信号（驻留布尔）：AppRoot 据此切主界面。
+     * 不走 [state] 的字符串匹配——StateFlow 会合并快速连续赋值，
+     * 「登录成功」曾在被 loadTimetable 的 Loading 覆盖后丢给收集器（2026-12-19 卡登录页根因）。
+     */
+    private val _loginSuccess = MutableStateFlow(false)
+    val loginSuccess: StateFlow<Boolean> = _loginSuccess
+
     /** 账密登录控制器：与扫码共用同一会话客户端（生产用 IO 作用域） */
     val password = PasswordLoginController(client, CoroutineScope(Dispatchers.IO))
 
-    /** 账密登录成功后由 UI 层调用：翻转全局状态（AppRoot 收到「登录成功」即进门） */
+    /** 登录成功（扫码/账密共用）：翻转驻留信号 + 页面提示文案 */
     fun notifyLoginSuccess() {
+        _loginSuccess.value = true
         _state.value = UiState.Done("登录成功")
     }
 
@@ -93,8 +102,9 @@ class AppViewModel(
                                 _qr.value = QrFlow.Idle
                                 // 确认后的换取窗口极短，必须立即提交
                                 if (client.confirmQrLogin(ticket)) {
-                                    _state.value = UiState.Done("登录成功")
-                                    loadTimetable()
+                                    // 课表拉取交给进门后的 DailySync（这里再拉课表会覆盖
+                                    // 「登录成功」状态值，收集器合并后丢信号 → 卡登录页）
+                                    notifyLoginSuccess()
                                 } else {
                                     _qr.value = QrFlow.Failed("换取会话失败")
                                 }
@@ -137,5 +147,6 @@ class AppViewModel(
         (client.cookieJar as? FileCookieJar)?.clear()
         _screen.value = Screen.Login
         _courses.value = emptyList()
+        _loginSuccess.value = false
     }
 }

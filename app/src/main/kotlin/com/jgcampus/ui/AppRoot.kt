@@ -100,11 +100,12 @@ fun AppRoot() {
                 )
             }
             !loggedIn -> {
-                // 复用已验证的扫码登录页（60s 倒计时 + 过期自动换码）+ 账密兜底
+                // 扫码 + 账密兜底登录页：登录完成走驻留信号 loginSuccess（不再匹配
+                // state 字符串——StateFlow 合并会把「登录成功」吞掉，2026-12-19 卡登录页根因）
                 val vm = remember { AppViewModel(ctx, app.jw) }
                 LaunchedEffect(vm) {
-                    vm.state.collect {
-                        if (it is UiState.Done && it.info == "登录成功") {
+                    vm.loginSuccess.collect { ok ->
+                        if (ok) {
                             reloginHint = null
                             loggedIn = true
                         }
