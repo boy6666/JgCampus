@@ -3,6 +3,7 @@ package com.jgcampus.data.net
 import com.jgcampus.JgApplication
 import com.jgcampus.core.logic.WeekResolver
 import com.jgcampus.core.net.JwClient
+import com.jgcampus.core.net.JwSessionCheck
 import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.JwParser
 import com.jgcampus.data.model.Course
@@ -208,9 +209,8 @@ class JgClient(private val jw: JwClient) {
         return Semester(xnm, xqm)
     }
 
-    /** 会话有效判定：课表页必然含学期下拉(tm_id)或课程格(daycss)；登录页两者皆无。 */
-    private fun isLoggedInHtml(html: String): Boolean =
-        html.contains("tm_id") || html.contains("daycss")
+    /** 会话判定：反向检查登录页特征（正向 tm_id/daycss 会误伤考试页/考勤页，2026-12-19 修复）。 */
+    private fun isLoggedInHtml(html: String): Boolean = !JwSessionCheck.isLoggedOut(html)
 
     /** 从课表页顶栏解析学生姓名（如"欢迎您，吴友诚"）。 */
     private fun parseStudentName(html: String): String {
