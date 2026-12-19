@@ -75,6 +75,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val splashAd = booleanPreferencesKey("splash_ad")
         val morningDigest = booleanPreferencesKey("morning_digest")
         val preClassReminder = booleanPreferencesKey("pre_class_reminder")
+        val customCountdowns = stringPreferencesKey("custom_countdowns")
     }
 
     /** 有效学期缓存有效期（毫秒）。 */
@@ -381,4 +382,13 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
     /** 课前 15 分钟提醒（Task 6.2）。 */
     fun loadPreClassReminder(): Boolean = readBool(K.preClassReminder, false)
     fun savePreClassReminder(value: Boolean) = writeBool(K.preClassReminder, value)
+
+    // ---- 自定义倒数日（PRD §2.14；考试倒数由考试缓存自动聚合，这里只存用户自定义） ----
+
+    suspend fun loadCustomCountdowns(): List<com.jgcampus.data.store.CustomCountdown> =
+        com.jgcampus.data.store.CountdownCodec.fromJson(prefs()[K.customCountdowns].orEmpty())
+
+    suspend fun saveCustomCountdowns(items: List<com.jgcampus.data.store.CustomCountdown>) {
+        update { it[K.customCountdowns] = com.jgcampus.data.store.CountdownCodec.toJson(items) }
+    }
 }

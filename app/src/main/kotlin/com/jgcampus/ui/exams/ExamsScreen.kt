@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +50,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -80,6 +83,10 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jgcampus.JgApplication
+import com.jgcampus.core.logic.CountdownAggregator
+import com.jgcampus.core.logic.CountdownCustom
+import com.jgcampus.core.logic.CountdownExam
+import com.jgcampus.core.logic.CountdownSource
 import com.jgcampus.data.color.courseColorsForIndex
 import com.jgcampus.data.color.kCoursePalette
 import com.jgcampus.data.model.ExamRecord
@@ -90,9 +97,12 @@ import com.jgcampus.data.model.computeGradeStats
 import com.jgcampus.data.model.examCountdownText
 import com.jgcampus.data.model.parseExamStart
 import com.jgcampus.data.net.JgException
+import com.jgcampus.data.store.CustomCountdown
+import com.jgcampus.ui.glass.LiquidGlassSwitch
 import com.jgcampus.ui.schedule.SchedulePageCache
 import com.jgcampus.ui.sync.DailySync
 import com.jgcampus.ui.ScreenScaffold
+import java.time.LocalDate
 import com.jgcampus.ui.LocalHostSuppressed
 import com.jgcampus.ui.LocalNavRailTitleAlpha
 import com.jgcampus.ui.glass.GlassDialog
@@ -131,7 +141,6 @@ import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
@@ -204,6 +213,30 @@ fun ExamsScreen(
     var exams by ExamPageCache.examsState
     var examLoading by remember { mutableStateOf(!ExamPageCache.loaded) }
     var examError by remember { mutableStateOf<String?>(null) }
+
+    // 倒数日（PRD §2.14）：考试自动聚合 + 自定义项
+    var customCountdowns by remember { mutableStateOf<List<CustomCountdown>>(emptyList()) }
+    var showAddCountdown by remember { mutableStateOf(false) }
+    var addCountdownName by remember { mutableStateOf("") }
+    var addCountdownDate by remember { mutableStateOf("") }
+    var addCountdownYearly by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        customCountdowns = runCatching { app.store.loadCustomCountdowns() }.getOrDefault(emptyList())
+    }
+    val countdownItems = remember(customCountdowns, exams) {
+        CountdownAggregator.aggregate(
+            exams = exams.mapNotNull { e ->
+                parseExamStart(e.kssj)?.let { start ->
+                    CountdownExam(
+                        name = e.kcmc.ifEmpty { e.ksmc.ifEmpty { "考试" } },
+                        date = start.toLocalDate(),
+                    )
+                }
+            },
+            custom = customCountdowns.map { CountdownCustom(it.id, it.name, it.date, it.yearly) },
+            today = LocalDate.now(),
+        )
+    }
 
     // 成绩 tab
     var gradeSemester by ExamPageCache.gradeSemesterState
@@ -515,6 +548,32 @@ fun ExamsScreen(
                 confirmText = "好的",
                 onConfirm = { showFallbackInfo = false },
             )
+            AddCountdownDialog(
+                visible = showAddCountdown,
+                name = addCountdownName,
+                date = addCountdownDate,
+                yearly = addCountdownYearly,
+                onNameChange = { addCountdownName = it },
+                onDateChange = { addCountdownDate = it },
+                onYearlyChange = { addCountdownYearly = it },
+                onDismiss = { showAddCountdown = false },
+                onConfirm = {
+                    val date = runCatching { LocalDate.parse(addCountdownDate.trim()) }.getOrNull()
+                    val name = addCountdownName.trim()
+                    if (date != null && name.isNotEmpty()) {
+                        scope.launch {
+                            val id = (customCountdowns.maxOfOrNull { it.id } ?: 0L) + 1
+                            val next = customCountdowns + CustomCountdown(id, name, date, addCountdownYearly)
+                            runCatching { app.store.saveCustomCountdowns(next) }
+                            customCountdowns = next
+                        }
+                        addCountdownName = ""
+                        addCountdownDate = ""
+                        addCountdownYearly = false
+                        showAddCountdown = false
+                    }
+                },
+            )
             // 选择学期：Miuix 玻璃弹层，从顶栏日历按钮展开
             Box(Modifier.fillMaxSize()) {
                 GlassTransformPopup(
@@ -618,6 +677,16 @@ fun ExamsScreen(
                             error = examError,
                             exams = exams,
                             showCountdown = showCountdown,
+                            countdownItems = countdownItems,
+                            customCountdowns = customCountdowns,
+                            onAddCountdown = { showAddCountdown = true },
+                            onDeleteCountdown = { id ->
+                                scope.launch {
+                                    val next = customCountdowns.filterNot { it.id == id }
+                                    runCatching { app.store.saveCustomCountdowns(next) }
+                                    customCountdowns = next
+                                }
+                            },
                             topPadding = headerTopPad,
                             listState = examListState,
                             nestedScrollConnection = scrollBehavior.nestedScrollConnection,
@@ -756,6 +825,10 @@ private fun ExamTabContent(
     error: String?,
     exams: List<ExamRecord>,
     showCountdown: Boolean,
+    countdownItems: List<com.jgcampus.core.logic.CountdownItem>,
+    customCountdowns: List<CustomCountdown>,
+    onAddCountdown: () -> Unit,
+    onDeleteCountdown: (Long) -> Unit,
     topPadding: androidx.compose.ui.unit.Dp = 0.dp,
     listState: LazyListState,
     nestedScrollConnection: NestedScrollConnection,
@@ -793,6 +866,16 @@ private fun ExamTabContent(
                         .padding(start = 16.dp, end = 16.dp),
                     contentPadding = PaddingValues(top = topPadding + 16.dp, bottom = 100.dp),
                 ) {
+                    // 倒数日（考试自动聚合 + 自定义）：考试卡上方一条磨砂卡
+                    item {
+                        CountdownCard(
+                            items = countdownItems,
+                            custom = customCountdowns,
+                            onAdd = onAddCountdown,
+                            onDelete = onDeleteCountdown,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                    }
                     // 所有考试并进一张磨砂卡，行内排版对齐搜索页结果行
                     item {
                         ExamCardSurface {
@@ -901,6 +984,140 @@ private fun ExamCardSurface(
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     PageGlassCard(modifier = modifier, content = content)
+}
+
+/**
+ * 倒数日卡片（PRD §2.14）：考试自动聚合 + 自定义项，按剩余天数升序的胶囊流。
+ * 考试来源用课程色，自定义来源用主题色；自定义胶囊带删除按钮。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CountdownCard(
+    items: List<com.jgcampus.core.logic.CountdownItem>,
+    custom: List<CustomCountdown>,
+    onAdd: () -> Unit,
+    onDelete: (Long) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    ExamCardSurface(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "倒数日",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onAdd) { Text("添加", fontSize = 14.sp) }
+        }
+        if (items.isEmpty()) {
+            Text(
+                "暂无倒数日 · 考试安排确认后自动出现在这里",
+                fontSize = 13.sp,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
+            )
+        } else {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items.forEach { item ->
+                    val customEntry = custom.firstOrNull { it.id == item.customId }
+                    Surface(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                        color = if (item.source == CountdownSource.EXAM) {
+                            scheme.primary.copy(alpha = 0.12f)
+                        } else {
+                            scheme.tertiary.copy(alpha = 0.14f)
+                        },
+                    ) {
+                        Row(
+                            Modifier.padding(start = 12.dp, end = if (customEntry != null) 4.dp else 12.dp, top = 5.dp, bottom = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "${item.name} · " + if (item.daysUntil == 0L) "今天" else "${item.daysUntil} 天",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (item.source == CountdownSource.EXAM) scheme.primary else scheme.tertiary,
+                            )
+                            if (customEntry != null) {
+                                TextButton(
+                                    onClick = { onDelete(item.customId!!) },
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
+                                    modifier = Modifier.size(28.dp),
+                                ) {
+                                    Text("×", fontSize = 14.sp, color = scheme.tertiary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 添加自定义倒数日：名称 + 日期（yyyy-MM-dd）+ 每年重复开关。 */
+@Composable
+private fun AddCountdownDialog(
+    visible: Boolean,
+    name: String,
+    date: String,
+    yearly: Boolean,
+    onNameChange: (String) -> Unit,
+    onDateChange: (String) -> Unit,
+    onYearlyChange: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val valid = name.isNotBlank() && runCatching { LocalDate.parse(date.trim()) }.isSuccess
+    GlassDialog(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        title = "添加倒数日",
+        text = {
+            Column(Modifier.padding(horizontal = 4.dp)) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = onNameChange,
+                label = { Text("名称（如：四六级）") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = date,
+                onValueChange = onDateChange,
+                label = { Text("日期（2026-12-20）") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "每年重复",
+                    fontSize = 14.sp,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                LiquidGlassSwitch(checked = yearly, onCheckedChange = onYearlyChange)
+            }
+        }
+        },
+        confirmText = if (valid) "添加" else null, // 表单未就绪不给确认键
+        onConfirm = onConfirm,
+        dismissText = "取消",
+        onDismiss = onDismiss,
+    )
 }
 
 
