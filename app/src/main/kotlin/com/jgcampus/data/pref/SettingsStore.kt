@@ -73,6 +73,8 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val adjustBaseline = stringPreferencesKey("adjust_baseline_json")
         val rememberPassword = booleanPreferencesKey("remember_password")
         val splashAd = booleanPreferencesKey("splash_ad")
+        val morningDigest = booleanPreferencesKey("morning_digest")
+        val preClassReminder = booleanPreferencesKey("pre_class_reminder")
     }
 
     /** 有效学期缓存有效期（毫秒）。 */
@@ -369,4 +371,14 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     fun loadSplashAd(): Boolean = readBool(K.splashAd, false)
     fun saveSplashAd(value: Boolean) = writeBool(K.splashAd, value)
+
+    // ---- 通知类（PRD §2.13，全部默认关 = 按需开启） ----
+
+    /** 每日课程摘要（每晨 07:30）。 */
+    fun loadMorningDigest(): Boolean = readBool(K.morningDigest, false)
+    fun saveMorningDigest(value: Boolean) = writeBool(K.morningDigest, value)
+
+    /** 课前 15 分钟提醒（Task 6.2）。 */
+    fun loadPreClassReminder(): Boolean = readBool(K.preClassReminder, false)
+    fun savePreClassReminder(value: Boolean) = writeBool(K.preClassReminder, value)
 }

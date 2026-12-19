@@ -6,7 +6,13 @@
 package com.jgcampus.ui.feature
 
 import android.app.Activity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -19,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.jgcampus.JgApplication
+import com.jgcampus.core.logic.DigestBuilder
+import com.jgcampus.notify.MorningWorker
 import com.jgcampus.ui.ScreenScaffold
 import com.jgcampus.ui.schedule.SchedulePageCache
 import com.jgcampus.widget.WidgetPusher
@@ -50,6 +58,12 @@ fun FeatureDisplayScreen(
     var autoCheckUpdate by remember { mutableStateOf(true) }
     var holidayAdjust by remember { mutableStateOf(false) }
     var hapticFeedback by remember { mutableStateOf(false) }
+    var morningDigest by remember { mutableStateOf(false) }
+
+    // API 33+ 通知权限请求（开启每日摘要时触发；结果不影响开关状态）
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
 
     // 重启确认（preferHttps 需要重建界面生效）
     var restartPromptFor by remember { mutableStateOf<String?>(null) }
@@ -64,6 +78,7 @@ fun FeatureDisplayScreen(
         autoCheckUpdate = app.store.loadAutoCheckUpdate()
         holidayAdjust = app.store.loadHolidayAdjust()
         hapticFeedback = app.store.loadHapticFeedback()
+        morningDigest = app.store.loadMorningDigest()
         loaded = true
     }
 
@@ -168,6 +183,29 @@ fun FeatureDisplayScreen(
                     onChanged = {
                         autoCheckUpdate = it
                         app.store.saveAutoCheckUpdate(it)
+                    },
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            SettingsSectionTitle("提醒")
+            SettingsCard {
+                ToggleRow(
+                    title = "每日课程摘要",
+                    subtitle = DigestBuilder.settingSummaryText(morningDigest, MorningWorker.DIGEST_TIME),
+                    value = morningDigest,
+                    loaded = loaded,
+                    onChanged = { next ->
+                        morningDigest = next
+                        app.store.saveMorningDigest(next)
+                        MorningWorker.schedule(ctx, next)
+                        // API 33+ 通知权限：开启时顺带请求（拒绝则通知静默失败，开关保持开）
+                        if (next && Build.VERSION.SDK_INT >= 33) {
+                            val granted = ContextCompat.checkSelfPermission(
+                                ctx, Manifest.permission.POST_NOTIFICATIONS,
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (!granted) notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
                     },
                 )
             }

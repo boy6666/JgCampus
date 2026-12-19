@@ -43,6 +43,11 @@ class JgApplication : Application() {
         client = JgClient(jw)
         // 调停补课后台轮询（2h 周期；KEEP 沿用既有计时）
         com.jgcampus.sync.AdjustPollWorker.schedule(this)
+        // 每日课程摘要（开关默认关；UPDATE 原位更新不重置锚点）
+        com.jgcampus.notify.MorningWorker.schedule(
+            this,
+            runCatching { store.loadMorningDigest() }.getOrDefault(false),
+        )
     }
 
     companion object {
