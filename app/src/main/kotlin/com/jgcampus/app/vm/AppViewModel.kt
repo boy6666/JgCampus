@@ -6,6 +6,7 @@ import com.jgcampus.app.Screen
 import com.jgcampus.core.net.JwClient
 import com.jgcampus.core.parser.JwParser
 import com.jgcampus.core.model.Course
+import com.jgcampus.data.net.JgClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -125,18 +126,19 @@ class AppViewModel(
         }
     }
 
-    /** 拉取并解析课表 */
-    fun loadTimetable(tmId: String = "20261") {
+    /** 拉取并解析课表（缺省学期由日期推算，替代原硬编码 "20261"） */
+    fun loadTimetable(tmId: String? = null) {
+        val target = tmId ?: JgClient.guessCurrentTmId()
         _state.value = UiState.Loading
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val html = client.fetchTimetableHtml(tmId)
+                val html = client.fetchTimetableHtml(target)
                 val courses = JwParser.parseTimetable(html)
                 _courses.value = courses
                 _state.value = if (courses.isEmpty())
                     UiState.Error("课表为空或解析失败")
                 else UiState.Done("${courses.size} 门排课")
-                _screen.value = Screen.Schedule(tmId)
+                _screen.value = Screen.Schedule(target)
             } catch (e: Exception) {
                 _state.value = UiState.Error(e.message ?: "加载失败")
             }

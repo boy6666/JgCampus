@@ -25,16 +25,13 @@ import kotlinx.coroutines.withContext
  */
 class JgClient(private val jw: JwClient) {
 
-    /** 当前学期 tm_id（嘉庚编码，如 "20261"；Phase 3.6B 起改由日期推算，此处为过渡保留）。 */
-    var currentTmId: String = "20261"
-
     // ---------- DailySync 依赖的接口 ----------
 
     suspend fun fetchSemesters(): List<Semester> = withContext(Dispatchers.IO) {
-        val html = jw.fetchTimetableHtml(currentTmId)
+        val html = jw.fetchTimetableHtml(guessCurrentTmId())
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
         JwParser.parseSemesters(html).map { Semester(it.id) }
-            .ifEmpty { listOf(Semester(currentTmId)) }
+            .ifEmpty { listOf(Semester(guessCurrentTmId())) }
     }
 
     fun sortSemesters(sems: List<Semester>): List<Semester> =
@@ -47,7 +44,7 @@ class JgClient(private val jw: JwClient) {
      */
     suspend fun fetchYearList(): List<String> = withContext(Dispatchers.IO) {
         val fromDropdown = runCatching {
-            val html = jw.fetchTimetableHtml(currentTmId)
+            val html = jw.fetchTimetableHtml(guessCurrentTmId())
             if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
             JwParser.parseSemesters(html)
                 .mapNotNull { it.id.take(4).toIntOrNull() }
@@ -122,11 +119,12 @@ class JgClient(private val jw: JwClient) {
      * 先用已知学期常量表（手动确认后更新）；查不到返回 null，UI 落到第 1 周。
      */
     suspend fun fetchWeekDates(): WeekDates? = withContext(Dispatchers.IO) {
-        KNOWN_TERM_START[currentTmId]?.let { (monday, weeks) ->
+        val tmId = guessCurrentTmId()
+        KNOWN_TERM_START[tmId]?.let { (monday, weeks) ->
             WeekDates(
                 week1Monday = java.time.LocalDate.parse(monday),
                 weekCount = weeks,
-                tmId = currentTmId,
+                tmId = tmId,
             )
         }
     }
@@ -189,7 +187,7 @@ class JgClient(private val jw: JwClient) {
 
     /** 第三级兜底：KNOWN_TERM_START 固定开学日推算（不知假期，仅当首页与缓存都拿不到时用）。 */
     fun currentWeekFromKnownTermStart(today: java.time.LocalDate = java.time.LocalDate.now()): Int? =
-        KNOWN_TERM_START[currentTmId]?.let { (monday, _) ->
+        KNOWN_TERM_START[guessCurrentTmId()]?.let { (monday, _) ->
             WeekResolver.weekFromTermStart(java.time.LocalDate.parse(monday), today)
         }
 
@@ -225,6 +223,22 @@ class JgClient(private val jw: JwClient) {
     companion object {
         /** 学年回溯窗口（收录/候选学期时最多往前推几年）。 */
         const val YEAR_WINDOW = 5
+
+        /**
+         * 本地日期推算当前学期 tm_id（纯函数，零网络依赖）：
+         * 9-12 月 → 今年+「1」；1 月 → 去年+「1」（跨了公历年、学年未跨）；
+         * 2-8 月 → 去年+「2」（含暑假，指向刚结束的学期）。
+         * 仅作课表页敲门砖 / 下拉解析失败兜底 / 开学日查表 key；
+         * 同步目标学期仍以教务下拉里最大学期为准（不一致时信教务）。
+         */
+        fun guessCurrentTmId(today: java.time.LocalDate = java.time.LocalDate.now()): String {
+            val y = today.year
+            return when (today.monthValue) {
+                in 9..12 -> "${y}1"
+                1 -> "${y - 1}1"
+                else -> "${y - 1}2"
+            }
+        }
 
         /** 已确认的学期开学日期表（第1周周一, 总周数）——待校历核实后维护。 */
         val KNOWN_TERM_START: Map<String, Pair<String, Int>> = mapOf(
