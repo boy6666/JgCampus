@@ -259,6 +259,16 @@ class JgClient(private val jw: JwClient) {
             return if (year in 2010..thisYear) year else null
         }
 
+        /**
+         * 权威周次缓存的学期可用性校验（纯函数）：缓存必须标注当前学期才可用来定位本周，
+         * 别的学期/旧版无标记（null）一律不用——否则跨学期会拿旧学期周次错位定位。
+         */
+        fun usableAuthWeek(
+            week: Int?,
+            cachedTmId: String?,
+            currentTmId: String = guessCurrentTmId(),
+        ): Int? = week?.takeIf { cachedTmId == currentTmId }
+
         /** 已确认的学期开学日期表（第1周周一, 总周数）——待校历核实后维护。 */
         val KNOWN_TERM_START: Map<String, Pair<String, Int>> = mapOf(
             // "20261" to ("2026-09-07" to 20),  // 占位：待确认

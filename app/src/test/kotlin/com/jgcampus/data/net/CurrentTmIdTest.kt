@@ -2,6 +2,7 @@ package com.jgcampus.data.net
 
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /**
  * 当前学期日期推算（Phase 3.6B）：
@@ -38,5 +39,13 @@ class CurrentTmIdTest {
     @Test
     fun `2月 - 寒假末按第二学期引导`() {
         assertEquals("20262", JgClient.guessCurrentTmId(java.time.LocalDate.parse("2027-02-25")))
+    }
+
+    @Test
+    fun `权威周次缓存 - 学期匹配才可用`() {
+        assertEquals(13, JgClient.usableAuthWeek(13, "20261", "20261"))
+        assertNull(JgClient.usableAuthWeek(13, "20252", "20261"), "别的学期的周次定位过来会错周")
+        assertNull(JgClient.usableAuthWeek(13, null, "20261"), "旧版缓存无学期标记，宁可不用（同步会补新值）")
+        assertNull(JgClient.usableAuthWeek(null, "20261", "20261"))
     }
 }

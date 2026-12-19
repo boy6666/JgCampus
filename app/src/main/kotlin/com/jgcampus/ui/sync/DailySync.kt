@@ -17,6 +17,7 @@ import com.jgcampus.data.model.Semester
 import com.jgcampus.data.model.WeekDates
 import com.jgcampus.data.model.computeGradeStats
 import com.jgcampus.data.model.usableFor
+import com.jgcampus.data.net.JgClient
 import com.jgcampus.data.net.JgException
 import com.jgcampus.data.net.isNetworkError
 import com.jgcampus.core.logic.AdjustDiff
@@ -311,13 +312,19 @@ object DailySync {
      */
     private suspend fun syncCurrentWeek(app: JgApplication) {
         val fetched = runCatching { app.client.fetchCurrentWeek() }.getOrNull()
+        // 缓存值做学期校验：别的学期/旧版无标记的周次不进 resolve，防止跨学期错位沿用
+        val cachedWeek = runCatching {
+            val tmId = app.store.loadCurrentWeekTmId()
+            val week = app.store.loadCurrentWeek()?.first
+            JgClient.usableAuthWeek(week, tmId)
+        }.getOrNull()
         val resolved = WeekResolver.resolve(
             fetched = fetched,
-            cached = runCatching { app.store.loadCurrentWeek() }.getOrNull()?.first,
+            cached = cachedWeek,
             fallback = app.client.currentWeekFromKnownTermStart(),
         ) ?: return
-        // 每次校正都落盘：日期供 UI 灰字「周次更新于 X」展示
-        runCatching { app.store.saveCurrentWeek(resolved, LocalDate.now()) }
+        // 每次校正都落盘：日期供 UI 灰字「周次更新于 X」展示；学期标记供读取侧校验
+        runCatching { app.store.saveCurrentWeek(resolved, LocalDate.now(), JgClient.guessCurrentTmId()) }
     }
 
     /**

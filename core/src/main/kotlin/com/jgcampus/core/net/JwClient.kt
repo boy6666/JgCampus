@@ -37,6 +37,11 @@ open class JwClient(
     private val base get() = "http://$host"
     private val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36"
 
+    /** 匿名通道（无 cookie）：登录页的「本学期第N周」只在未登录首页出现。 */
+    private val anonClient by lazy {
+        client.newBuilder().cookieJar(CookieJar.NO_COOKIES).build()
+    }
+
     // ---------- 登录：扫码 ----------
 
     /** 第一步：请求二维码。返回 (url, ticket)；url 用二维码库渲染给用户扫。 */
@@ -162,10 +167,15 @@ open class JwClient(
         get("$base/student/index.php?c=Search&a=cj&tm_id=$tmId")
 
     /**
-     * 首页（登录页，免登录可达）：含「本学期第N周」权威教学周标记。
+     * 登录首页（免登录可达）：含「本学期第N周」权威教学周标记。
+     * **必须走匿名通道**：带会话请求 base 返回已登录首页，无周次标记（2026-12-19 修复，
+     * 此前登录态下 authWeek 从未写入、课表默认停「全部」页的根因）。
      * 解析交给 [com.jgcampus.core.parser.HomeParser]。
      */
-    fun fetchHomeHtml(): String = get(base)
+    fun fetchHomeHtml(): String {
+        val req = Request.Builder().url(base).header("User-Agent", UA).build()
+        anonClient.newCall(req).execute().use { resp -> return bodyText(resp) }
+    }
 
     // ---------- 基础 ----------
 

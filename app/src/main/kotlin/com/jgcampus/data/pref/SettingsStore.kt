@@ -69,6 +69,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val lastSyncDay = stringPreferencesKey("last_sync_day")
         val authCurrentWeek = intPreferencesKey("auth_current_week")
         val authCurrentWeekDate = stringPreferencesKey("auth_current_week_date")
+        val authCurrentWeekTmId = stringPreferencesKey("auth_current_week_tm_id")
         val adjustBaseline = stringPreferencesKey("adjust_baseline_json")
         val rememberPassword = booleanPreferencesKey("remember_password")
         val splashAd = booleanPreferencesKey("splash_ad")
@@ -207,17 +208,21 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     // ---- 权威周次缓存（首页「本学期第N周」，规格 v1.1 §2.2） ----
 
-    /** 返回 (周次, 最近校正日期)；无缓存或数据损坏返回 null。 */
+    /** 返回 (周次, 最近校正日期)；无缓存或数据损坏返回 null。学期标记见 [loadCurrentWeekTmId]。 */
     suspend fun loadCurrentWeek(): Pair<Int, java.time.LocalDate>? {
         val week = prefs()[K.authCurrentWeek] ?: return null
         val date = prefs()[K.authCurrentWeekDate] ?: return null
         return runCatching { week to java.time.LocalDate.parse(date) }.getOrNull()
     }
 
-    suspend fun saveCurrentWeek(week: Int, correctedOn: java.time.LocalDate) {
+    /** 周次缓存所属学期（tm_id）；旧版缓存无此标记返回 null（调用方视为不可用）。 */
+    suspend fun loadCurrentWeekTmId(): String? = prefs()[K.authCurrentWeekTmId]
+
+    suspend fun saveCurrentWeek(week: Int, correctedOn: java.time.LocalDate, tmId: String) {
         update {
             it[K.authCurrentWeek] = week
             it[K.authCurrentWeekDate] = correctedOn.toString()
+            it[K.authCurrentWeekTmId] = tmId
         }
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jgcampus.JgApplication
 import com.jgcampus.data.model.HolidayAdjustCalendar
+import com.jgcampus.data.net.JgClient
 import com.jgcampus.ui.wallpaper.Wallpaper
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -43,7 +44,12 @@ fun HolidayWeekBanner(app: JgApplication) {
     val next = remember(today) { HolidayAdjustCalendar.nextHoliday(today) }
     var authWeek by remember { mutableStateOf<Pair<Int, LocalDate>?>(null) }
     LaunchedEffect(Unit) {
-        authWeek = runCatching { app.store.loadCurrentWeek() }.getOrNull()
+        // 学期校验：别的学期/旧版无标记的周次缓存不用（防跨学期错位展示）
+        val cached = runCatching { app.store.loadCurrentWeek() }.getOrNull()
+        val usable = runCatching {
+            JgClient.usableAuthWeek(cached?.first, app.store.loadCurrentWeekTmId())
+        }.getOrNull()
+        authWeek = if (usable != null) cached else null
     }
 
     val daysToNext = next?.let { ChronoUnit.DAYS.between(today, it.start).toInt() }

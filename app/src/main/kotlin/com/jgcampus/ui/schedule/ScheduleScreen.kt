@@ -82,6 +82,7 @@ import com.jgcampus.data.model.HolidayAdjustCalendar
 import com.jgcampus.data.model.Semester
 import com.jgcampus.data.model.WeekDates
 import com.jgcampus.data.model.usableFor
+import com.jgcampus.data.net.JgClient
 import com.jgcampus.data.net.JgException
 import com.jgcampus.ui.LocalHostSuppressed
 import com.jgcampus.ui.LocalNavRailHostsActions
@@ -220,10 +221,16 @@ fun ScheduleScreen(
     val fallbackNotice by SchedulePageCache.fallbackNoticeState
 
     val weekCount = weekDates?.weekCount ?: 20
-    // 权威周次（首页免登录校正）：WeekDates 拿不到时的当周定位来源（规格 v1.1 §2.2）
+    // 权威周次（首页免登录校正）：WeekDates 拿不到时的当周定位来源（规格 v1.1 §2.2）。
+    // 学期校验：缓存必须标注当前学期，跨学期/旧版无标记一律不用（防错位定位）
     var authWeek by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) {
-        authWeek = runCatching { app.store.loadCurrentWeek() }.getOrNull()?.first
+        authWeek = runCatching {
+            JgClient.usableAuthWeek(
+                app.store.loadCurrentWeek()?.first,
+                app.store.loadCurrentWeekTmId(),
+            )
+        }.getOrNull()
     }
     // 快调条展开时才全量预组合周页（切换 tab 时不背这份组合成本）
     val quickWeekActive by SchedulePageCache.quickWeekActiveState
