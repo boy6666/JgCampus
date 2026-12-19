@@ -76,6 +76,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val morningDigest = booleanPreferencesKey("morning_digest")
         val preClassReminder = booleanPreferencesKey("pre_class_reminder")
         val customCountdowns = stringPreferencesKey("custom_countdowns")
+        val weatherCache = stringPreferencesKey("weather_cache")
     }
 
     /** 有效学期缓存有效期（毫秒）。 */
@@ -390,5 +391,14 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     suspend fun saveCustomCountdowns(items: List<com.jgcampus.data.store.CustomCountdown>) {
         update { it[K.customCountdowns] = com.jgcampus.data.store.CountdownCodec.toJson(items) }
+    }
+
+    // ---- 天气缓存（PRD §2.15，低频 6h；失败静默不显示卡片） ----
+
+    suspend fun loadWeatherCache(): Pair<com.jgcampus.data.weather.WeatherNow, Long>? =
+        com.jgcampus.data.weather.WeatherCacheCodec.fromJson(prefs()[K.weatherCache].orEmpty())
+
+    suspend fun saveWeatherCache(w: com.jgcampus.data.weather.WeatherNow, fetchedAtEpochMs: Long) {
+        update { it[K.weatherCache] = com.jgcampus.data.weather.WeatherCacheCodec.toJson(w, fetchedAtEpochMs) }
     }
 }

@@ -715,6 +715,8 @@ fun ScheduleScreen(
                 // HolidayAdjustCalendar 离线表驱动，不联网；周次来自首页免登录校正（DailySync）。
                 // 与「数据有更新」对话框互不相干；壁纸模式下提高不透明度保证可读。
                 HolidayWeekBanner(app = app)
+                // 天气卡（PRD §2.15）：Open-Meteo 低频缓存，辅助「要不要带伞」；失败静默不显示
+                WeatherCard()
                 // 调课变化提示条（Task 3.3）：DailySync diff 摘要，点按展开明细
                 if (DailySync.adjustSummaries.value.isNotEmpty()) {
                     AdjustChangeBanner(
