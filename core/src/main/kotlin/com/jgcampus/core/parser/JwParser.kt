@@ -77,8 +77,7 @@ object JwParser {
                     .let { Jsoup.parse(it).wholeText() }.trim()
                 val isCourse = td.hasClass("daycss") && text.isNotEmpty() && text != "\u00a0"
                 if (isCourse && day != null) {
-                    parseCourseCell(text, day, sectionIdx, sectionIdx + span - 1)
-                        ?.let { courses.add(it) }
+                    courses.addAll(parseCourseCell(text, day, sectionIdx, sectionIdx + span - 1))
                 }
                 if (span > 1) rowspanLeft[c] = span - 1 // 只占本列
                 c++
@@ -87,22 +86,30 @@ object JwParser {
         return courses
     }
 
-    /** 解析一个课程格文本（按 \n 分行）："软件质量与测试(A)(24软件)(1班)\n辜萍萍\n主5#408\n1-16周(每周)" */
-    internal fun parseCourseCell(text: String, day: Int, startSec: Int, endSec: Int): Course? {
+    /**
+     * 解析一个课程格文本（按 \n 分行）："课程名(班级)\n教师\n教室\n周次模式"。
+     *
+     * 多段排课（一格内 ---- 分隔换教室/分周段，如编译原理 1-6/9-13/15-16周 在 A 教室、
+     * 第 7 周 B 教室、第 14 周 C 教室）：按 ---- 切段，**每段一条 Course**
+     * （继承课程名/教师/星期/节次，各自教室+周次集合）。
+     * 此前 lastOrNull 只取最后一个周次行，前面的段全部丢失（2026-12-19 修复）。
+     * 单教室多周次行（如形势与政策每周不同老师）：周次行合并为一个集合，仍是一条课。
+     */
+    internal fun parseCourseCell(text: String, day: Int, startSec: Int, endSec: Int): List<Course> {
         val lines = text.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
-        if (lines.size < 2) return null
-        // 周次 = 最后一段含 "周(" 或 "N-M周" 的行
-        val weekLine = lines.lastOrNull { it.contains("周(") || Regex("\\d+-\\d+周").containsMatchIn(it) }
-            ?: return null
-        val weeks = parseWeeks(weekLine) ?: return null
-        // 周次行之前的行：课程名(班级) / 教师 / 教室
-        val headLines = lines.takeWhile { it !== weekLine }.filter { !it.contains("周(") }
-        if (headLines.isEmpty()) return null
-        val teacher = headLines.getOrNull(1) ?: ""
-        val room = headLines.getOrNull(2) ?: ""
-        // 拆课程名与班级：末尾**以数字开头**的括号组（如 (24软件)/(1班)）归班级；
-        // 其他括号组（如 (A) 变体号）属于课程名
-        var nameAndClass = headLines[0]
+        if (lines.size < 2) return emptyList()
+
+        // ---- 分隔符切段；无分隔符 = 单段（首段即完整四行结构）
+        val groups = mutableListOf<MutableList<String>>(mutableListOf())
+        for (line in lines) {
+            if (line.startsWith("----")) groups.add(mutableListOf())
+            else groups.last().add(line)
+        }
+        val head = groups[0]
+        if (head.isEmpty()) return emptyList()
+
+        // 课程名(班级)拆分：末尾以数字开头的括号组归班级（如 (24软件)/(1班)）
+        var nameAndClass = head[0]
         val classBuf = StringBuilder()
         while (true) {
             val m = Regex("\\(([^)]*)\\)$").find(nameAndClass) ?: break
@@ -113,7 +120,23 @@ object JwParser {
         }
         val name = nameAndClass.trim()
         val clazz = classBuf.toString()
-        return Course(name, clazz, teacher, room, day, startSec, endSec, weeks)
+        val teacher = head.getOrNull(1) ?: ""
+
+        fun weeksOf(seg: List<String>): List<Int>? =
+            parseWeeks(seg.filter { it.contains("周(") || Regex("\\d+-\\d+周").containsMatchIn(it) }.joinToString(" "))
+
+        fun make(room: String, weeks: List<Int>) =
+            Course(name, clazz, teacher, room, day, startSec, endSec, weeks)
+
+        return if (groups.size == 1) {
+            val weeks = weeksOf(head.drop(2)) ?: return emptyList()
+            listOf(make(head.getOrNull(2) ?: "", weeks))
+        } else {
+            groups.drop(1).mapNotNull { seg ->
+                val weeks = weeksOf(seg.drop(1)) ?: return@mapNotNull null
+                make(seg.getOrNull(0) ?: "", weeks)
+            }
+        }
     }
 
     /** 解析周次描述为具体周集合："1-16周(每周) 2-6周(双周)" / "1-15周(单周)" / "3-3周" */
