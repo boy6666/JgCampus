@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ViewTimeline
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
@@ -121,10 +122,11 @@ data class NavDest(
     val selectedIcon: ImageVector,
 )
 
-/** 底栏导航项：课表 / 考试（工具箱不再占底栏位，改从课表「更多」菜单进入）。 */
+/** 底栏导航项：课表 / 考试 / 学习（学习平台聚合 Phase 12；工具箱从「更多」菜单进入）。 */
 val NavDests: List<NavDest> = listOf(
     NavDest("课表", Icons.Filled.ViewTimeline, Icons.Filled.ViewTimeline),
     NavDest("考试", Icons.Filled.Assignment, Icons.Filled.Assignment),
+    NavDest("学习", Icons.Filled.School, Icons.Filled.School),
 )
 
 /** 底栏尾部槽位：搜索圆钮 / 「同步中」模块（接力动画期间为空，让旧件先退场）。 */

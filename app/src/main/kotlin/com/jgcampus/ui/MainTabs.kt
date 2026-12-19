@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.zIndex
 import com.jgcampus.ui.exams.ExamsScreen
+import com.jgcampus.ui.learn.LearnScreen
 import com.jgcampus.ui.schedule.ScheduleScreen
 import com.jgcampus.ui.schedule.ScheduleSearchScreen
 import com.jgcampus.ui.settings.SettingsScreen
@@ -35,7 +36,7 @@ import com.jgcampus.ui.wallpaper.Wallpaper
 import kotlinx.coroutines.launch
 
 /**
- * 主界面：课表(0) / 考试(1) 两个底栏 tab + 设置/工具箱覆盖页 + 搜索浮层。
+ * 主界面：课表(0) / 考试(1) / 学习(2) 三个底栏 tab + 设置/工具箱覆盖页 + 搜索浮层。
  * 玻璃外壳（含底栏）在此层单实例——主 tab 切换只换 [AppScreen]
  * body 里的 [AnimatedContent]，底栏/顶栏浮层恒定不重建；主 tab 间切页 =
  * 新页 96%→100% 缩放 + 淡入（从内打开）。
@@ -69,18 +70,19 @@ fun MainTabs(
             onSettingsRequestHandled()
         }
     }
-    // 导航目标：2 = 工具箱覆盖页，3 = 设置覆盖页，4 = 课程搜索；其余 = 切主 tab 并关闭覆盖页
+    // 导航目标：10 = 工具箱覆盖页，11 = 设置覆盖页，12 = 课程搜索；
+    // 其余（0/1/2）= 切主 tab 并关闭覆盖页。覆盖页挪出 0..2 是为「学习」tab 让位（Phase 12）。
     fun navigate(dest: Int) {
         when (dest) {
-            2 -> {
+            10 -> {
                 settingsOpen = false
                 toolsOpen = true
             }
-            3 -> {
+            11 -> {
                 toolsOpen = false
                 settingsOpen = true
             }
-            4 -> searchOpen = true
+            12 -> searchOpen = true
             else -> {
                 settingsOpen = false
                 toolsOpen = false
@@ -108,6 +110,9 @@ fun MainTabs(
             RetainedTabPage(active = tab == 1) {
                 ExamsScreen(onLogout = onLogout, onNavigate = { navigate(it) })
             }
+            RetainedTabPage(active = tab == 2) {
+                LearnScreen()
+            }
         }
     }
 
@@ -123,9 +128,9 @@ fun MainTabs(
     AppScreen(
         selectedIndex = tab,
         onSelect = { navigate(it) },
-        onSearch = { navigate(4) },
-        onOpenSettings = { navigate(3) },
-        onOpenTools = { navigate(2) },
+        onSearch = { navigate(12) },
+        onOpenSettings = { navigate(11) },
+        onOpenTools = { navigate(10) },
         // 设置页打开时侧栏高亮「设置」（次级项）；工具箱无侧栏条目，维持主 tab 高亮
         railSelectedIndex = if (settingsOpen) NavDests.size + 1 else null,
         // 搜索是原生展开的全屏浮层：底栏在它展开期间同步退场

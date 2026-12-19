@@ -501,7 +501,7 @@ fun ScheduleScreen(
             confirmText = "去完整收录",
             onConfirm = {
                 SchedulePageCache.fallbackNoticeState.value = false
-                onNavigate(4)
+                onNavigate(12)
             },
             dismissText = "知道了",
             onDismiss = { SchedulePageCache.fallbackNoticeState.value = false },

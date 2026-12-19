@@ -152,6 +152,42 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         sp.edit().putString("zf_username", username).putString("zf_password", password).apply()
     }
 
+    // ---- 学习平台凭据（学习通/课堂派，字段隔离；仅本机 EncryptedSharedPreferences） ----
+
+    /** 学习通账号（手机号）。null = 未绑定。 */
+    suspend fun loadCxAccount(): String? =
+        securePrefs?.getString("cx_username", null)?.takeIf { it.isNotEmpty() }
+
+    suspend fun loadCxPassword(): String? =
+        securePrefs?.getString("cx_password", null)?.takeIf { it.isNotEmpty() }
+
+    suspend fun saveCxAccount(account: String, password: String) {
+        val sp = securePrefs ?: return
+        sp.edit().putString("cx_username", account).putString("cx_password", password).apply()
+    }
+
+    suspend fun clearCxAccount() {
+        val sp = securePrefs ?: return
+        sp.edit().remove("cx_username").remove("cx_password").apply()
+    }
+
+    /** 课堂派账号（邮箱/手机号）。null = 未绑定。 */
+    suspend fun loadKtpEmail(): String? =
+        securePrefs?.getString("ktp_email", null)?.takeIf { it.isNotEmpty() }
+
+    suspend fun loadKtpPassword(): String? =
+        securePrefs?.getString("ktp_password", null)?.takeIf { it.isNotEmpty() }
+
+    suspend fun saveKtpEmail(email: String, password: String) {
+        val sp = securePrefs ?: return
+        sp.edit().putString("ktp_email", email).putString("ktp_password", password).apply()
+    }
+
+    suspend fun clearKtpEmail() {
+        val sp = securePrefs ?: return
+        sp.edit().remove("ktp_email").remove("ktp_password").apply()
+    }
+
     suspend fun clearCredentials() {
         val sp = securePrefs ?: return
         sp.edit().remove("zf_username").remove("zf_password").apply()
