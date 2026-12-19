@@ -1,7 +1,7 @@
 package com.jgcampus.core.net.cx
 
 import javax.crypto.Cipher
-import javax.crypto.SecretKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * 超星 fanyalogin 密码加密（参考 FxxkStar 实证实现，2026-12-19）：
