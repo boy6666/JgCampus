@@ -77,6 +77,7 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         val preClassReminder = booleanPreferencesKey("pre_class_reminder")
         val customCountdowns = stringPreferencesKey("custom_countdowns")
         val weatherCache = stringPreferencesKey("weather_cache")
+        val electricCache = stringPreferencesKey("electric_cache")
     }
 
     /** 有效学期缓存有效期（毫秒）。 */
@@ -451,5 +452,14 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
 
     suspend fun saveWeatherCache(w: com.jgcampus.data.weather.WeatherNow, fetchedAtEpochMs: Long) {
         update { it[K.weatherCache] = com.jgcampus.data.weather.WeatherCacheCodec.toJson(w, fetchedAtEpochMs) }
+    }
+
+    // ---- 电费缓存（Phase 9.2，低频 6h——xyfw「频繁绑定会限登录」） ----
+
+    suspend fun loadElectricCache(): com.jgcampus.data.electric.ElectricCache? =
+        com.jgcampus.data.electric.ElectricCache.fromJson(prefs()[K.electricCache].orEmpty())
+
+    suspend fun saveElectricCache(cache: com.jgcampus.data.electric.ElectricCache) {
+        update { it[K.electricCache] = com.jgcampus.data.electric.ElectricCache.toJson(cache) }
     }
 }

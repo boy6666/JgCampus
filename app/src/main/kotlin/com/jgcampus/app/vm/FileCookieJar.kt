@@ -6,9 +6,9 @@ import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import java.io.File
 
-/** Cookie 文件持久化（应用私有目录；教务与 /room/ 共用 PHPSESSID）。 */
-class FileCookieJar(ctx: Context) : CookieJar {
-    private val file = File(ctx.filesDir, "jw_cookies.txt")
+/** Cookie 文件持久化（应用私有目录；教务与 /room/ 共用 PHPSESSID；xyfw 用独立文件分域）。 */
+class FileCookieJar(ctx: Context, fileName: String = "jw_cookies.txt") : CookieJar {
+    private val file = File(ctx.filesDir, fileName)
 
     @Synchronized
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {

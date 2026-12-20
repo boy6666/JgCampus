@@ -27,6 +27,10 @@ class JgApplication : Application() {
     lateinit var jw: JwClient
         private set
 
+    /** xyfw（校园服务在线）客户端：独立 CookieJar 分域（规格 §6b），电费等校园服务走它。 */
+    lateinit var xyfw: com.jgcampus.core.net.XyfwClient
+        private set
+
     /** 每日同步专用作用域（应用级）：切页不销毁。 */
     val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -42,6 +46,10 @@ class JgApplication : Application() {
         // 教务客户端：cookie 持久化到应用私有目录，重启可复用会话
         jw = JwClient(FileCookieJar(applicationContext))
         client = JgClient(jw)
+        // xyfw 客户端：独立 cookie 文件，会话与教务互不污染、跨启动复用
+        xyfw = com.jgcampus.core.net.XyfwClient(
+            cookieJar = FileCookieJar(applicationContext, "xyfw_cookies.txt"),
+        )
         // 调停补课后台轮询（2h 周期；KEEP 沿用既有计时）
         com.jgcampus.sync.AdjustPollWorker.schedule(this)
         // 每日课程摘要（开关默认关；UPDATE 原位更新不重置锚点）

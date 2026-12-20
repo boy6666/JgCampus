@@ -48,3 +48,15 @@ data class Grade(
     val midterm: String,
     val finalExam: String,
 )
+
+/** 宿舍用电记录（xyfw /home/electric.html，Phase 9；一条 = 一个房间一天的用电）。 */
+data class ElectricRecord(
+    val room: String,          // 房间号（如 DEMO-0101）
+    val date: String,          // YYYY-MM-DD
+    val usageKwh: Double,      // 当日用量（度/吨）
+    val usageFee: Double,      // 当日用量（元）
+    val balance: Double,       // 缴费余额（元）
+    val totalUsage: Double,    // 总用量（度/吨）
+    val totalPurchase: Double, // 总购量（度/吨）
+    val unitPrice: Double,     // 单价（元/度）
+)
