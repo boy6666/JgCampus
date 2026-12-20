@@ -1,15 +1,16 @@
 package com.jgcampus.data.model
 
 import com.jgcampus.core.logic.GpaCalculator
+import com.jgcampus.core.logic.GpaPoints
 import com.jgcampus.core.logic.GpaCourse
 import com.jgcampus.core.logic.GpaPoint
 
 /**
  * 跨学期绩点走势（成绩页走势卡数据，规格 Task 7.2）。
  *
- * 绩点数值来自页面自带 jd（cj 页无绩点列，jd 现恒空；数据源接入点：
- * gpa/xytj 页解析或折算公式——折算公式待官方细则）。绩点缺失的学期
- * 序列点为 null 断点，走势图跳过，不代表该学期 GPA 为 0。
+ * 绩点数值：页面自带 jd 直取；jd 缺失（cj 页无绩点列，现恒空）按教务绩点页
+ * 官方公式折算百分制成绩（[GpaPoints]，60 以下 0，等级制不计）。等级制/挂科
+ * 课程不产生绩点，整学期全无有效绩点时该学期为 null 断点，走势图跳过。
  */
 data class GpaTrend(
     /** 时间升序逐学期序列（旧→新）。 */
@@ -20,11 +21,11 @@ data class GpaTrend(
     val totalCredits: Double,
 )
 
-/** GradeRecord → 绩点计算输入（[GpaCalculator] 不感知教务字段）。 */
+/** GradeRecord → 绩点计算输入（[GpaCalculator] 不感知教务字段）。绩点：jd 直取，缺则官方公式折算。 */
 fun GradeRecord.toGpaCourse(): GpaCourse = GpaCourse(
     courseName = kcmc,
     credit = xf,
-    gradePoint = jdValue,
+    gradePoint = jdValue ?: GpaPoints.fromScore(cj),
     failed = failed,
     // 重修标记：考试性质/课程性质/备注含「重修」（真实取值待核；字段现恒空时恒 false）
     retake = ksxz.contains("重修") || kcxzmc.contains("重修") || cjbz.contains("重修"),
