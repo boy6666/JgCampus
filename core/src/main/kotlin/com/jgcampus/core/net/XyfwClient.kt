@@ -60,12 +60,12 @@ class XyfwClient(
         // 状态码优先：401/403 = 认证拒绝（学号/密码错），5xx = 服务端问题
         if (code == 401 || code == 403) throw XyfwException("xyfw 登录被拒绝（HTTP $code：检查学号和教务密码）")
         if (code >= 400) throw XyfwException("xyfw 登录失败（HTTP $code）")
-        // 启发式：成功 = 服务端下发会话 Cookie 且响应不再是登录表单页；无 Cookie 宁可判失败
+        // 会话Cookie = 登录成功（本地保留、每次登录刷新）；是否有效由下一次查询验证——
+        // 失效即 sessionExpired → 上层自动重登（cookie 不一致就重新登录，用户拍板 2026-12-20）
         val loginHttpUrl = loginUrl.toHttpUrlOrNull() ?: throw XyfwException("xyfw 地址非法")
         val hasSession = jar.loadForRequest(loginHttpUrl).isNotEmpty()
-        val isLoginForm = body.contains("type=\"password\"") || body.contains("name=\"password\"")
-        if (!hasSession || isLoginForm) {
-            throw XyfwException("xyfw 登录失败（HTTP $code：密码错误或接口变更）")
+        if (!hasSession) {
+            throw XyfwException("xyfw 登录失败（HTTP $code：未下发会话 Cookie）")
         }
         return XyfwSession(cookieHeader = jar.loadForRequest(loginHttpUrl).joinToString("; ") { "${it.name}=${it.value}" })
     }

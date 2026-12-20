@@ -93,8 +93,29 @@ fun ElectricScreen(onBack: () -> Unit) {
                 cache = fresh
                 needLogin = false
             } catch (e: XyfwException) {
-                if (e.sessionExpired) needLogin = true
-                errorMsg = e.message
+                if (e.sessionExpired) {
+                    // cookie 失效（不一致）→ 有记住的凭据就自动重登刷新 cookie、重试一次；
+                    // 没有凭据才亮登录表单（用户拍板 2026-12-20：cookie 本地保留、失效即重登）
+                    val creds = runCatching { app.store.loadCredentials() }.getOrNull()
+                    if (creds?.password != null) {
+                        try {
+                            app.xyfw.login(creds.username, creds.password!!)
+                            val records = app.xyfw.fetchElectric(type)
+                            val fresh = ElectricCache(type, records, System.currentTimeMillis())
+                            app.store.saveElectricCache(fresh)
+                            cache = fresh
+                            needLogin = false
+                        } catch (e2: Exception) {
+                            needLogin = true
+                            errorMsg = e2.message
+                        }
+                    } else {
+                        needLogin = true
+                        errorMsg = e.message
+                    }
+                } else {
+                    errorMsg = e.message
+                }
             } catch (e: Exception) {
                 errorMsg = e.message ?: "查询失败"
             }
