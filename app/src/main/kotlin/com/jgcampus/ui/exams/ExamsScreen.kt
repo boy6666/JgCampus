@@ -92,10 +92,12 @@ import com.jgcampus.data.color.kCoursePalette
 import com.jgcampus.data.model.ExamRecord
 import com.jgcampus.data.model.GradeRecord
 import com.jgcampus.data.model.GradeStats
+import com.jgcampus.data.model.GpaTrend
 import com.jgcampus.data.model.Semester
 import com.jgcampus.data.model.computeGradeStats
 import com.jgcampus.data.model.examCountdownText
 import com.jgcampus.data.model.parseExamStart
+import com.jgcampus.data.net.GpaTrendLoader
 import com.jgcampus.data.net.JgException
 import com.jgcampus.data.store.CustomCountdown
 import com.jgcampus.ui.glass.LiquidGlassSwitch
@@ -164,6 +166,7 @@ internal object ExamPageCache {
     val gradeFallbackState = mutableStateOf<Semester?>(null)
     val gradesState = mutableStateOf<List<GradeRecord>>(emptyList())
     val gradeStatsState = mutableStateOf(GradeStats(0.0, 0.0))
+    val gpaTrendState = mutableStateOf<GpaTrend?>(null)
 
     /** 数据就绪过一次：回切时 loading 初值据此置 false（只在组合初读一次，不必是状态） */
     var loaded: Boolean = false
@@ -187,6 +190,7 @@ internal object ExamPageCache {
         gradeFallbackState.value = null
         gradesState.value = emptyList()
         gradeStatsState.value = GradeStats(0.0, 0.0)
+        gpaTrendState.value = null
         loaded = false
         initDone = false
         gradeSettled = false
@@ -243,6 +247,7 @@ fun ExamsScreen(
     var gradeFallback by ExamPageCache.gradeFallbackState
     var grades by ExamPageCache.gradesState
     var gradeStats by ExamPageCache.gradeStatsState
+    var gpaTrend by ExamPageCache.gpaTrendState
     // 回切时若缓存已有数据则不再转圈（initLoad 缓存短路不会触碰此状态）
     var gradeLoading by remember { mutableStateOf(!ExamPageCache.gradeSettled) }
     var gradeError by remember { mutableStateOf<String?>(null) }
@@ -259,6 +264,14 @@ fun ExamsScreen(
     // 降级说明对话框（"回顾"按钮点击弹出）
     var showFallbackInfo by remember { mutableStateOf(false) }
 
+    // 绩点走势（规格 Task 7.2）：缓存优先逐学期装载一次；失败静默，占位由卡片自处理
+    LaunchedEffect(semesters) {
+        if (semesters.isNotEmpty() && gpaTrend == null) {
+            gpaTrend = runCatching {
+                GpaTrendLoader.load(semesters, app.cache, app.client)
+            }.getOrNull()
+        }
+    }
     val pagerState = rememberPagerState(pageCount = { 2 })
     // 两个 tab 的列表状态：顶栏玻璃带/按钮悬浮态跟随激活页的真实滚动
     val examListState = rememberLazyListState()
@@ -698,6 +711,7 @@ fun ExamsScreen(
                             error = gradeError,
                             grades = grades,
                             stats = gradeStats,
+                            trend = gpaTrend,
                             topPadding = headerTopPad,
                             listState = gradeListState,
                             nestedScrollConnection = scrollBehavior.nestedScrollConnection,
@@ -1142,6 +1156,7 @@ private fun GradeTabContent(
     error: String?,
     grades: List<GradeRecord>,
     stats: GradeStats,
+    trend: GpaTrend?,
     topPadding: androidx.compose.ui.unit.Dp = 0.dp,
     listState: LazyListState,
     nestedScrollConnection: NestedScrollConnection,
@@ -1178,6 +1193,10 @@ private fun GradeTabContent(
                         .padding(start = 16.dp, end = 16.dp),
                     contentPadding = PaddingValues(top = topPadding + 16.dp, bottom = 100.dp),
                 ) {
+                    item {
+                        GpaTrendCard(trend)
+                        Spacer(Modifier.height(12.dp))
+                    }
                     item {
                         ExamCardSurface {
                             Row(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
