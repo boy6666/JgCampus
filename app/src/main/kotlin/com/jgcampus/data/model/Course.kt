@@ -5,6 +5,7 @@
  */
 package com.jgcampus.data.model
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -38,6 +39,11 @@ data class Course(
         fun fromJson(json: JSONObject): Course {
             val rawWeeks = json.optString("zcd", "")
             val weekInfo = parseWeeks(rawWeeks)
+            // 网格行号优先取持久化的 rows（抓取路径已做语义节次→行号转换）；
+            // 老缓存无 rows 键时从 jc 文本按同一映射重推，保证回读与同步后显示一致（课表漂移修复）
+            val rows = json.optJSONArray("rows")?.let { arr ->
+                (0 until arr.length()).mapNotNull { k -> arr.optInt(k).takeIf { it > 0 } }
+            } ?: legacyRowsFromRawTime(json.optString("jc", ""))
             return Course(
                 name = json.optString("kcmc", "未知课程"),
                 teacher = json.optString("xm", ""),
@@ -45,13 +51,22 @@ data class Course(
                 campus = json.optString("xqmc", ""),
                 className = json.optString("jxbmc", ""),
                 dayOfWeek = json.optString("xqj", "").toIntOrNull() ?: 1,
-                sections = parseSections(json.optString("jc", "")),
+                sections = rows,
                 weeks = weekInfo.weeks,
                 weeksText = rawWeeks,
                 credit = json.optString("xf", "").toDoubleOrNull() ?: 0.0,
                 type = json.optString("kcxszc", ""),
                 rawTime = json.optString("jc", ""),
             )
+        }
+
+        /**
+         * 老缓存兜底：jc 文本是语义节次（"5-6节"=14:30、"午1-午2节"=午间），网格定位需要行号。
+         * 先把午间文字码归一成 51/52，再逐节走 [sectionToGridRow]——与抓取路径完全同一映射。
+         */
+        private fun legacyRowsFromRawTime(rawTime: String): List<Int> {
+            val normalized = rawTime.replace("午1", "51").replace("午2", "52")
+            return parseSections(normalized).map { sectionToGridRow(it) }.distinct()
         }
     }
 
@@ -67,6 +82,8 @@ data class Course(
         put("zcd", weeksText)
         put("xf", credit.toString())
         put("kcxszc", type)
+        // 网格行号单独持久化：jc 只是语义节次文本，回读若重推会丢 sectionToGridRow 转换（课表漂移根因）
+        put("rows", JSONArray(sections))
     }
 }
 
