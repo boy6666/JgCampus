@@ -78,6 +78,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.Loop
 import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
+import com.jgcampus.data.pref.LastSemesterStore
 import com.jgcampus.data.store.TodoItem
 import com.jgcampus.data.store.TodoPrefs
 import com.jgcampus.ui.todo.TodoOrdering
@@ -166,6 +167,15 @@ internal object SchedulePageCache {
     }
 }
 
+/**
+ * 默认学期兜底（无「上次使用」记录时的升级过渡）：优先「今天落在其周次范围内」的在授学期，
+ * 都没有再取最新缓存学期——避免冷启动默认落到未发布的新学期（无校历 → 周次双失效 → 全部页）。
+ */
+internal fun pickDefaultSemester(
+    sems: List<Semester>,
+    weekOfToday: (Semester) -> Int?,
+): Semester? = sems.firstOrNull { weekOfToday(it) != null } ?: sems.firstOrNull()
+
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(
@@ -176,6 +186,7 @@ fun ScheduleScreen(
 ) {
     val ctx = LocalContext.current
     val app = JgApplication.deps(ctx)
+    val lastSemesterStore = remember { LastSemesterStore(ctx) }
     val scope = rememberCoroutineScope()
 
     // 数据状态直接委托页面缓存（跨切页/冷启动预热共享；登出时 reset）
@@ -266,6 +277,11 @@ fun ScheduleScreen(
     LaunchedEffect(weekDates, authWeek) {
         val target = weekDates?.weekOf(LocalDate.now()) ?: authWeek
         pagerState.scrollToPage(target?.coerceIn(1, weekCount) ?: 0)
+    }
+
+    // 记住上次使用的学期：冷启动恢复 + 用户切换学期时落盘（写点统一在这一个 effect）
+    LaunchedEffect(selected) {
+        selected?.let { lastSemesterStore.save(it.tmId) }
     }
 
     // 底栏长按快调周次：把当前周/总周数与翻页入口交给外壳底栏；
@@ -401,7 +417,15 @@ fun ScheduleScreen(
             .ifEmpty { app.cache.loadCachedSemesters() }
         if (sems.isEmpty()) return false
         semesters = sems
-        val sem = selected ?: sems.first().also { selected = it }
+        // 冷启动默认学期：上次使用的（持久化记录）> 在授学期（今天落在其周次内）> 最新缓存学期。
+        // 首次使用无任何缓存时本函数返回 false，页面保持空白等每日同步（用户拍板 2026-12-20）。
+        val weekOfToday = sems.associate { it.tmId to app.cache.load(it)?.weekDates?.weekOf(LocalDate.now()) }
+        val sem = selected ?: run {
+            val last = lastSemesterStore.load()
+            val picked = last?.let { id -> sems.firstOrNull { it.tmId == id } }
+                ?: pickDefaultSemester(sems) { s -> weekOfToday[s.tmId] }
+            picked.also { selected = it }
+        } ?: return false
         val cached = app.cache.load(sem) ?: return false
         courses = cached.result.courses
         studentName = cached.result.studentName
