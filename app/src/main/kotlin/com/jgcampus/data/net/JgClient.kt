@@ -97,6 +97,13 @@ class JgClient(private val jw: JwClient) {
         // 节次为语义编号（午1=51），网格行号映射在门面层做（sectionToGridRow）
         val html = jw.fetchMyCoursesHtml(sem.tmId)
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
+        // 学期混显修复（2026-12-20 实测）：教务对未发布学期无视 tm_id、原样返回当前学期页
+        //（tm_id=20262/20261/无参数 三份响应 MD5 相同）。以响应页下拉选中值为准——
+        // 不一致 = 请求学期未发布，抛错拒绝入库（不得把 A 学期数据缓存成 B 学期）。
+        val actualTmId = JwParser.parseSelectedTmId(html)
+        if (actualTmId != null && actualTmId != sem.tmId) {
+            throw JgException("该学期（${sem.tmId}）课表尚未发布，教务返回的是 ${actualTmId} 的数据")
+        }
         val courses = JwParser.parseMyCourses(html).map { c ->
             val startRow = sectionToGridRow(c.startSection)
             val endRow = sectionToGridRow(c.endSection)

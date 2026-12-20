@@ -29,6 +29,19 @@ object JwParser {
             .filter { it.id.isNotEmpty() }
     }
 
+    /**
+     * 响应页学期下拉的选中值（服务端学期一致性的权威来源）。
+     * 教务对未发布学期无视 tm_id 参数、原样返回当前学期页（2026-12-20 实测
+     * tm_id=20262/20261/无参数 三份响应 MD5 相同），故以页面下拉的 selected
+     * 选项为准；无下拉/无选中返回 null（调用方自行降级，不做硬校验）。
+     */
+    fun parseSelectedTmId(html: String): String? =
+        Jsoup.parse(html)
+            .selectFirst("select[name=tm_id] option[selected]")
+            ?.attr("value")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+
     // ---------- 我的课程（Wdkc，2026-12-19 起为课表数据主源） ----------
 
     private val WDKC_DAY_NAMES = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
