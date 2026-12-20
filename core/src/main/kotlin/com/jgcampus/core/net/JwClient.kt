@@ -98,7 +98,7 @@ open class JwClient(
             val setCookie = resp.headers("Set-Cookie").joinToString("; ")
             // clicaptcha_text=GBK 的 URL 编码，如 %E8%AF%84 -> "评"
             val text = Regex("clicaptcha_text=([^;]+)").find(setCookie)?.groupValues?.slice(1..1)?.firstOrNull()
-                ?.let { urlDecodeGbk(it) } ?: ""
+                ?.let { urlDecodeCaptchaText(it) } ?: ""
             return Captcha(bytes, text)
         }
     }
@@ -214,8 +214,8 @@ open class JwClient(
 
     data class Captcha(val image: ByteArray, val targetText: String)
 
-    private fun urlDecodeGbk(s: String): String =
-        java.net.URLDecoder.decode(s.replace("+", "%20"), "GBK")
+    /** 验证码提示字解码：UTF-8 优先（实测编码），GBK 回退（规格标注的编码）。 */
+    internal fun urlDecodeCaptchaText(s: String): String = urlDecodeCaptchaTextImpl(s)
 }
 
 /** 简单内存 CookieJar；Android 端替换为文件持久化实现。 */
@@ -225,4 +225,14 @@ class InMemoryCookieJar : CookieJar {
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         store[url.host] = cookies
     }
+}
+
+/** 顶层实现：UTF-8 优先（实测编码），GBK 回退——同包测试可达。 */
+internal fun urlDecodeCaptchaTextImpl(s: String): String {
+    val cleaned = s.replace("+", "%20")
+    // Java 对无效 UTF-8 字节序列不抛异常而是替换为 �——据此判断是否需要 GBK 回退
+    val utf8 = runCatching { java.net.URLDecoder.decode(cleaned, "UTF-8") }.getOrNull() ?: ""
+    if (!utf8.contains('�')) return utf8
+    val gbk = runCatching { java.net.URLDecoder.decode(cleaned, "GBK") }.getOrNull() ?: ""
+    return if (gbk.contains('�') || gbk.isEmpty()) utf8 else gbk
 }

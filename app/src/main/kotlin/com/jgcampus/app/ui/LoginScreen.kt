@@ -158,7 +158,7 @@ private fun PasswordSection(vm: AppViewModel, store: SettingsStore, onSwitchQr: 
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("请依次点击：${p.hint.toCharArray().joinToString(" ")}（已点 ${points.size} 个）", fontSize = 13.sp)
+            Text("请依次点击：${p.hint.replace(",", "").toCharArray().joinToString(" ")}（已点 ${points.size} 个）", fontSize = 13.sp)
             TextButton(onClick = { points.clear() }) { Text("重置点选") }
 
             Spacer(Modifier.height(4.dp))
