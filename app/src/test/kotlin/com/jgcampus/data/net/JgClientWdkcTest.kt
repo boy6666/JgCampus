@@ -1,6 +1,7 @@
 package com.jgcampus.data.net
 
 import com.jgcampus.core.net.JwClient
+import com.jgcampus.core.parser.JwParser
 import com.jgcampus.data.model.Semester
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -52,5 +53,26 @@ class JgClientWdkcTest {
         } catch (e: JgException) {
             assertEquals(true, e.sessionExpired)
         }
+    }
+
+    @Test
+    fun `fetchSchedule - 响应下拉选中值与请求学期不一致时拒绝入库`() = runBlocking {
+        // 教务对未发布学期无视 tm_id、原样返回当前学期页（2026-12-20 实测三份响应 MD5 相同）
+        // → 请求 20262、响应下拉选中 20261 时必须抛错，不得把 20261 数据缓存成 20262
+        val client = JgClient(StubClient(res("wdkc_sample.html")))
+        try {
+            client.fetchSchedule(Semester("20262"))
+            org.junit.Assert.fail("应抛出学期未发布异常")
+        } catch (e: JgException) {
+            assertEquals(false, e.sessionExpired)
+            assertEquals(true, e.message!!.contains("20262"))
+            assertEquals(true, e.message!!.contains("20261"))
+        }
+    }
+
+    @Test
+    fun `parseSelectedTmId - 取响应页下拉选中值`() {
+        assertEquals("20261", JwParser.parseSelectedTmId(res("wdkc_sample.html")))
+        assertEquals(null, JwParser.parseSelectedTmId("<html><body>无下拉</body></html>"))
     }
 }
