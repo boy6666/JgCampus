@@ -10,12 +10,11 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * xyfw（校园服务在线）电费直登 HTTP 契约（规格 §6 方式B，2026-12-19）：
+ * xyfw（校园服务在线）电费直登 HTTP 契约（规格 §6 方式B）：
  * - POST /index/electric/login.html，表单 xh={学号}&password={教务密码}
- * - 成功：下发会话 Cookie 且响应不再是登录表单页
- * - 失败：返回登录表单页（密码错误等）
- * ⚠️ xyfw 仅校园网可达（10.100.2.32），成功/失败判定为启发式，
- *    待校园网抓包（规格 §7 待探#1）校准；余额 AJAX 同样待探。
+ * - 成功：下发会话 Cookie 且响应不再是登录表单页（启发式，真机校准）
+ * - 失败分层：HTTP 401/403=认证拒绝（会话过期/密码错）> 重定向/跳转壳（会话失效）> 登录表单页
+ * 注：xyfw 为公网 HTTPS（用户手机流量实测可访问，2026-12-20）——勿臆断「仅校园网」。
  */
 class XyfwClientTest {
 
@@ -158,6 +157,48 @@ class XyfwClientTest {
             fail("应抛出会话失效异常")
         } catch (e: XyfwException) {
             assertTrue(e.sessionExpired)
+        }
+    }
+
+    // ---------- 状态码分层（2026-12-20：先看 HTTP 状态码，再谈启发式） ----------
+
+    @Test
+    fun `fetchElectric - HTTP 403 判会话过期并带状态码`() {
+        server.enqueue(successResponse())
+        server.enqueue(MockResponse.Builder().code(403).build())
+        val c = client()
+        c.login("swe24006", "test123456")
+        try {
+            c.fetchElectric()
+            fail("应抛出会话失效异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.sessionExpired, "403=会话/权限问题，须触发重登")
+            assertTrue(e.message!!.contains("403"), e.message)
+        }
+    }
+
+    @Test
+    fun `login - HTTP 403 明确报学号密码问题`() {
+        server.enqueue(MockResponse.Builder().code(403).build())
+        try {
+            client().login("swe24006", "wrong")
+            fail("应抛出异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.message!!.contains("403") && !e.sessionExpired, e.message)
+        }
+    }
+
+    @Test
+    fun `fetchElectric - HTTP 500 报服务异常而非会话过期`() {
+        server.enqueue(successResponse())
+        server.enqueue(MockResponse.Builder().code(500).build())
+        val c = client()
+        c.login("swe24006", "test123456")
+        try {
+            c.fetchElectric()
+            fail("应抛出异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.message!!.contains("500") && !e.sessionExpired, "5xx 是服务端问题，不触发重登: ${e.message}")
         }
     }
 }
