@@ -1,6 +1,7 @@
 package com.jgcampus.app.vm
 
 import android.content.Context
+import com.jgcampus.JgApplication
 import com.jgcampus.app.QrCodec
 import com.jgcampus.app.Screen
 import com.jgcampus.core.net.JwClient
@@ -67,10 +68,27 @@ class AppViewModel(
     /** 账密登录控制器：与扫码共用同一会话客户端（生产用 IO 作用域） */
     val password = PasswordLoginController(client, CoroutineScope(Dispatchers.IO))
 
-    /** 登录成功（扫码/账密共用）：翻转驻留信号 + 页面提示文案 */
+    /** 登录成功（扫码/账密共用）：翻转驻留信号 + 页面提示文案 + 触发自动完整收录 */
     fun notifyLoginSuccess() {
         _loginSuccess.value = true
         _state.value = UiState.Done("登录成功")
+        // 用户拍板（2026-12-20）：重登成功后自动静默跑一次完整收录，覆盖本地已有记录。
+        // 背景：备用通道只返回当前学期 + v0.4 缓存重置清空磁盘历史学期 → 学期下拉只剩一个；
+        // 收录完成后磁盘学期齐全，下拉在有网（备用通道合并磁盘）/无网（磁盘回退）两种状态都恢复完整。
+        // 闸门防重入（登录成功事件历史上被 StateFlow 合并重复发射过）；失败静默，不吵刚进门的用户。
+        runCatching {
+            val app = JgApplication.instance
+            if (com.jgcampus.data.collect.FullCollector.autoGate.begin()) {
+                app.syncScope.launch {
+                    try {
+                        runCatching { com.jgcampus.data.collect.FullCollector.collectAllData(app) { } }
+                        runCatching { com.jgcampus.data.collect.FullCollector.refreshSemesterListsFromDisk(app) }
+                    } finally {
+                        com.jgcampus.data.collect.FullCollector.autoGate.end()
+                    }
+                }
+            }
+        }
     }
 
     /** 发起扫码登录：拿 ticket -> 渲染二维码 -> 倒计时+轮询 -> 确认后进课表；到期自动换新码 */
