@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jgcampus.data.collect.FullCollector
 import com.jgcampus.JgApplication
 import com.jgcampus.data.color.courseColorsForIndex
 import com.jgcampus.data.color.kCoursePalette
@@ -178,9 +179,9 @@ fun ScheduleSearchScreen(
         collectStatus = "正在重新获取学期列表…"
         scope.launch {
             try {
-                val summary = collectAllData(app) { collectStatus = it }
+                val summary = FullCollector.collectAllData(app) { collectStatus = it }
                 // 新收录的学期已落盘：立即刷新课表/考试页的学期列表，无需重启
-                refreshSemesterListsFromDisk(app)
+                FullCollector.refreshSemesterListsFromDisk(app)
                 // 收录完成后按磁盘重建索引（当前学期也走新落盘的数据）
                 val currentSemester = SchedulePageCache.selectedState.value
                 val currentCourses = SchedulePageCache.coursesState.value
@@ -888,112 +889,4 @@ private suspend fun buildSearchIndex(
             compareByDescending<ExamHit> { it.semester.rank }.thenBy { it.exam.kssj },
         ),
     )
-}
-
-/** 请求起点最小间隔 200ms（≈每秒最多 5 次），完整收录期间共用同一个节拍器。 */
-private class RequestPacer(private val minIntervalMs: Long = 200L) {
-    private var lastAt = 0L
-
-    suspend fun await() {
-        if (lastAt > 0) {
-            val wait = lastAt + minIntervalMs - SystemClock.elapsedRealtime()
-            if (wait > 0) delay(wait)
-        }
-        lastAt = SystemClock.elapsedRealtime()
-    }
-}
-
-private data class CollectSummary(
-    val semesters: Int,
-    val courses: Int,
-    val exams: Int,
-    val grades: Int,
-    val failures: Int,
-)
-
-/** 完整收录写盘后立即刷新课表/考试页的学期列表，免得用户重启才看到新收录的学期。 */
-private suspend fun refreshSemesterListsFromDisk(app: JgApplication) {
-    val cached = app.cache.loadCachedSemestersWithData()
-        .ifEmpty { app.cache.loadCachedSemesters() }
-    if (cached.isEmpty()) return
-    val merged = (cached + listOfNotNull(SchedulePageCache.selectedState.value))
-        .distinct()
-    val sorted = app.client.sortSemesters(merged)
-    SchedulePageCache.semestersState.value = sorted
-    ExamPageCache.semestersState.value = sorted
-}
-
-/**
- * 完整收录：重新读取教务的学年列表，对每个候选学期拉取课程、考试、成绩并写入本地缓存。
- * 所有网络请求共用 [RequestPacer]，起点间隔 ≥200ms（每秒不超过 5 次）；
- * 课程为空的学期不再请求考试/成绩。单个学期/单项失败只计数、不中断其余学期；
- * 空结果不落盘，避免污染已有缓存与列表。
- */
-private suspend fun collectAllData(
-    app: JgApplication,
-    onProgress: (String) -> Unit,
-): CollectSummary {
-    val pacer = RequestPacer()
-    pacer.await()
-    val years = app.client.fetchYearList()
-    val candidates = app.client.buildSemesterCandidates(years, LocalDate.now().year, app.client.loadEnrollmentYear())
-    if (candidates.isEmpty()) throw IllegalStateException("未获取到学期列表")
-
-    var semesters = 0
-    var courses = 0
-    var exams = 0
-    var grades = 0
-    var failures = 0
-    candidates.forEachIndexed { index, sem ->
-        onProgress("正在收录 ${sem.label}（${index + 1}/${candidates.size}）…")
-        var saved = false
-        // 课程为空（有效的“无课学期”）即停止该学期的考试/成绩请求：
-        // 这类学期没有可收录的数据，继续请求只会制造无意义的失败计数
-        var scheduleKnownEmpty = false
-        try {
-            pacer.await()
-            val result = app.client.fetchSchedule(sem)
-            if (result.courses.isNotEmpty()) {
-                app.cache.save(sem, result)
-                courses += result.courses.size
-                saved = true
-            } else {
-                scheduleKnownEmpty = true
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            failures++
-        }
-        if (!scheduleKnownEmpty) {
-            try {
-                pacer.await()
-                val items = app.client.fetchExams(sem)
-                if (items.isNotEmpty()) {
-                    app.cache.saveExams(sem, items)
-                    exams += items.size
-                    saved = true
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failures++
-            }
-            try {
-                pacer.await()
-                val items = app.client.fetchGrades(sem)
-                if (items.isNotEmpty()) {
-                    app.cache.saveGrades(sem, items)
-                    grades += items.size
-                    saved = true
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failures++
-            }
-        }
-        if (saved) semesters++
-    }
-    return CollectSummary(semesters, courses, exams, grades, failures)
 }
