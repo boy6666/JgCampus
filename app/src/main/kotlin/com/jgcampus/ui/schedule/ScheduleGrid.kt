@@ -108,6 +108,12 @@ fun ScheduleGrid(
     weekDates: WeekDates? = null,
     /** 课程卡片点击：回传课程与其所在列的日期（"全部"页无日期为 null）；详情对话框由调用方在主窗口 overlay 层渲染 */
     onCourseDetail: ((Course, java.time.LocalDate?) -> Unit)? = null,
+    /** 今日待办徽标（PRD §2.11）：今日未完成待办数，>0 才显示，仅当天列出现 */
+    todoBadgeCount: Int = 0,
+    /** 待办临近截止：徽标转警示红 */
+    todoBadgeUrgent: Boolean = false,
+    /** 点徽标打开待办页 */
+    onTodoBadgeTap: (() -> Unit)? = null,
 ) {
     val headerHeightDp = 40.dp
     val timeColumnWidth = 48.dp
@@ -196,8 +202,7 @@ fun ScheduleGrid(
                 Spacer(Modifier.width(timeColumnWidth))
                 for (d in 0 until 7) {
                     Box(Modifier.width(dayW.dp).height(headerHeightDp), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {                            Text(
                                 kWeekdayLabels[d],
                                 fontSize = 13.sp,
                                 // 锁定紧凑行高：MiSans 默认行高×fontScale 会超出 40dp 表头致日期侵线
@@ -235,6 +240,24 @@ fun ScheduleGrid(
                                     color = if (d == todayIndex) todayColor else mutedInk,
                                 )
                             }
+                        }
+                        // 今日待办徽标（PRD §2.11）：今日列角标计数胶囊，临近截止转警示红
+                        if (d == todayIndex && todoBadgeCount > 0) {
+                            Text(
+                                "$todoBadgeCount 待办",
+                                fontSize = 9.sp,
+                                lineHeight = 11.sp,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        if (todoBadgeUrgent) todayColor
+                                        else labelInk.copy(alpha = 0.75f),
+                                    )
+                                    .clickable { onTodoBadgeTap?.invoke() }
+                                    .padding(horizontal = 5.dp, vertical = 1.dp),
+                            )
                         }
                     }
                 }

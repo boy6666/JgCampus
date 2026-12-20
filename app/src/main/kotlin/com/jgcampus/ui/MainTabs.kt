@@ -31,6 +31,7 @@ import com.jgcampus.ui.learn.LearnScreen
 import com.jgcampus.ui.schedule.ScheduleScreen
 import com.jgcampus.ui.schedule.ScheduleSearchScreen
 import com.jgcampus.ui.settings.SettingsScreen
+import com.jgcampus.ui.todo.TodoScreen
 import com.jgcampus.ui.tools.ToolsScreen
 import com.jgcampus.ui.wallpaper.Wallpaper
 import kotlinx.coroutines.launch
@@ -56,42 +57,52 @@ fun MainTabs(
     openSettingsRequest: Int = 0,
     onSettingsRequestHandled: () -> Unit = {},
 ) {
-    // tab：底栏 0/1；settingsOpen/toolsOpen：两种覆盖页（互斥）；searchOpen：搜索浮层
+    // tab：底栏 0/1；settingsOpen/toolsOpen/todoOpen：三种覆盖页（互斥）；searchOpen：搜索浮层
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
+    var todoOpen by rememberSaveable { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     // 开屏广告摇一摇 → 直达设置页：数值自增即触发（初始 0 不动作），处理完由 AppRoot 归零
     LaunchedEffect(openSettingsRequest) {
         if (openSettingsRequest > 0) {
             searchOpen = false
             toolsOpen = false
+            todoOpen = false
             settingsOpen = true
             onSettingsRequestHandled()
         }
     }
-    // 导航目标：10 = 工具箱覆盖页，11 = 设置覆盖页，12 = 课程搜索；
+    // 导航目标：10 = 工具箱覆盖页，11 = 设置覆盖页，12 = 课程搜索，13 = 待办；
     // 其余（0/1/2）= 切主 tab 并关闭覆盖页。覆盖页挪出 0..2 是为「学习」tab 让位（Phase 12）。
     fun navigate(dest: Int) {
         when (dest) {
             10 -> {
                 settingsOpen = false
+                todoOpen = false
                 toolsOpen = true
             }
             11 -> {
                 toolsOpen = false
+                todoOpen = false
                 settingsOpen = true
             }
             12 -> searchOpen = true
+            13 -> {
+                settingsOpen = false
+                toolsOpen = false
+                todoOpen = true
+            }
             else -> {
                 settingsOpen = false
                 toolsOpen = false
+                todoOpen = false
                 searchOpen = false
                 tab = dest
             }
         }
     }
-    val overlayOpen = settingsOpen || toolsOpen
+    val overlayOpen = settingsOpen || toolsOpen || todoOpen
     // 平板端 UI（Beta）开关：关闭时全端保持手机式布局（覆盖页仍走滑动 + 预测性返回）
     val isWide = TabletUi.enabled.value && LocalConfiguration.current.screenWidthDp >= 600
 
@@ -123,6 +134,7 @@ fun MainTabs(
         androidx.activity.compose.BackHandler(enabled = true) {
             settingsOpen = false
             toolsOpen = false
+            todoOpen = false
         }
     }
     AppScreen(
@@ -152,6 +164,7 @@ fun MainTabs(
                     onNavigate = { navigate(it) },
                 )
                 toolsOpen -> ToolsScreen(onBack = { toolsOpen = false })
+                todoOpen -> TodoScreen(onBack = { todoOpen = false })
                 else -> MainTabBody()
             }
         } else {
@@ -159,11 +172,13 @@ fun MainTabs(
                 childKey = when {
                     settingsOpen -> "settings"
                     toolsOpen -> "tools"
+                    todoOpen -> "todo"
                     else -> null
                 },
                 onRequestClose = {
                     settingsOpen = false
                     toolsOpen = false
+                    todoOpen = false
                 },
                 parent = { MainTabBody() },
                 child = { key ->
@@ -173,6 +188,7 @@ fun MainTabs(
                             onNavigate = { navigate(it) },
                         )
                         "tools" -> ToolsScreen(onBack = { toolsOpen = false })
+                        "todo" -> TodoScreen(onBack = { todoOpen = false })
                     }
                 },
             )
