@@ -4,6 +4,11 @@
  */
 package com.jgcampus.ui.learn
 
+import android.annotation.SuppressLint
+import android.webkit.CookieManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -38,28 +40,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.jgcampus.JgApplication
 import com.jgcampus.core.net.cx.CxCourse
 import com.jgcampus.core.net.cx.ChaoxingClient
 import com.jgcampus.core.net.cx.ChaoxingException
 import com.jgcampus.core.net.cx.ChaoxingSession
+import com.jgcampus.core.net.cx.ChaoxingSessionImporter
 import com.jgcampus.core.net.ktp.KetangpaiClient
 import com.jgcampus.core.net.ktp.KetangpaiException
 import com.jgcampus.ui.ScreenScaffold
 import com.jgcampus.ui.glass.GlassTopBar
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * 学习 tab：学习通 / 课堂派 聚合（同一标签页内切换，规格 v1.1 §2.11）。
- * 凭据绑定后存本机 EncryptedSharedPreferences；会话过期引导重新绑定。
+ *
+ * 学习通绑定方式（按优先级）：
+ * 1. **WebView 内嵌官方登录页**：登录成功瞬间 CookieManager 自动捕获会话，不存密码；
+ * 2. 粘贴 Cookie（抓包工具复制，导入器提取白名单键）；
+ * 3. 密码登录（DES/fanyalogin，作为前两者不可用时的兜底）。
+ * 课堂派：密码绑定（token 会话）；导入模式后续按需补。
  * 作业待办聚合为 Phase 12.5（接口现场实测后接入），此处先留占位卡。
  */
 @Composable
 fun LearnScreen(onLogout: () -> Unit = {}) {
-    val ctx = LocalContext.current
-    val app = JgApplication.deps(ctx)
-    val scope = rememberCoroutineScope()
     var platform by remember { mutableStateOf("cx") } // cx=学习通 / ktp=课堂派
 
     ScreenScaffold {
@@ -69,112 +76,279 @@ fun LearnScreen(onLogout: () -> Unit = {}) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(
-                    selected = platform == "cx",
-                    onClick = { platform = "cx" },
-                    label = { Text("学习通") },
-                )
-                FilterChip(
-                    selected = platform == "ktp",
-                    onClick = { platform = "ktp" },
-                    label = { Text("课堂派") },
-                )
+                FilterChipLite("学习通", platform == "cx") { platform = "cx" }
+                FilterChipLite("课堂派", platform == "ktp") { platform = "ktp" }
             }
             when (platform) {
-                "cx" -> CxSection(app = app, scope = scope)
-                else -> KtpSection(app = app, scope = scope)
+                "cx" -> CxSection()
+                else -> KtpSection()
             }
         }
     }
 }
 
 @Composable
-private fun CxSection(app: JgApplication, scope: kotlinx.coroutines.CoroutineScope) {
+private fun FilterChipLite(label: String, selected: Boolean, onClick: () -> Unit) {
+    androidx.compose.material3.FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+}
+
+@Composable
+private fun CxSection() {
+    val ctx = LocalContext.current
+    val app = JgApplication.deps(ctx)
+    val scope = rememberCoroutineScope()
     val cx = remember { ChaoxingClient() }
-    var account by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+
+    var cookies by remember { mutableStateOf<String?>(null) } // 绑定的会话 Cookie（加密存储）
     var session by remember { mutableStateOf<ChaoxingSession?>(null) }
     var courses by remember { mutableStateOf<List<CxCourse>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var showWebView by remember { mutableStateOf(false) }
+    var showPaste by remember { mutableStateOf(false) }
+    var showPassword by remember { mutableStateOf(false) }
+    var pasteText by remember { mutableStateOf("") }
+    var account by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
-    // 已绑定：自动用存好的凭据登录
+    // 已绑定：用存好的 Cookie 建会话直接拉课程；过期则引导重新绑定
     LaunchedEffect(Unit) {
         runCatching {
-            val savedAccount = app.store.loadCxAccount()
-            val savedPwd = app.store.loadCxPassword()
-            if (savedAccount != null && savedPwd != null) {
-                account = savedAccount
-                password = savedPwd
-                loading = true
-                try {
-                    val s = cx.login(savedAccount, savedPwd)
+            val saved = app.store.loadCxCookies()
+            if (!saved.isNullOrBlank()) {
+                cookies = saved
+                val s = ChaoxingSessionImporter.parse(saved)
+                if (s != null) {
                     session = s
-                    courses = cx.getCourses(s)
-                    loaded = true
-                } catch (e: ChaoxingException) {
-                    error = "${e.message}（请重新绑定）"
-                } catch (e: Exception) {
-                    error = "网络错误：${e.message ?: e}"
+                    loading = true
+                    try {
+                        courses = cx.getCourses(s)
+                        loaded = true
+                    } catch (e: ChaoxingException) {
+                        if (e.authFailed) error = "学习通会话已过期，请重新在超星登录页登录"
+                        else error = e.message
+                    } catch (e: Exception) {
+                        error = "网络错误：${e.message ?: e}"
+                    }
+                    loading = false
                 }
-                loading = false
             }
         }
     }
 
-    if (session == null) {
-        LoginCard(
-            title = "绑定学习通（手机号 + 密码）",
-            accountLabel = "手机号",
-            account = account, onAccount = { account = it },
-            password = password, onPassword = { password = it },
-            loading = loading, error = error,
-            onBind = {
-                loading = true
-                error = null
-                scope.launch(Dispatchers.IO) {
-                    try {
-                        val s = cx.login(account, password)
-                        courses = cx.getCourses(s)
-                        scope.launch { session = s; loaded = true; loading = false }
-                        runCatching { app.store.saveCxAccount(account, password) }
-                    } catch (e: ChaoxingException) {
-                        scope.launch { error = e.message; loading = false }
-                    } catch (e: Exception) {
-                        scope.launch { error = "网络错误：${e.message ?: e}"; loading = false }
-                    }
+    fun loadWithSession(s: ChaoxingSession) {
+        loading = true
+        error = null
+        scope.launch(Dispatchers.IO) {
+            try {
+                val list = cx.getCourses(s)
+                scope.launch {
+                    session = s
+                    courses = list
+                    loaded = true
+                    loading = false
+                    showWebView = false
+                    showPaste = false
                 }
-            },
-        )
-    } else {
+            } catch (e: ChaoxingException) {
+                scope.launch {
+                    error = if (e.authFailed) "会话无效：请重新登录超星" else e.message
+                    loading = false
+                }
+            } catch (e: Exception) {
+                scope.launch { error = "网络错误：${e.message ?: e}"; loading = false }
+            }
+        }
+    }
+
+    if (session != null) {
         CourseListCard(
             platformName = "学习通",
-            courses = courses.map { "${it.name}" },
+            courses = courses.map { it.name },
             extraInfo = courses.map { "课程班 ${it.clazzId}" },
             loaded = loaded,
             onUnbind = {
-                scope.launch { runCatching { app.store.clearCxAccount() } }
+                scope.launch { runCatching { app.store.clearCxBinding() } }
                 session = null
+                cookies = null
                 courses = emptyList()
                 loaded = false
                 error = null
-                account = ""; password = ""
             },
         )
         Spacer(Modifier.height(8.dp))
         // Phase 12.5：作业待办聚合（接口现场实测后接入）
         PlaceholderCard("作业待办聚合：登录打通后现场实测作业接口，随后接入")
+    } else {
+        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("绑定学习通", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "推荐：在官方登录页登录，Cookie 自动捕获（不存密码）",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = { showWebView = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("打开超星登录页（自动捕获）")
+                }
+                Spacer(Modifier.height(4.dp))
+                TextButton(onClick = { showPaste = !showPaste }) { Text("粘贴 Cookie 导入") }
+                if (showPaste) {
+                    OutlinedTextField(
+                        value = pasteText, onValueChange = { pasteText = it },
+                        label = { Text("粘贴抓包到的 Cookie / 请求头") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Button(
+                        onClick = {
+                            val s = ChaoxingSessionImporter.parse(pasteText)
+                            if (s == null) {
+                                error = "未提取到 _uid 会话，请确认粘贴的是登录后的 Cookie"
+                            } else {
+                                scope.launch { runCatching { app.store.saveCxCookies(s.cookieHeader) } }
+                                cookies = s.cookieHeader
+                                loadWithSession(s)
+                            }
+                        },
+                        enabled = pasteText.isNotBlank(),
+                    ) { Text("导入并验证") }
+                }
+                TextButton(onClick = { showPassword = !showPassword }) { Text("改用密码登录") }
+                if (showPassword) {
+                    OutlinedTextField(
+                        value = account, onValueChange = { account = it },
+                        label = { Text("手机号") }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = password, onValueChange = { password = it },
+                        label = { Text("密码") }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            loading = true
+                            error = null
+                            scope.launch(Dispatchers.IO) {
+                                try {
+                                    val s = cx.login(account, password)
+                                    runCatching { app.store.saveCxCookies(s.cookieHeader) }
+                                    scope.launch {
+                                        cookies = s.cookieHeader
+                                        showPassword = false
+                                    }
+                                    loadWithSession(s)
+                                } catch (e: ChaoxingException) {
+                                    scope.launch { error = e.message; loading = false }
+                                } catch (e: Exception) {
+                                    scope.launch { error = "网络错误：${e.message ?: e}"; loading = false }
+                                }
+                            }
+                        },
+                        enabled = account.isNotBlank() && password.isNotBlank() && !loading,
+                    ) { Text("登录并绑定") }
+                }
+                error?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "凭据仅存本机（加密存储）；只读聚合，不代签不代交",
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (loading) {
+            Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
     }
-    if (loading) {
-        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+
+    // WebView 内嵌官方登录页：登录成功瞬间自动捕获 Cookie
+    if (showWebView) {
+        ChaoxingLoginOverlay(
+            onCaptured = { s ->
+                scope.launch { runCatching { app.store.saveCxCookies(s.cookieHeader) } }
+                cookies = s.cookieHeader
+                loadWithSession(s)
+            },
+            onClose = { showWebView = false },
+        )
+    }
+}
+
+/**
+ * 超星官方登录页 WebView 覆盖层。轮询 CookieManager：
+ * 出现 _uid + vc3（fanyalogin 成功后写入）即认为登录完成，自动捕获关闭。
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun ChaoxingLoginOverlay(
+    onCaptured: (ChaoxingSession) -> Unit,
+    onClose: () -> Unit,
+) {
+    val captured = remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (!captured.value) {
+            delay(1200)
+            val merged = listOf(
+                "https://i.chaoxing.com",
+                "https://passport2.chaoxing.com",
+                "https://mooc2-ans.chaoxing.com",
+            ).mapNotNull { CookieManager.getInstance().getCookie(it) }
+                .joinToString("; ")
+            val s = ChaoxingSessionImporter.parse(merged)
+            if (s != null && merged.contains("vc3=")) {
+                captured.value = true
+                onCaptured(s)
+                return@LaunchedEffect
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("超星登录（成功后自动捕获）", fontSize = 14.sp)
+                TextButton(onClick = onClose) { Text("关闭") }
+            }
+            AndroidView(
+                factory = { context ->
+                    WebView(context).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        webViewClient = WebViewClient() // 重定向留在应用内
+                        loadUrl(
+                            "https://passport2.chaoxing.com/mlogin?fid=-1&newversion=true" +
+                                "&refer=https%3A%2F%2Fi.chaoxing.com",
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
 
 @Composable
-private fun KtpSection(app: JgApplication, scope: kotlinx.coroutines.CoroutineScope) {
+private fun KtpSection() {
+    val ctx = LocalContext.current
+    val app = JgApplication.deps(ctx)
+    val scope = rememberCoroutineScope()
     val ktp = remember { KetangpaiClient() }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -205,28 +379,46 @@ private fun KtpSection(app: JgApplication, scope: kotlinx.coroutines.CoroutineSc
     }
 
     if (token == null) {
-        LoginCard(
-            title = "绑定课堂派（账号 + 密码）",
-            accountLabel = "邮箱 / 手机号",
-            account = email, onAccount = { email = it },
-            password = password, onPassword = { password = it },
-            loading = loading, error = error,
-            onBind = {
-                loading = true
-                error = null
-                scope.launch(Dispatchers.IO) {
-                    try {
-                        val t = ktp.login(email, password)
-                        scope.launch { token = t; loaded = true; loading = false }
-                        runCatching { app.store.saveKtpEmail(email, password) }
-                    } catch (e: KetangpaiException) {
-                        scope.launch { error = e.message; loading = false }
-                    } catch (e: Exception) {
-                        scope.launch { error = "网络错误：${e.message ?: e}"; loading = false }
-                    }
+        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Column(Modifier.padding(16.dp)) {
+                Text("绑定课堂派（账号 + 密码）", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it },
+                    label = { Text("邮箱 / 手机号") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = password, onValueChange = { password = it },
+                    label = { Text("密码") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                error?.let {
+                    Spacer(Modifier.height(6.dp))
+                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                 }
-            },
-        )
+                Spacer(Modifier.height(10.dp))
+                Button(onClick = {
+                    loading = true
+                    error = null
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            val t = ktp.login(email, password)
+                            runCatching { app.store.saveKtpEmail(email, password) }
+                            scope.launch { token = t; loaded = true; loading = false }
+                        } catch (e: KetangpaiException) {
+                            scope.launch { error = e.message; loading = false }
+                        } catch (e: Exception) {
+                            scope.launch { error = "网络错误：${e.message ?: e}"; loading = false }
+                        }
+                    }
+                }, enabled = !loading && email.isNotBlank() && password.isNotBlank()) {
+                    Text("绑定")
+                }
+            }
+        }
     } else {
         CourseListCard(
             platformName = "课堂派",
@@ -247,52 +439,6 @@ private fun KtpSection(app: JgApplication, scope: kotlinx.coroutines.CoroutineSc
     if (loading) {
         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
-        }
-    }
-}
-
-@Composable
-private fun LoginCard(
-    title: String,
-    accountLabel: String,
-    account: String,
-    onAccount: (String) -> Unit,
-    password: String,
-    onPassword: (String) -> Unit,
-    loading: Boolean,
-    error: String?,
-    onBind: () -> Unit,
-) {
-    Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = account, onValueChange = onAccount,
-                label = { Text(accountLabel) }, singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                value = password, onValueChange = onPassword,
-                label = { Text("密码") }, singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            error?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-            }
-            Spacer(Modifier.height(10.dp))
-            Button(onClick = onBind, enabled = !loading && account.isNotBlank() && password.isNotBlank()) {
-                Text("绑定")
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                "凭据仅存本机（加密存储）；只读聚合，不代签不代交",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }

@@ -171,6 +171,21 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
         sp.edit().remove("cx_username").remove("cx_password").apply()
     }
 
+    /** 学习通会话 Cookie（WebView 捕获/粘贴导入的凭据，不存密码）。 */
+    suspend fun loadCxCookies(): String? =
+        securePrefs?.getString("cx_cookies", null)?.takeIf { it.isNotEmpty() }
+
+    suspend fun saveCxCookies(cookieHeader: String) {
+        val sp = securePrefs ?: return
+        sp.edit().putString("cx_cookies", cookieHeader).apply()
+    }
+
+    /** 解绑学习通：清除账号密码与 Cookie 会话。 */
+    suspend fun clearCxBinding() {
+        val sp = securePrefs ?: return
+        sp.edit().remove("cx_username").remove("cx_password").remove("cx_cookies").apply()
+    }
+
     /** 课堂派账号（邮箱/手机号）。null = 未绑定。 */
     suspend fun loadKtpEmail(): String? =
         securePrefs?.getString("ktp_email", null)?.takeIf { it.isNotEmpty() }

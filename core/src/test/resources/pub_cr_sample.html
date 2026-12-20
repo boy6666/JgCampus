@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<title>全校课表查询</title>
+<link href="http://static.xujc.com/inc/style.min.css?0601" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+<script>
+function change_lb(obj)
+{
+    if (obj.value != '') {
+        var url = "index.php?c=Default&a=" + obj.value;
+        document.location.href = url;
+    }
+}
+</script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">全校课表查询 - 2026-2027学年第一学期</div>
+        <div id="menu">
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+var g_mark_red2 = [
+    ["单周","#FF0000"],["双周","#FF0000"],
+    ["补课","#FF00FF"],["停课","#AA00AA"],
+    ["教室借用","#FF00FF"],["教学活动","#BF305B"],["毕业答辩","#FF004D"]
+];
+</script>
+<div id="main2">
+  <h3>全校课表查询 - 按教室查询</h3>
+<form action="/pub/index.php?c=Default&a=cr" name="form1" id="form1" method="post">
+  <div id="page-nav">
+  <table cellpadding="0">
+    <tr><td>&nbsp;
+<b>查询类别</b>:
+<select name="lb" id="lb" onchange="change_lb(this);">
+<option value="cr" selected="selected">按教室查询</option>
+<option value="th">按教师查询</option>
+<option value="kc">按课程查询</option>
+<option value="sj">按时间查询</option>
+<option value="xi">按学院查询</option>
+</select>
+<b>查询条件</b>:
+<select name="qzz" id="qzz">
+<option value="">[起止周]</option>
+<option value="1">第 1 周</option>
+<option value="2">第 2 周</option>
+<option value="3">第 3 周</option>
+<option value="4">第 4 周</option>
+<option value="5">第 5 周</option>
+<option value="6">第 6 周</option>
+<option value="7">第 7 周</option>
+<option value="8">第 8 周</option>
+<option value="9">第 9 周</option>
+<option value="10">第 10 周</option>
+<option value="11">第 11 周</option>
+<option value="12">第 12 周</option>
+<option value="13">第 13 周</option>
+<option value="14">第 14 周</option>
+<option value="15">第 15 周</option>
+<option value="16" selected="selected">第 16 周</option>
+<option value="17">第 17 周</option>
+<option value="18">第 18 周</option>
+<option value="19">第 19 周</option>
+</select>
+<select name="xq" id="xq">
+<option value="周一" selected="selected">周一</option>
+<option value="周二">周二</option>
+<option value="周三">周三</option>
+<option value="周四">周四</option>
+<option value="周五">周五</option>
+<option value="周六">周六</option>
+<option value="周日">周日</option>
+</select>
+<select name="jxl" id="jxl">
+<option value="">[教学楼]</option>
+<option value="公共教学楼1#">公共教学楼1#</option>
+<option value="人文大楼A#">人文大楼A#</option>
+<option value="人文大楼B#">人文大楼B#</option>
+<option value="人文大楼C#">人文大楼C#</option>
+<option value="主楼群1#" selected="selected">主楼群1#</option>
+<option value="主楼群2#">主楼群2#</option>
+<option value="主楼群3#">主楼群3#</option>
+<option value="主楼群4#">主楼群4#</option>
+<option value="主楼群5#">主楼群5#</option>
+<option value="经管大楼">经管大楼</option>
+<option value="理工大楼">理工大楼</option>
+<option value="生化大楼">生化大楼</option>
+<option value="学生活动中心">学生活动中心</option>
+</select>
+<input type="submit" name="search" id="search" value="查  询" />    </td></tr>
+  </table>
+  </div>
+</form>
+  <div id="content">
+  <table cellpadding="0" class="data small solid">
+    <thead>
+    <tr>
+      <th>教室</th>
+<th nowrap>1节</th><th nowrap>2节</th><th nowrap>3节</th><th nowrap>4节</th><th nowrap>午1</th><th nowrap>午2</th><th nowrap>5节</th><th nowrap>6节</th><th nowrap>7节</th><th nowrap>8节</th><th nowrap>9节</th><th nowrap>10节</th><th nowrap>11节</th>    </tr>
+    </thead>
+    <tbody>
+        <tr class="even">
+<td nowrap>主1#103<br />示例老师<br />座位(16)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程甲(数媒)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="3" valign="top">示例课程乙(选拔)<br />N人<br />示例老师<br />1-16周(每周)</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#106<br />多媒体教室<br />座位(120)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丙(25软件)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程丁(A)(25机电/25车辆)(1班)<br />N人<br />示例老师<br />第16周周一[补课]</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程戊(24通信/23大数据技术)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#107<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程己(23广告/24广告/25广告/23新闻/24新闻/25新闻/23广电/24广电/25广电/文管)(3班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap rowspan="2"><span class="red">主1#109<br />示例老师<br />座位(0)</span></td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程庚(25舞蹈)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程辛(26舞蹈)(2班)<br />N人<br />示例老师<br />2-16周(每周)</td><td colspan="2" valign="top">示例课程壬(26舞蹈)(1班)<br />N人<br />示例老师<br />2-16周(每周)</td><td>&nbsp;</td></tr><tr class="odd"><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程癸(配套甲)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程甲(配套乙)(2班)<br />N人<br />示例老师<br />2-16周(每周)</td><td colspan="2" valign="top">示例课程乙(配套乙)(1班)<br />N人<br />示例老师<br />2-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#110<br />示例老师<br />座位(1)</td><td colspan="2" valign="top">示例课程丙(24舞蹈)(1班)<br />N人<br />示例老师<br />第16周周一[补课]</td><td colspan="2" valign="top">示例课程丁(A)Ⅲ(25舞蹈)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程戊(A)Ⅲ(25舞蹈)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程己(25舞蹈)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#111<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程庚(24舞蹈)(2班)<br />N人<br />示例老师<br />第16周周一[补课]</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#116<br />多媒体教室<br />座位(99)</td><td colspan="2" valign="top">示例课程辛(26机电/26大数据技术)(1班)<br />N人<br />示例老师<br />2-16周(双周)</td><td colspan="2" valign="top">示例课程壬(23法学)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程癸(24文管)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程甲(23广告/24广告/25广告)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程乙(25光电)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#217<br />多媒体教室<br />座位(60)</td><td colspan="2" valign="top">示例课程丙(学分重取)(1班)<br />N人<br />示例老师<br />2-16周(每周)</td><td colspan="2" valign="top">示例课程丁(24新闻)(2班)<br />N人<br />黄晓丽,钟炳祥,丁德江,邓葳<br />12-16周(双周)</td><td colspan="2" valign="top">示例课程戊(A)Ⅱ(25新闻)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程己(23文管/24文管/25文管)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程庚(25光电)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程辛(经管类)(24SAF)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#319<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程壬(25英语)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程癸(25英语)(3班)<br />N人<br />示例老师<br />第16周周一[补课]</td><td colspan="2" valign="top">示例课程甲(25英语)(4班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程乙(24英语翻译方向)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#320<br />多媒体教室<br />座位(144)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丙(25电气)(3班)<br />N人<br />吴秦瑛,李志辉<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丁(26电子(专升本))<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程戊(法学)(24法学)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#402<br />示例老师<br />座位(36)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程己(26广电)(1班)<br />N人<br />示例老师<br />2-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程庚(25新闻/25广告/25广电/24新闻/24广告/24广电)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#407<br />示例老师<br />座位(48)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程辛(24广告)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程壬(26新闻)(2班)<br />N人<br />示例老师<br />2-16周(双周)</td><td colspan="2" valign="top">示例课程癸(文传)(23广告/24广告/25广告)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程甲(24广告)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#501<br />多媒体教室<br />座位(141)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程乙(26国商)<br />N人<br />示例老师<br />2-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丙(24法学)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#509<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丁(23广告/24广告/25广告/23新闻/24新闻/25新闻/23广电/24广电/25广电)(2班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程戊(24新闻/23新闻/25新闻)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="3" valign="top">示例课程己(24广告/25广告/24新闻/25新闻/24广电/25广电/电子/人工智能)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#516<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程庚(25广电/25新闻/25广告/24广电/24新闻/24广告)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程辛(25新闻/24新闻/24文管/25文管/24广告/25广告)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#517（里间）<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程壬(25新闻/25广告/25广电/24新闻/24广告/24广电)(1班)<br />N人<br />示例老师<br />1-16周(每周)</td><td colspan="2" valign="top">示例课程癸<br />使用人：罗炜</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程甲(23新闻/23广告/23广电/24广告/24广电/25广告/25广电)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#517（外间）<br />示例老师<br />座位(0)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程乙(硬件)(25广电/25新闻/25广告/24广电/24新闻/24广告/24文管/25文管)(2班)<br />N人<br />示例老师<br />2-16周(双周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="odd">
+<td nowrap>主1#601<br />示例老师<br />座位(20)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程丙(文传院)(3班)<br />N人<br />示例老师<br />1-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        <tr class="even">
+<td nowrap>主1#实验室<br />示例老师<br />座位(0)</td><td colspan="2" valign="top">示例课程丁(26电气)(2班)<br />N人<br />仝刚,尤惠月,李莉,李萌<br />3-16周(每周)</td><td colspan="2" valign="top">示例课程戊(25通信)(3班)<br />N人<br />尤惠月,仝刚,李莉<br />2-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td colspan="2" valign="top">示例课程己(25通信)(1班)<br />N人<br />顾海勇,李萌,董涵<br />2-16周(每周)</td><td colspan="2" valign="top">示例课程庚(25通信)(2班)<br />N人<br />尤惠月,董涵,张秋长<br />2-16周(每周)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>    </tr>
+        </tbody>
+  </table>
+  </div>
+</div>    </div>
+  </div>
+  <div id="footer">Copyright &copy; <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>
