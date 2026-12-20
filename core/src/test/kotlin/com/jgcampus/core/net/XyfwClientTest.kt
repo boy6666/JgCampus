@@ -97,4 +97,64 @@ class XyfwClientTest {
         val second = server.takeRequest()
         assertTrue(second.headers["Cookie"]?.contains("PHPSESSID=xyfw123") == true, "第二次登录应携带会话")
     }
+
+    // ---------- Phase 9 Task 9.2：电费抓取 ----------
+
+    private fun res(name: String) =
+        javaClass.classLoader.getResourceAsStream(name)!!.readBytes().toString(Charsets.UTF_8)
+
+    @Test
+    fun `fetchElectric - GET home-electric 并解析为记录列表`() {
+        server.enqueue(successResponse())
+        server.enqueue(MockResponse.Builder().body(res("xyfw_electric_sample.html")).build())
+        val c = client()
+        c.login("swe24006", "test123456")
+        val records = c.fetchElectric(type = "2")
+        assertEquals(7, records.size)
+        assertEquals("DEMO-0101", records.first().room)
+        assertEquals(28.88, records.first().balance, 0.001)
+        val req = server.takeRequest() // 登录
+        server.takeRequest()
+        val electric = server.takeRequest()
+        assertTrue(electric.target.startsWith("/home/electric.html"), electric.target)
+        assertTrue(electric.target.contains("type=2"), electric.target)
+    }
+
+    @Test
+    fun `fetchElectric - 会话过期重定向登录页时抛 sessionExpired`() {
+        server.enqueue(successResponse())
+        // 过期特征：302 到 CAS/登录路由（实测无 cookie 时最终落在 ids.xujc.com/login）
+        server.enqueue(
+            MockResponse.Builder()
+                .code(302)
+                .addHeader("Location", "/login.html?service=https%3A%2F%2Fxyfw.xujc.com%2Fhome%2Flogin%2Flogin.html")
+                .build(),
+        )
+        val c = client()
+        c.login("swe24006", "test123456")
+        try {
+            c.fetchElectric()
+            fail("应抛出会话失效异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.sessionExpired, "必须标记 sessionExpired 供上层触发重登")
+        }
+    }
+
+    @Test
+    fun `fetchElectric - JS 跳转壳（登录态失效的另一形态）同样判过期`() {
+        server.enqueue(successResponse())
+        server.enqueue(
+            MockResponse.Builder().body(
+                """<title>跳转中...</title><script>location.replace('/home/login.html');</script>""",
+            ).build(),
+        )
+        val c = client()
+        c.login("swe24006", "test123456")
+        try {
+            c.fetchElectric()
+            fail("应抛出会话失效异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.sessionExpired)
+        }
+    }
 }

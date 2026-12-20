@@ -1,0 +1,354 @@
+<div class="layui-card"><style>
+    .electric-page-wrap .layui-input-inline .el-cascader {
+        display: inline-block;
+        position: relative;
+        font-size: 14px;
+        line-height: 31px;
+    }
+
+    @media screen and (min-width: 769px) {
+        .electric-page-wrap .electric-search-quick {
+            display: none;
+        }
+    }
+
+    @media screen and (max-width: 768px) {
+        .layout-app-home .layui-card:has(.electric-page-wrap) > .layui-card-line {
+            display: none;
+        }
+
+        .layout-app-home .layui-card:has(.electric-page-wrap) > .layui-card-header {
+            padding-left: 16px;
+            padding-right: 16px;
+            background: #fff;
+            border-bottom: none;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .layout-app-home .layui-card:has(.electric-page-wrap) > .layui-card-header > .layui-icon {
+            display: none;
+        }
+
+        .electric-page-wrap .layui-tab-brief > .layui-tab-title {
+            overflow-y: hidden;
+            scrollbar-width: none;
+        }
+
+        .electric-page-wrap .layui-tab-brief > .layui-tab-title::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+
+        .electric-page-wrap .mf-mobile-list.electric-mobile-cards {
+            background: transparent;
+            border: none;
+            margin: 10px 0 0;
+            padding: 0 10px;
+        }
+
+        .electric-page-wrap .electric-mobile-cards .mf-mobile-item {
+            border: none;
+            background: transparent !important;
+            margin-bottom: 12px;
+        }
+
+        .electric-page-wrap .electric-mobile-cards .mf-mobile-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .electric-page-wrap .electric-record-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(31, 45, 61, 0.08);
+            overflow: hidden;
+        }
+
+        .electric-page-wrap .electric-card-hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 15px 12px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .electric-page-wrap .electric-room {
+            font-size: 16px;
+            font-weight: 700;
+            color: #307fce;
+        }
+
+        .electric-page-wrap .electric-date {
+            flex-shrink: 0;
+            font-size: 15px;
+            color: #666;
+        }
+
+        .electric-page-wrap .electric-card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .electric-page-wrap .electric-metric {
+            background: #f7f9fc;
+            border-radius: 8px;
+            padding: 10px 12px;
+            min-width: 0;
+        }
+
+        .electric-page-wrap .electric-metric:not(.electric-metric-primary) .electric-metric-label {
+            color: #999;
+        }
+
+        .electric-page-wrap .electric-metric:not(.electric-metric-primary) .electric-metric-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .electric-page-wrap .electric-metric-primary {
+            background: linear-gradient(135deg, #2563b0 0%, #3d8fd9 100%);
+            padding: 14px 12px;
+            box-shadow: 0 3px 8px rgba(37, 99, 176, 0.28);
+        }
+
+        .electric-page-wrap .electric-metric-label {
+            font-size: 12px;
+            color: #888;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .electric-page-wrap .electric-metric-primary .electric-metric-label {
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .electric-page-wrap .electric-metric-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: #307fce;
+            line-height: 1.3;
+            word-break: break-all;
+        }
+
+        .electric-page-wrap .electric-metric-primary .electric-metric-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+
+        .electric-page-wrap .electric-metric-unit {
+            font-size: 13px;
+            font-weight: 600;
+            margin-left: 2px;
+        }
+
+        .electric-page-wrap .electric-metric-primary .electric-metric-unit {
+            font-size: 15px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .electric-page-wrap .electric-bind-rows {
+            padding: 0 16px;
+        }
+
+        .electric-page-wrap .electric-bind-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f2f3f5;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .electric-page-wrap .electric-bind-row:last-child {
+            border-bottom: none;
+        }
+
+        .electric-page-wrap .electric-bind-label {
+            flex: none;
+            color: #888;
+        }
+
+        .electric-page-wrap .electric-bind-value {
+            color: #1a1a1a;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .electric-page-wrap .electric-card-actions {
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .electric-page-wrap .electric-card-actions a {
+            flex: 1;
+            height: 42px;
+            color: #1c68b5;
+            font-size: 15px;
+            line-height: 42px;
+            text-align: center;
+        }
+
+        .electric-page-wrap .electric-card-actions .is-danger {
+            color: #d34545;
+        }
+
+        .electric-page-wrap .electric-buy-card .electric-room {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+    }
+</style><div class="layui-card-header"><span class="layui-icon font-s10 color-desc margin-right-5">&#xe65b;</span>用电记录<div class="pull-right"></div></div><div class="layui-card-line"></div><div class="layui-card-body"><div class="layui-card-html"><div class="mf-page-wrap electric-page-wrap"><div class="think-box-notify margin-bottom-15 mf-notify"><p class="margin-bottom-0">当前为最近7天数据</p></div><div class="layui-tab layui-tab-card think-bg-white"><div class="layui-tab layui-tab-brief"><ul class="layui-tab-title"><li data-open="/home/electric/bind.html">绑定管理</li><li class="layui-this">用电记录</li><li data-open="/home/electric/buy.html">购电记录</li></ul></div><div class="layui-tab-content"><fieldset class="mf-search-fieldset"><legend class="mf-search-legend">条件搜索</legend><form action="/home/electric.html" autocomplete="off" class="layui-form layui-form-pane form-search" method="get" onsubmit="return false"><input id="electric_type" name="type" type="hidden" value=""><div class="mf-search-quick electric-search-quick"><div class="layui-form-item layui-inline mf-search-field-filter"><label class="layui-form-label">快速搜索</label><div class="layui-input-inline"><div class="mf-picker-mobile" id="electric_type_picker"><input class="layui-input" id="electric_type_label" placeholder="请选择时间范围" readonly type="text" value=""><i class="layui-icon layui-icon-right"></i></div></div></div><button class="layui-btn layui-btn-primary mf-search-quick-btn mf-search-btn-mobile" type="submit"><i class="layui-icon">&#xe615;</i></button></div><div class="mf-search-panel"><div class="layui-form-item layui-inline"><label class="layui-form-label">快速搜索</label><div class="layui-input-inline"><select class="layui-select mf-picker-desktop" lay-filter="electric_type"><option value="">-- 全部 --</option><option value="1">最近7天数据</option><option value="2">最近30天数据</option><option value="3">最近90天数据</option><option value="4">最近120天数据</option></select></div></div><div class="layui-form-item layui-inline mf-search-actions-desktop"><button class="layui-btn layui-btn-primary" type="submit"><i class="layui-icon">&#xe615;</i> 搜 索</button><a class="layui-btn layui-btn-primary" href="/home.html#/home/electric/index.html"><i class="layui-icon layui-icon-clear"></i>清除搜索</a></div><div class="mf-search-actions-mobile"><button class="layui-btn layui-btn-primary layui-btn-fluid" type="submit"><i class="layui-icon">&#xe615;</i> 搜 索</button></div></div></form></fieldset><script src="/static/extra/mobile_filter20250529-2.js?at=1220"></script><script>    window.form.render();
+
+
+
+    var electricTypeOptions = [
+
+        {value: '', label: '-- 全部 --'}
+
+                , {value: '1', label: '最近7天数据'}
+
+                , {value: '2', label: '最近30天数据'}
+
+                , {value: '3', label: '最近90天数据'}
+
+                , {value: '4', label: '最近120天数据'}
+
+            ];
+
+
+
+    var syncElectricTypeDisplay = function (value) {
+
+        value = value || '';
+
+        $('#electric_type').val(value);
+
+        var label = '-- 全部 --';
+
+        electricTypeOptions.forEach(function (opt) {
+
+            if (String(opt.value) === String(value)) {
+
+                label = opt.label;
+
+            }
+
+        });
+
+        $('#electric_type_label').val(label);
+
+        $('select[lay-filter="electric_type"]').val(value);
+
+        window.form.render('select');
+
+    };
+
+
+
+    var submitElectricSearch = function () {
+
+        $('.form-search').submit();
+
+    };
+
+
+
+    var openElectricTypeSheet = function () {
+
+        var current = String($('#electric_type').val() || '');
+
+        var sheet = MobileFilter.openSheet({
+
+            title: '快速搜索',
+
+            buildContent: function () {
+
+                var html = '<div class="mf-cascader-columns mf-cascader-single"><div class="mf-cascader-col">';
+
+                electricTypeOptions.forEach(function (opt) {
+
+                    var active = String(opt.value) === current ? ' is-active' : '';
+
+                    html += '<div class="mf-cascader-item' + active + '" data-value="' + opt.value + '">';
+
+                    html += '<span class="mf-cascader-item-text">' + opt.label + '</span></div>';
+
+                });
+
+                return html + '</div></div>';
+
+            },
+
+            onConfirm: function (close) {
+
+                close();
+
+            }
+
+        });
+
+
+
+        sheet.$wrap.find('.mf-sheet-confirm').text('关闭');
+
+        sheet.$wrap.on('click', '.mf-cascader-item', function () {
+
+            syncElectricTypeDisplay(String($(this).data('value') || ''));
+
+            sheet.close();
+
+            submitElectricSearch();
+
+        });
+
+    };
+
+
+
+    $(function () {
+
+        syncElectricTypeDisplay($('#electric_type').val());
+
+
+
+        layui.use(['form'], function () {
+
+            form.on('select(electric_type)', function (data) {
+
+                syncElectricTypeDisplay(data.value);
+
+                submitElectricSearch();
+
+            });
+
+        });
+
+
+
+        $('#electric_type_picker').on('click', function () {
+
+            if (!MobileFilter.isMobile()) {
+
+                return;
+
+            }
+
+            openElectricTypeSheet();
+
+        });
+
+    });
+
+</script><table class="layui-table table-striped margin-top-10 mf-desktop-table" lay-even><thead><tr><th class="text-center nowrap">房间</th><th class="text-center nowrap">日期</th><th class="text-center nowrap">用量（度/吨）</th><th class="text-center nowrap">用量（元）</th><th class="text-center nowrap">缴费余额（元）</th><th class="text-center nowrap">总用量（度/吨）</th><th class="text-center nowrap">总购量（度/吨）</th><th class="text-center nowrap">单价（元/度）</th></tr></thead><tbody><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-19</td><td class="text-center nowrap">3.87</td><td class="text-center nowrap">2.30</td><td class="text-center nowrap">28.88</td><td class="text-center nowrap">6458.11</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-18</td><td class="text-center nowrap">2.94</td><td class="text-center nowrap">1.81</td><td class="text-center nowrap">30.68</td><td class="text-center nowrap">6454.74</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-17</td><td class="text-center nowrap">3.35</td><td class="text-center nowrap">2.02</td><td class="text-center nowrap">31.99</td><td class="text-center nowrap">6452.30</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-16</td><td class="text-center nowrap">3.20</td><td class="text-center nowrap">1.95</td><td class="text-center nowrap">33.52</td><td class="text-center nowrap">6449.45</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-15</td><td class="text-center nowrap">3.16</td><td class="text-center nowrap">1.93</td><td class="text-center nowrap">34.96</td><td class="text-center nowrap">6446.75</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-14</td><td class="text-center nowrap">3.65</td><td class="text-center nowrap">2.18</td><td class="text-center nowrap">36.39</td><td class="text-center nowrap">6444.09</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr><tr><td class="text-center nowrap">DEMO-0101</td><td class="text-center nowrap">2026-12-13</td><td class="text-center nowrap">3.35</td><td class="text-center nowrap">2.02</td><td class="text-center nowrap">38.07</td><td class="text-center nowrap">6440.94</td><td class="text-center nowrap">6511.09</td><td class="text-center nowrap">0.70</td></tr></tbody></table><ul class="mf-mobile-list electric-mobile-cards"><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-19</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">9.10</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">4.87<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">76.70<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17453</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-18</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">6.60</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">3.53<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">81.57<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17443.9</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-17</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">7.70</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">4.12<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">85.11<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17437.3</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-16</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">7.30</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">3.91<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">89.23<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17429.6</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-15</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">7.20</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">3.86<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">93.14<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17422.3</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-14</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">8.50</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">4.55<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">97.00<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17415.1</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li><li class="mf-mobile-item"><div class="electric-record-card"><div class="electric-card-hd"><span class="electric-room">DEMO-0101</span><span class="electric-date">2026-12-13</span></div><div class="electric-card-grid"><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">用量（度/吨）</div><div class="electric-metric-value">7.70</div></div><div class="electric-metric electric-metric-primary"><div class="electric-metric-label">费用（元）</div><div class="electric-metric-value">4.12<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">缴费余额</div><div class="electric-metric-value">101.55<span class="electric-metric-unit">元</span></div></div><div class="electric-metric"><div class="electric-metric-label">总用量（度/吨）</div><div class="electric-metric-value">17406.6</div></div><div class="electric-metric"><div class="electric-metric-label">总购量（度/吨）</div><div class="electric-metric-value">17596.2</div></div><div class="electric-metric"><div class="electric-metric-label">单价（元/度）</div><div class="electric-metric-value">0.5356</div></div></div></div></li></ul><div class="padding-bottom-10"><div class='pagination-container nowrap'></div></div></div><script>form.render()</script></div></div></div></div></div>
