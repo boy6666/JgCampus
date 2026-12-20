@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.jgcampus.JgApplication
 import com.jgcampus.core.net.cx.CxCourse
+import com.jgcampus.core.net.cx.CxWork
 import com.jgcampus.core.net.cx.ChaoxingClient
 import com.jgcampus.core.net.cx.ChaoxingException
 import com.jgcampus.core.net.cx.ChaoxingSession
@@ -63,7 +64,7 @@ import kotlinx.coroutines.launch
  * 2. 粘贴 Cookie（抓包工具复制，导入器提取白名单键）；
  * 3. 密码登录（DES/fanyalogin，作为前两者不可用时的兜底）。
  * 课堂派：密码绑定（token 会话）；导入模式后续按需补。
- * 作业待办聚合为 Phase 12.5（接口现场实测后接入），此处先留占位卡。
+ * 作业待办 = 「我的作业」聚合页（mooc-ans/mooc2/work/all-task，实证接口）。
  */
 @Composable
 fun LearnScreen(onLogout: () -> Unit = {}) {
@@ -105,6 +106,9 @@ private fun CxSection() {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var works by remember { mutableStateOf<List<CxWork>>(emptyList()) }
+    var worksLoading by remember { mutableStateOf(false) }
+    var worksError by remember { mutableStateOf<String?>(null) }
     var showWebView by remember { mutableStateOf(false) }
     var showPaste by remember { mutableStateOf(false) }
     var showPassword by remember { mutableStateOf(false) }
@@ -162,6 +166,23 @@ private fun CxSection() {
         }
     }
 
+    // 会话就绪 → 拉「我的作业」聚合（一次请求全课程）
+    LaunchedEffect(session) {
+        val s = session ?: return@LaunchedEffect
+        worksLoading = true
+        worksError = null
+        scope.launch(Dispatchers.IO) {
+            try {
+                val list = cx.getAllTask(s)
+                scope.launch { works = list; worksLoading = false }
+            } catch (e: ChaoxingException) {
+                scope.launch { worksError = e.message; worksLoading = false }
+            } catch (e: Exception) {
+                scope.launch { worksError = "网络错误：${e.message ?: e}"; worksLoading = false }
+            }
+        }
+    }
+
     if (session != null) {
         CourseListCard(
             platformName = "学习通",
@@ -178,8 +199,7 @@ private fun CxSection() {
             },
         )
         Spacer(Modifier.height(8.dp))
-        // Phase 12.5：作业待办聚合（接口现场实测后接入）
-        PlaceholderCard("作业待办聚合：登录打通后现场实测作业接口，随后接入")
+        WorksCard(works = works, loading = worksLoading, error = worksError)
     } else {
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(16.dp)) {
@@ -493,6 +513,84 @@ private fun PlaceholderCard(text: String) {
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Box(Modifier.fillMaxWidth().padding(12.dp)) {
             Text(text, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** 「我的作业」卡：待办在前、已完成在后；截止时间聚合页不提供，不造假数据。 */
+@Composable
+private fun WorksCard(works: List<CxWork>, loading: Boolean, error: String?) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        val todo = works.filter { !it.done }
+        val doneCount = works.size - todo.size
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("我的作业", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "待办 ${todo.size} · 已完成 $doneCount",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        if (loading) {
+            Card(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+            return@Column
+        }
+        error?.let {
+            Card(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(it, fontSize = 13.sp, color = MaterialTheme.colorScheme.error)
+                }
+            }
+            return@Column
+        }
+        if (works.isEmpty()) {
+            Card(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("暂无作业记录", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            return@Column
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(vertical = 4.dp)) {
+                (todo + works.filter { it.done }).forEach { w ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(w.title, fontSize = 14.sp)
+                            Text(
+                                buildString {
+                                    w.courseName.takeIf { it.isNotBlank() }?.let { append("《$it》 ") }
+                                    append(w.status.ifBlank { "无状态" })
+                                },
+                                fontSize = 11.sp,
+                                color = if (w.done) MaterialTheme.colorScheme.onSurfaceVariant
+                                        else MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        if (!w.done) {
+                            Text(
+                                "待办",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
