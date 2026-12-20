@@ -96,7 +96,7 @@ open class JwClient(
         client.newCall(req).execute().use { resp ->
             val bytes = resp.body?.bytes() ?: ByteArray(0)
             val setCookie = resp.headers("Set-Cookie").joinToString("; ")
-            // clicaptcha_text=GBK 的 URL 编码，如 %E8%AF%84 -> "评"
+            // clicaptcha_text=UTF-8 的 URL 编码（%E8%AF%84 -> "评"；规格文档误标 GBK，解码见 urlDecodeCaptchaTextImpl)
             val text = Regex("clicaptcha_text=([^;]+)").find(setCookie)?.groupValues?.slice(1..1)?.firstOrNull()
                 ?.let { urlDecodeCaptchaText(it) } ?: ""
             return Captcha(bytes, text)
