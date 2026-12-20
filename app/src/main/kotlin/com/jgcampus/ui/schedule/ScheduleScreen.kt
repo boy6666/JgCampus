@@ -78,6 +78,9 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.Loop
 import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
+import com.jgcampus.data.store.TodoItem
+import com.jgcampus.data.store.TodoPrefs
+import com.jgcampus.ui.todo.TodoOrdering
 import com.jgcampus.data.model.HolidayAdjustCalendar
 import com.jgcampus.data.model.Semester
 import com.jgcampus.data.model.WeekDates
@@ -102,6 +105,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
@@ -183,6 +187,11 @@ fun ScheduleScreen(
     var error by SchedulePageCache.errorState
     var weekDates by SchedulePageCache.weekDatesState
     var courseColorIndex by SchedulePageCache.courseColorIndexState
+    // 今日待办徽标（PRD §2.11）：今日未完成待办数 + 临近截止标红；点徽标经 onNavigate(13) 开待办页
+    var todos by remember { mutableStateOf<List<TodoItem>>(emptyList()) }
+    LaunchedEffect(Unit) { TodoPrefs(ctx).flow().collect { todos = it } }
+    val todayTodos = TodoOrdering.todayItems(todos, LocalDateTime.now())
+    val todoBadgeUrgent = todayTodos.any { TodoOrdering.isUrgent(it, LocalDateTime.now()) }
     // 显示开关走 DataStore Flow 订阅：设置页切换后立即生效，无需重启
     var showStudentName by remember { mutableStateOf(false) }
     var showTeacherName by remember { mutableStateOf(true) }
@@ -790,6 +799,9 @@ fun ScheduleScreen(
                                             skippedKeys = skippedKeys,
                                             holidayAdjust = holidayAdjust,
                                             weekDates = wd,
+                                            todoBadgeCount = todayTodos.size,
+                                            todoBadgeUrgent = todoBadgeUrgent,
+                                            onTodoBadgeTap = { onNavigate(13) },
                                             onCourseDetail = { c, d -> detailCourse = c; detailDate = d },
                                         )
                                     }
