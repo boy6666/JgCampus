@@ -9,7 +9,10 @@ import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +74,7 @@ fun LearnScreen(onLogout: () -> Unit = {}) {
     var platform by remember { mutableStateOf("cx") } // cx=学习通 / ktp=课堂派
 
     ScreenScaffold {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             GlassTopBar(title = "学习")
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -113,6 +116,8 @@ private fun CxSection() {
     var showPaste by remember { mutableStateOf(false) }
     var showPassword by remember { mutableStateOf(false) }
     var pasteText by remember { mutableStateOf("") }
+    var detailUrl by remember { mutableStateOf<String?>(null) }
+    val openWorkDetail: (String) -> Unit = { detailUrl = it }
     var account by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -199,7 +204,7 @@ private fun CxSection() {
             },
         )
         Spacer(Modifier.height(8.dp))
-        WorksCard(works = works, loading = worksLoading, error = worksError)
+        WorksCard(works = works, loading = worksLoading, error = worksError, onOpen = { openWorkDetail(it) })
     } else {
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(16.dp)) {
@@ -293,6 +298,20 @@ private fun CxSection() {
                 CircularProgressIndicator()
             }
         }
+    }
+
+    // 作业详情：把存储会话同步进 WebView CookieManager，官方详情页即为已登录态（只读查看）
+    detailUrl?.let { url ->
+        session?.let { s ->
+            s.cookieHeader.split("; ").forEach { pair ->
+                val name = pair.substringBefore('=')
+                if (name.isNotBlank()) {
+                    CookieManager.getInstance().setCookie("https://i.chaoxing.com", "$pair; Path=/")
+                }
+            }
+            CookieManager.getInstance().flush()
+        }
+        WorkDetailOverlay(url = url, onClose = { detailUrl = null })
     }
 
     // WebView 内嵌官方登录页：登录成功瞬间自动捕获 Cookie
@@ -492,11 +511,11 @@ private fun CourseListCard(
                 }
             }
         } else {
-            LazyColumn {
-                items(courses.size) { i ->
+            Column {
+                courses.forEachIndexed { i, name ->
                     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Column(Modifier.padding(12.dp)) {
-                            Text(courses[i], style = MaterialTheme.typography.bodyMedium)
+                            Text(name, style = MaterialTheme.typography.bodyMedium)
                             extraInfo.getOrNull(i)?.let {
                                 Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -519,7 +538,7 @@ private fun PlaceholderCard(text: String) {
 
 /** 「我的作业」卡：待办在前、已完成在后；截止时间聚合页不提供，不造假数据。 */
 @Composable
-private fun WorksCard(works: List<CxWork>, loading: Boolean, error: String?) {
+private fun WorksCard(works: List<CxWork>, loading: Boolean, error: String?, onOpen: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         val todo = works.filter { !it.done }
         val doneCount = works.size - todo.size
@@ -564,7 +583,10 @@ private fun WorksCard(works: List<CxWork>, loading: Boolean, error: String?) {
             Column(Modifier.padding(vertical = 4.dp)) {
                 (todo + works.filter { it.done }).forEach { w ->
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpen(w.taskUrl) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -580,17 +602,45 @@ private fun WorksCard(works: List<CxWork>, loading: Boolean, error: String?) {
                                         else MaterialTheme.colorScheme.error,
                             )
                         }
-                        if (!w.done) {
-                            Text(
-                                "待办",
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(start = 8.dp),
-                            )
-                        }
+                        Text(
+                            if (w.done) "" else "详情 >",
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+
+/**
+ * 作业详情覆盖层：加载官方 task 页（会话 Cookie 已同步进 WebView，即为登录态）。
+ * 只读查看——页面上的任何提交都是用户在超星官方系统的自主行为，App 不代提交。
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun WorkDetailOverlay(url: String, onClose: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("作业详情（官方页面）", fontSize = 14.sp)
+            TextButton(onClick = onClose) { Text("关闭") }
+        }
+        AndroidView(
+            factory = { context ->
+                WebView(context).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    webViewClient = WebViewClient()
+                    loadUrl(url)
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
