@@ -65,7 +65,8 @@ fun computeGradeStats(records: List<GradeRecord>): GradeStats {
     var weighted = 0.0
     for (r in records) {
         if (r.failed) continue
-        val jd = r.jdValue
+        // cj 页无绩点列（jd 恒空）：百分制按教务绩点页官方公式折算，等级制不计
+        val jd = r.jdValue ?: com.jgcampus.core.logic.GpaPoints.fromScore(r.cj)
         if (jd != null && r.xf > 0) {
             credits += r.xf
             weighted += jd * r.xf
