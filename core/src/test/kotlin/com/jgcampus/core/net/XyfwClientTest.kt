@@ -113,8 +113,9 @@ class XyfwClientTest {
         assertEquals(7, records.size)
         assertEquals("DEMO-0101", records.first().room)
         assertEquals(28.88, records.first().balance, 0.001)
-        val req = server.takeRequest() // 登录
-        server.takeRequest()
+        // 恰好两个请求：登录 + 电费（takeRequest 无超时，多取一次会永久阻塞——曾为此冻住整条测试链）
+        val loginReq = server.takeRequest()
+        assertEquals("/index/electric/login.html", loginReq.target)
         val electric = server.takeRequest()
         assertTrue(electric.target.startsWith("/home/electric.html"), electric.target)
         assertTrue(electric.target.contains("type=2"), electric.target)
@@ -130,6 +131,8 @@ class XyfwClientTest {
                 .addHeader("Location", "/login.html?service=https%3A%2F%2Fxyfw.xujc.com%2Fhome%2Flogin%2Flogin.html")
                 .build(),
         )
+        // OkHttp 会自动跟随重定向：补一个落地页响应（真实环境落在 CAS 登录页）
+        server.enqueue(MockResponse.Builder().body("<html><body>统一身份认证登录</body></html>").build())
         val c = client()
         c.login("swe24006", "test123456")
         try {
