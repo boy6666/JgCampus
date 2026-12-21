@@ -214,7 +214,10 @@ fun ScheduleScreen(
     val todoBadgeUrgent = todayTodos.any { TodoOrdering.isUrgent(it, LocalDateTime.now()) }
     // 调停补课实时课表（PRD §2.11）：baseline 由每日同步/2h 轮询写好，这里只读+匹配+转行号
     var adjustRecords by remember { mutableStateOf<List<AdjustRecord>>(emptyList()) }
-    LaunchedEffect(Unit) {
+    // 组合时读一次 + 每次同步结束（phase 回 Idle）重读——baseline 由后台同步晚于首读写入，
+    // 只读一次的话 adjustRecords 恒为空、补课卡永不出现（2026-12-21 真机复现）
+    val syncPhase = DailySync.phase.value
+    LaunchedEffect(Unit, syncPhase) {
         adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
     }
     // 停课显示偏好（设置→功能页）：默认显示置灰
