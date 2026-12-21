@@ -283,14 +283,12 @@ class SettingsStore(private val context: Context) : CredentialStore, SemesterCac
     }
 
     // ---- 调停补课基线（规格 v1.1 Task 3.3，diff 的旧侧） ----
+    // 2026-12-21 起基线升级为正式缓存 AdjustCache（缓存②）；此处 loadAdjustBaseline 仅作
+    // 老用户一次性迁移桥保留，saveAdjustBaseline 已随升级退场（写侧统一走 AdjustCache）。
 
     suspend fun loadAdjustBaseline(): List<com.jgcampus.core.model.AdjustRecord> =
         prefs()[K.adjustBaseline]?.let { com.jgcampus.data.model.AdjustBaselineCodec.fromJson(it) }
             ?: emptyList()
-
-    suspend fun saveAdjustBaseline(records: List<com.jgcampus.core.model.AdjustRecord>) {
-        update { it[K.adjustBaseline] = com.jgcampus.data.model.AdjustBaselineCodec.toJson(records) }
-    }
 
     // ---- 记住密码（可选开关，默认关；仅免输入，不自动重登——PRD 红线不变） ----
 

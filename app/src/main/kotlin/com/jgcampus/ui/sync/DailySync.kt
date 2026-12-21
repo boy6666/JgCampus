@@ -352,9 +352,12 @@ object DailySync {
      */
     private suspend fun syncAdjust(app: JgApplication, changes: MutableList<String>) {
         val newRecords = runCatching { app.client.fetchAdjust() }.getOrNull() ?: return
-        val baseline = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+        // 缓存②（PRD §2.11 补课实时课表）：基线升级为正式缓存；老 SettingsStore 基线只作一次迁移桥
+        val baseline = runCatching { app.adjustCache.load()?.records }
+            .getOrNull()
+            ?: runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
         val summaries = AdjustDiff.compute(baseline, newRecords)
-        runCatching { app.store.saveAdjustBaseline(newRecords) }
+        runCatching { app.adjustCache.save(newRecords) }
         if (summaries.isNotEmpty()) {
             changes.add("调课")
             adjustSummaries.value = summaries

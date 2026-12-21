@@ -47,9 +47,11 @@ class AdjustPollWorker(
     override suspend fun doWork(): Result {
         val app = applicationContext as? JgApplication ?: return Result.success()
         val newRecords = runCatching { app.client.fetchAdjust() }.getOrNull() ?: return Result.success()
-        val baseline = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+        val baseline = runCatching { app.adjustCache.load()?.records }
+            .getOrNull()
+            ?: runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
         val summaries = AdjustDiff.compute(baseline, newRecords)
-        runCatching { app.store.saveAdjustBaseline(newRecords) }
+        runCatching { app.adjustCache.save(newRecords) }
         // 应用在前台时 DailySync 已有提示条，这里只在后台静默路径上补通知
         AdjustNotify.build(summaries)?.let { (title, text) -> notify(app, title, text) }
         return Result.success()

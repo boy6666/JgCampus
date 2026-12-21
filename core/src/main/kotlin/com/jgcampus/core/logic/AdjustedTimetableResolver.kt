@@ -11,27 +11,27 @@ import java.time.LocalDate
  * 数据来源：缓存① 原始课表 = ScheduleCache；缓存② 调停补课记录 = AdjustCache（diff 基线升级）。
  * 人称过滤复用 [AdjustMatcher]（tbk 为院级公告板，必须防串班）。
  */
+/** 原始课表画像：课名 + 班级字段 + 网格行号（app 层 Course 直映，行号来自抓取门面转换）。 */
+data class BaseCourse(val name: String, val className: String, val sections: List<Int>)
+
+/** 附加卡片：某日期 × 行号段 的一节补课/调课。 */
+data class ExtraCard(
+    val date: LocalDate,
+    val startRow: Int,
+    val endRow: Int,
+    val type: String,        // 补课 / 调课
+    val courseName: String,  // 课名主干（剥掉班级后缀）
+    val room: String,
+)
+
+/** 调整后视图。 */
+data class AdjustedTimetableView(
+    val extraCards: List<ExtraCard>,
+    /** 停课标记：key = "日期|课名主干" → 被停的网格行号集合。 */
+    val cancelMarks: Map<String, Set<Int>>,
+)
+
 object AdjustedTimetableResolver {
-
-    /** 原始课表画像：课名 + 班级字段 + 网格行号（app 层 Course 直映，行号来自抓取门面转换）。 */
-    data class BaseCourse(val name: String, val className: String, val sections: List<Int>)
-
-    /** 附加卡片：某日期 × 行号段 的一节补课/调课。 */
-    data class ExtraCard(
-        val date: LocalDate,
-        val startRow: Int,
-        val endRow: Int,
-        val type: String,        // 补课 / 调课
-        val courseName: String,  // 课名主干（剥掉班级后缀）
-        val room: String,
-    )
-
-    /** 调整后视图。 */
-    data class AdjustedTimetableView(
-        val extraCards: List<ExtraCard>,
-        /** 停课标记：key = "日期|课名主干" → 被停的网格行号集合。 */
-        val cancelMarks: Map<String, Set<Int>>,
-    )
 
     fun resolve(
         base: List<BaseCourse>,

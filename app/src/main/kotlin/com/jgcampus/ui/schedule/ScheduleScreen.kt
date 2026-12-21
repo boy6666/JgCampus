@@ -80,8 +80,8 @@ import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.pref.LastSemesterStore
 import com.jgcampus.data.pref.ScheduleDisplayPrefs
-import com.jgcampus.core.logic.AdjustMatcher
-import com.jgcampus.core.logic.semanticTextToRows
+import com.jgcampus.core.logic.AdjustedTimetableResolver
+import com.jgcampus.core.logic.BaseCourse
 import com.jgcampus.core.model.AdjustRecord
 import com.jgcampus.data.store.TodoItem
 import com.jgcampus.data.store.TodoPrefs
@@ -212,37 +212,26 @@ fun ScheduleScreen(
     LaunchedEffect(Unit) { TodoPrefs(ctx).flow().collect { todos = it } }
     val todayTodos = TodoOrdering.todayItems(todos, LocalDateTime.now())
     val todoBadgeUrgent = todayTodos.any { TodoOrdering.isUrgent(it, LocalDateTime.now()) }
-    // 调停补课实时课表（PRD §2.11）：baseline 由每日同步/2h 轮询写好，这里只读+匹配+转行号
+    // 调停补课实时课表（PRD §2.11）：缓存② 由每日同步/2h 轮询写好，这里只读 + resolver 产出「调整后视图」。
+    // 组合时读一次 + 每次同步结束（phase 回 Idle）重读——否则后台同步晚于首读，
+    // adjustRecords 恒为空、补课卡永不出现（2026-12-21 真机复现）。
     var adjustRecords by remember { mutableStateOf<List<AdjustRecord>>(emptyList()) }
-    LaunchedEffect(Unit) {
-        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+    val syncPhase = DailySync.phase.value
+    LaunchedEffect(Unit, syncPhase) {
+        adjustRecords = runCatching { app.adjustCache.load()?.records ?: emptyList() }.getOrDefault(emptyList())
     }
     // 停课显示偏好（设置→功能页）：默认显示置灰
     val scheduleDisplayPrefs = remember { ScheduleDisplayPrefs(ctx) }
     var showCancelled by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { scheduleDisplayPrefs.flow().collect { showCancelled = it } }
-    val studentCourses = courses.map { AdjustMatcher.StudentCourse(it.name, it.className) }
-    val adjustCards = remember(adjustRecords, courses) {
-        AdjustMatcher.personalRecords(adjustRecords, studentCourses).mapNotNull { r ->
-            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: return@mapNotNull null
-            val rows = semanticTextToRows(r.section)
-            if (rows.isEmpty()) return@mapNotNull null
-            AdjustCard(date, rows.first(), rows.last(), r.type, r.courseName, r.room)
-        }
+    val adjustView = remember(adjustRecords, courses) {
+        AdjustedTimetableResolver.resolve(
+            courses.map { BaseCourse(it.name, it.className, it.sections) },
+            adjustRecords,
+        )
     }
-    val cancelMarks = remember(adjustRecords, courses) {
-        val marks = mutableMapOf<String, MutableSet<Int>>()
-        for (r in adjustRecords) {
-            if (r.type != "停课") continue
-            if (!AdjustMatcher.isPersonal(r, studentCourses)) continue
-            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: continue
-            val rows = semanticTextToRows(r.section)
-            if (rows.isEmpty()) continue
-            val key = "$date|${r.courseName.substringBefore("(").trim()}"
-            marks.getOrPut(key) { mutableSetOf() }.addAll(rows)
-        }
-        marks as Map<String, Set<Int>>
-    }
+    val adjustCards = adjustView.extraCards
+    val cancelMarks = adjustView.cancelMarks
     // 显示开关走 DataStore Flow 订阅：设置页切换后立即生效，无需重启
     var showStudentName by remember { mutableStateOf(false) }
     var showTeacherName by remember { mutableStateOf(true) }
@@ -401,7 +390,7 @@ fun ScheduleScreen(
             ?: prevWd
         app.cache.save(sem, result, matchWd)
         // 手动/每日同步后顺带刷新调停补课基线读数（写盘由 DailySync/轮询负责，这里只重读）
-        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+        adjustRecords = runCatching { app.adjustCache.load()?.records ?: emptyList() }.getOrDefault(emptyList())
         courses = result.courses
         studentName = result.studentName
         weekDates = matchWd

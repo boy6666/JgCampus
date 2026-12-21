@@ -16,7 +16,7 @@ class AdjustedTimetableResolverTest {
     private val week15 = (21..27).map { LocalDate.of(2026, 12, it) } // 第15周 12/21-12/27
 
     private fun base(name: String, clazz: String, vararg rows: Int) =
-        AdjustedTimetableResolver.BaseCourse(name, clazz, rows.toList())
+        BaseCourse(name, clazz, rows.toList())
 
     private fun rec(
         type: String,
