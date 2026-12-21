@@ -30,6 +30,8 @@ data class XyfwSession(val cookieHeader: String)
 class XyfwClient(
     private val baseUrl: String = "https://xyfw.xujc.com",
     cookieJar: CookieJar = InMemoryCookieJar(),
+    /** CAS（ids.xujc.com）基址，测试可注入 mock。 */
+    private val idsBaseUrl: String = "https://ids.xujc.com",
 ) {
     private val jar: CookieJar = cookieJar
     private val client = OkHttpClient.Builder()
@@ -118,7 +120,84 @@ class XyfwClient(
     private fun loginUrlHost(): String =
         baseUrl.toHttpUrlOrNull()?.host ?: baseUrl.removePrefix("https://").removePrefix("http://")
 
+    // ---------- CAS 统一认证账密登录（规格 §5a；方式B 直登会话与 /home/* 不互通，2026-12-20 实测） ----------
+
+    /**
+     * CAS（ids.xujc.com）点选验证码：出图 350×200（与教务同款 clicaptcha，imginfo 格式一致，
+     * CaptchaPoints 可直接复用）；提示字来自 Set-Cookie clicaptcha_text（URL 编码 UTF-8）。
+     * 验证码与 ids 会话（JSESSIONID）绑定，故取图与提交必须共用本客户端的 CookieJar。
+     */
+    fun fetchCasCaptcha(service: String): XyfwCaptcha {
+        val req = Request.Builder()
+            .url("$idsBaseUrl/login-captcha")
+            .header("User-Agent", UA)
+            .header("Referer", "$idsBaseUrl/login-account?service=$service")
+            .get()
+            .build()
+        return try {
+            client.newCall(req).execute().use { resp ->
+                if (resp.code >= 400) throw XyfwException("获取验证码失败（HTTP ${resp.code}）")
+                val bytes = resp.body?.bytes() ?: ByteArray(0)
+                val text = Regex("clicaptcha_text=([^;]+)")
+                    .find(resp.headers("Set-Cookie").joinToString("; "))
+                    ?.groupValues?.get(1)
+                    ?.let { urlDecodeCaptchaText(it) } ?: ""
+                XyfwCaptcha(bytes, text)
+            }
+        } catch (e: XyfwException) {
+            throw e
+        } catch (e: Exception) {
+            throw XyfwException("获取验证码失败（${e.javaClass.simpleName}）", e)
+        }
+    }
+
+    /**
+     * CAS 账密登录（规格 §5a）：POST /login-account，表单 username/password/service/imginfo。
+     * imginfo 格式同教务 "x1,y1-x2,y2|350|200"（CaptchaPoints.buildImgInfo 产出）。
+     * 成功 = 跟随 ticket 重定向后在 xyfw 侧建立会话（PHPSESSID）或落回 xyfw 非登录页；
+     * 失败（验证码/密码错，仍停在 ids）抛 [XyfwException]。
+     */
+    fun loginCas(username: String, password: String, imginfo: String, service: String) {
+        val body = FormBody.Builder(Charsets.UTF_8)
+            .add("username", username)
+            .add("password", password)
+            .add("service", service)
+            .addEncoded("imginfo", imginfo)
+            .build()
+        val req = Request.Builder()
+            .url("$idsBaseUrl/login-account")
+            .post(body)
+            .header("User-Agent", UA)
+            .header("Referer", "$idsBaseUrl/login-account?service=$service")
+            .build()
+        try {
+            client.newCall(req).execute().use { resp ->
+                val code = resp.code
+                if (code >= 400) throw XyfwException("CAS 登录失败（HTTP $code）")
+                val finalUrl = resp.request.url
+                val xyfwUrl = "$baseUrl/home/electric.html".toHttpUrlOrNull()
+                val hasSession = xyfwUrl != null && jar.loadForRequest(xyfwUrl).any { it.name == "PHPSESSID" }
+                val landedOnXyfw = finalUrl.host == loginUrlHost() &&
+                    !finalUrl.encodedPath.contains("login")
+                if (!hasSession && !landedOnXyfw) {
+                    throw XyfwException("CAS 登录失败（验证码或密码错误，会话未建立）")
+                }
+            }
+        } catch (e: XyfwException) {
+            throw e
+        } catch (e: Exception) {
+            throw XyfwException("网络错误：CAS 登录失败（${e.javaClass.simpleName}）", e)
+        }
+    }
+
+    private fun urlDecodeCaptchaText(raw: String): String = runCatching {
+        java.net.URLDecoder.decode(raw.replace("+", "%20"), Charsets.UTF_8)
+    }.getOrDefault(raw)
+
     private companion object {
         const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36"
     }
 }
+
+/** CAS 点选验证码：图 + 提示字（如「时,场」，依次点击）。 */
+data class XyfwCaptcha(val image: ByteArray, val hint: String)

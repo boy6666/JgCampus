@@ -18,6 +18,8 @@ import kotlin.test.fail
  */
 class XyfwClientTest {
 
+    private val SERVICE = "https://xyfw.xujc.com/home/login/login.html"
+
     private lateinit var server: MockWebServer
 
     @BeforeEach
@@ -31,7 +33,10 @@ class XyfwClientTest {
         server.close()
     }
 
-    private fun client() = XyfwClient(baseUrl = server.url("/").toString().trimEnd('/'))
+    private fun client() = XyfwClient(
+        baseUrl = server.url("/").toString().trimEnd('/'),
+        idsBaseUrl = server.url("/").toString().trimEnd('/'),
+    )
 
     /** 登录成功样例：下发会话 Cookie，返回非表单页 */
     private fun successResponse() = MockResponse.Builder()
@@ -199,6 +204,51 @@ class XyfwClientTest {
             fail("应抛出异常")
         } catch (e: XyfwException) {
             assertTrue(e.message!!.contains("500") && !e.sessionExpired, "5xx 是服务端问题，不触发重登: ${e.message}")
+        }
+    }
+    // ---------- CAS 账密登录（规格 §5a；方式B 会话与 /home/* 不互通，2026-12-20 实测） ----------
+
+    @Test
+    fun `fetchCasCaptcha - 解析 clicaptcha_text 提示字（UTF-8 URL 解码）`() {
+        server.enqueue(
+            MockResponse.Builder()
+                .body("JPEG")
+                .addHeader("Set-Cookie", "clicaptcha_text=%E6%97%B6%2C%E5%9C%BA; Path=/")
+                .addHeader("Set-Cookie", "clicaptcha_info=tok123; Path=/")
+                .build(),
+        )
+        val cap = client().fetchCasCaptcha(SERVICE)
+        assertEquals("时,场", cap.hint)
+        assertTrue(cap.image.isNotEmpty())
+    }
+
+    @Test
+    fun `loginCas - 成功：跟随 ticket 重定向拿到 xyfw 会话`() {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(302)
+                .addHeader("Location", "/home/login/login.html?ticket=ST-123")
+                .addHeader("Set-Cookie", "PHPSESSID=cas123; Path=/")
+                .build(),
+        )
+        server.enqueue(MockResponse.Builder().body("<html>home</html>").build())
+        client().loginCas("swe24006", "pw", "100,100-200,150|350|200", SERVICE)
+        val req = server.takeRequest()
+        assertEquals("/login-account", req.target)
+        val body = req.body?.utf8() ?: ""
+        assertTrue(body.contains("username=swe24006"), body)
+        assertTrue(body.contains("service="), body)
+        assertTrue(body.contains("imginfo=100%2C100-200%2C150%7C350%7C200"), body)
+    }
+
+    @Test
+    fun `loginCas - 失败：停留在登录页无会话则抛异常`() {
+        server.enqueue(MockResponse.Builder().body("验证码错误").build())
+        try {
+            client().loginCas("swe24006", "pw", "100,100|350|200", SERVICE)
+            fail("应抛出异常")
+        } catch (e: XyfwException) {
+            assertTrue(e.message!!.contains("验证码或密码错误"), e.message)
         }
     }
 }
