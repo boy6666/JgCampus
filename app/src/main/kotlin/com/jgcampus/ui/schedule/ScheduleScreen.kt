@@ -78,10 +78,10 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.Loop
 import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
-import com.jgcampus.data.model.semanticTextToRows
 import com.jgcampus.data.pref.LastSemesterStore
 import com.jgcampus.data.pref.ScheduleDisplayPrefs
 import com.jgcampus.core.logic.AdjustMatcher
+import com.jgcampus.core.logic.semanticTextToRows
 import com.jgcampus.core.model.AdjustRecord
 import com.jgcampus.data.store.TodoItem
 import com.jgcampus.data.store.TodoPrefs

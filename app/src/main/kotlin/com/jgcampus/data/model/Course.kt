@@ -5,6 +5,7 @@
  */
 package com.jgcampus.data.model
 
+import com.jgcampus.core.logic.semanticTextToRows
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -86,26 +87,6 @@ data class Course(
 
 /** 周次解析结果。 */
 data class WeekInfo(val weeks: List<Int>, val isAlternate: Boolean)
-
-/**
- * 解析节次文本："1-2节" -> [1, 2]；"5-6,9-10节" -> [5, 6, 9, 10]。
- */
-fun parseSections(raw: String): List<Int> {
-    val result = sortedSetOf<Int>()
-    val rangeRe = Regex("""(\d+)\s*[-—~至]\s*(\d+)""")
-    for (seg in raw.split(",")) {
-        val m = rangeRe.find(seg)
-        if (m != null) {
-            val a = m.groupValues[1].toInt()
-            val b = m.groupValues[2].toInt()
-            for (i in a..b) result.add(i)
-        } else {
-            val s = Regex("""\d+""").find(seg)
-            if (s != null) result.add(s.value.toInt())
-        }
-    }
-    return result.toList()
-}
 
 /**
  * 解析周次文本并处理单双周。

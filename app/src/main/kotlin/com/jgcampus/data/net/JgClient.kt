@@ -2,6 +2,7 @@ package com.jgcampus.data.net
 
 import com.jgcampus.JgApplication
 import com.jgcampus.core.logic.WeekResolver
+import com.jgcampus.core.logic.sectionToGridRow
 import com.jgcampus.core.net.JwClient
 import com.jgcampus.core.net.JwSessionCheck
 import com.jgcampus.core.parser.HomeParser
@@ -11,7 +12,6 @@ import com.jgcampus.data.model.ExamRecord
 import com.jgcampus.data.model.GradeRecord
 import com.jgcampus.data.model.ScheduleResult
 import com.jgcampus.data.model.Semester
-import com.jgcampus.data.model.sectionToGridRow
 import com.jgcampus.data.model.WeekDates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
