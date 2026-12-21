@@ -3,7 +3,7 @@ package com.jgcampus.ui.xk
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
 import com.jgcampus.data.model.Course
-import com.jgcampus.data.model.sectionToGridRow
+import com.jgcampus.core.logic.sectionToGridRow
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 

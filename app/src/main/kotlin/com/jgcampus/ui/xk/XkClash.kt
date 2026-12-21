@@ -44,8 +44,8 @@ fun checkClashes(
             candidate.day == c.dayOfWeek &&
             // 候选节次段 → 网格行号（sectionToGridRow），与课表 sections 求交
             sectionsOverlap(
-                com.jgcampus.data.model.sectionToGridRow(candidate.startSection),
-                com.jgcampus.data.model.sectionToGridRow(candidate.endSection),
+                com.jgcampus.core.logic.sectionToGridRow(candidate.startSection),
+                com.jgcampus.core.logic.sectionToGridRow(candidate.endSection),
                 c.sections.minOrNull() ?: Int.MAX_VALUE,
                 c.sections.maxOrNull() ?: Int.MIN_VALUE,
             ) &&
