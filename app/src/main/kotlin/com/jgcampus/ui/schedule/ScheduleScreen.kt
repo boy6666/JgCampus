@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,7 +50,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +80,7 @@ import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.model.semanticTextToRows
 import com.jgcampus.data.pref.LastSemesterStore
+import com.jgcampus.data.pref.ScheduleDisplayPrefs
 import com.jgcampus.core.logic.AdjustMatcher
 import com.jgcampus.core.model.AdjustRecord
 import com.jgcampus.data.store.TodoItem
@@ -218,6 +217,10 @@ fun ScheduleScreen(
     LaunchedEffect(Unit) {
         adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
     }
+    // 停课显示偏好（设置→功能页）：默认显示置灰
+    val scheduleDisplayPrefs = remember { ScheduleDisplayPrefs(ctx) }
+    var showCancelled by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { scheduleDisplayPrefs.flow().collect { showCancelled = it } }
     val studentCourses = courses.map { AdjustMatcher.StudentCourse(it.name, it.className) }
     val adjustCards = remember(adjustRecords, courses) {
         AdjustMatcher.personalRecords(adjustRecords, studentCourses).mapNotNull { r ->
@@ -251,8 +254,6 @@ fun ScheduleScreen(
             showGridLines = p.showGridLines
         }
     }
-    // 停课显示开关：显示（置灰）或完全隐藏；仅当存在本人相关停课记录时按钮才出现
-    var showCancelled by rememberSaveable { mutableStateOf(true) }
     // 节假日调休（beta，默认关）：开启后课表按官方放假/补班重排
     var holidayAdjust by remember { mutableStateOf(false) }
     var showWeekJump by remember { mutableStateOf(false) }
@@ -799,20 +800,6 @@ fun ScheduleScreen(
                         count = DailySync.adjustSummaries.value.size,
                         onClick = { Haptics.tap(); showAdjustDialog = true },
                     )
-                }
-
-                // 停课显示开关：仅当存在本人相关的停课记录时出现（选中=置灰显示，取消=完全隐藏）
-                if (cancelMarks.isNotEmpty()) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
-                        FilterChip(
-                            selected = showCancelled,
-                            onClick = {
-                                Haptics.tap()
-                                showCancelled = !showCancelled
-                            },
-                            label = { Text("显示停课 ${cancelMarks.size}", fontSize = 12.sp) },
-                        )
-                    }
                 }
 
                 // 离线不再有页内横幅：当日同步失败只由底栏那颗「同步失败」芯片说明，
