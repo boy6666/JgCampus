@@ -129,6 +129,8 @@ fun ScheduleGrid(
     adjustCards: List<AdjustCard> = emptyList(),
     /** 停课置灰：key = "日期|课名主干" → 被停的网格行号集合 */
     cancelMarks: Map<String, Set<Int>> = emptyMap(),
+    /** true = 被停的课完全隐藏（不画卡）；false = 置灰显示（默认） */
+    hideCancelled: Boolean = false,
 ) {
     val headerHeightDp = 40.dp
     val timeColumnWidth = 48.dp
@@ -343,6 +345,7 @@ fun ScheduleGrid(
                     // 停课记录：该日期该节次的课被停 → 原课卡置灰（与「不上了」同视觉）
                     val cancelled = cardDate != null &&
                         cancelMarks["$cardDate|${c.name}"]?.any { it in c.sections } == true
+                    if (hideCancelled && cancelled) continue
                     val dimmed = cardDate != null &&
                         (onHoliday || cancelled || c.skipKey(cardDate) in skippedKeys)
                     CourseCard(

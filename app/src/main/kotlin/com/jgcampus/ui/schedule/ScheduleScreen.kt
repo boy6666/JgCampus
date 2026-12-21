@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -249,6 +251,8 @@ fun ScheduleScreen(
             showGridLines = p.showGridLines
         }
     }
+    // 停课显示开关：显示（置灰）或完全隐藏；仅当存在本人相关停课记录时按钮才出现
+    var showCancelled by rememberSaveable { mutableStateOf(true) }
     // 节假日调休（beta，默认关）：开启后课表按官方放假/补班重排
     var holidayAdjust by remember { mutableStateOf(false) }
     var showWeekJump by remember { mutableStateOf(false) }
@@ -797,6 +801,20 @@ fun ScheduleScreen(
                     )
                 }
 
+                // 停课显示开关：仅当存在本人相关的停课记录时出现（选中=置灰显示，取消=完全隐藏）
+                if (cancelMarks.isNotEmpty()) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) {
+                        FilterChip(
+                            selected = showCancelled,
+                            onClick = {
+                                Haptics.tap()
+                                showCancelled = !showCancelled
+                            },
+                            label = { Text("显示停课 ${cancelMarks.size}", fontSize = 12.sp) },
+                        )
+                    }
+                }
+
                 // 离线不再有页内横幅：当日同步失败只由底栏那颗「同步失败」芯片说明，
                 // 点它才展开说明对话框（避免横幅与芯片同时出现）。
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -867,6 +885,7 @@ fun ScheduleScreen(
                                             onTodoBadgeTap = { onNavigate(13) },
                                             adjustCards = adjustCards,
                                             cancelMarks = cancelMarks,
+                                            hideCancelled = !showCancelled,
                                             onCourseDetail = { c, d -> detailCourse = c; detailDate = d },
                                         )
                                     }
