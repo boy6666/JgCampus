@@ -148,3 +148,26 @@ fun toGridCourse(cls: XkCourseClass): Course = Course(
     type = "",
     rawTime = cls.timeText,
 )
+
+/**
+ * 刷新节流门（Task 15A.7，PRD §2.20 红线）：手动刷新间隔 60s——教务明文警告
+ * 「脚本选课封系统」，高频刷新可能被判定为异常行为。lastAttemptAtMs=0 表示从未刷过。
+ */
+data class XkRefreshGate(
+    val lastAttemptAtMs: Long,
+    val minIntervalMs: Long = 60_000L,
+) {
+    fun canRefresh(nowMs: Long): Boolean =
+        lastAttemptAtMs <= 0L || nowMs - lastAttemptAtMs >= minIntervalMs
+
+    /** 记录本次尝试（无论成功失败——防误判按尝试算）。 */
+    fun record(nowMs: Long): XkRefreshGate = copy(lastAttemptAtMs = nowMs)
+
+    /** 拦下时的剩余秒数（向上取整）；可刷新返回 null。 */
+    fun remainingSeconds(nowMs: Long): Int? =
+        if (canRefresh(nowMs)) null
+        else {
+            val remainMs = minIntervalMs - (nowMs - lastAttemptAtMs)
+            (((remainMs + 999L) / 1000L)).toInt()
+        }
+}

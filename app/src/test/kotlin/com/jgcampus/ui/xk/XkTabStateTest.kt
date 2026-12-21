@@ -155,4 +155,22 @@ class XkTabStateTest {
         assertEquals("待定", c.location)
         assertEquals(2.0, c.credit, 1e-6)
     }
+
+    // ---- 刷新节流（Task 15A.7：60s 防脚本误判，教务明文警告脚本选课） ----
+
+    @Test
+    fun `刷新节流 - 首次放行 60 秒内拦下 到点再放行`() {
+        val gate = XkRefreshGate(lastAttemptAtMs = 0L)
+        assertTrue(gate.canRefresh(nowMs = 1_000L))
+        val afterFirst = gate.record(nowMs = 1_000L)
+        assertTrue(!afterFirst.canRefresh(nowMs = 30_000L))
+        assertTrue(afterFirst.canRefresh(nowMs = 61_000L))
+    }
+
+    @Test
+    fun `刷新节流 - 拦下时剩余秒数文案`() {
+        val gate = XkRefreshGate(lastAttemptAtMs = 1_000L)
+        assertEquals(30, gate.remainingSeconds(nowMs = 31_000L)!!)
+        assertTrue(gate.remainingSeconds(nowMs = 61_000L) == null)
+    }
 }

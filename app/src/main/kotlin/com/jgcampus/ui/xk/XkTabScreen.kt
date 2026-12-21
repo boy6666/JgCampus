@@ -101,8 +101,20 @@ fun XkTabScreen() {
         loading = false
     }
 
+    // 刷新节流（Task 15A.7）：60s 防脚本误判；时间戳 saveable 跨进程保留
+    var lastRefreshAt by androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableLongStateOf(0L)
+    }
+
     fun refresh() {
+        val gate = XkRefreshGate(lastRefreshAt)
+        val now = System.currentTimeMillis()
+        if (!gate.canRefresh(now)) {
+            errorText = "刷新过于频繁（60 秒限一次），${gate.remainingSeconds(now)} 秒后可再试"
+            return
+        }
         if (refreshing) return
+        lastRefreshAt = now
         scope.launch {
             refreshing = true
             errorText = null
@@ -140,33 +152,14 @@ fun XkTabScreen() {
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    "尚未拉取选课数据",
-                    fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                XkBootstrapCard(
+                    progressText = progressText,
+                    throttleText = XkRefreshGate(lastRefreshAt)
+                        .remainingSeconds(System.currentTimeMillis())?.let { "$it 秒后可再刷新" },
+                    errorText = errorText,
+                    busy = refreshing,
+                    onStart = { refresh() },
                 )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "首次拉取会读取选课轮次全部课程班（约 7 页），之后离线可用",
-                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    if (refreshing) (progressText ?: "拉取中…") else "拉取课程班",
-                    fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clickable(enabled = !refreshing) { refresh() }
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                            RoundedCornerShape(12.dp),
-                        )
-                        .padding(horizontal = 20.dp, vertical = 10.dp),
-                )
-                errorText?.let {
-                    Spacer(Modifier.height(12.dp))
-                    Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
-                }
             }
             return@ScreenScaffold
         }
@@ -331,6 +324,7 @@ fun XkTabScreen() {
 /** 轮次状态行：名称 + 三态门控倒计时（服务器时间为锚）。 */
 @Composable
 private fun RoundStatusRow(round: XkRound, serverTime: String?) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val status = deriveRoundStatus(round, serverTime)
     val scheme = MaterialTheme.colorScheme
     val phaseColor = when (status.phase) {
@@ -354,6 +348,33 @@ private fun RoundStatusRow(round: XkRound, serverTime: String?) {
             Text(
                 "上限 ${round.creditMax} 学分 · ${round.roundRule}",
                 fontSize = 12.sp, color = scheme.onSurfaceVariant,
+            )
+        }
+        if (status.phase == XkRoundPhase.ONGOING) {
+            // 状态门控（PRD §2.20）：进行中=「去教务系统选课」深链显著。
+            // 红线：App 无任何选课提交入口，正式选课只在教务系统完成。
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "去教务系统选课 →",
+                fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                color = Color(0xFF34C759),
+                modifier = Modifier
+                    .clickable {
+                        runCatching {
+                            val intent = android.content.Intent(
+                                android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse(
+                                    "http://jw.xujc.com/student/index.php?c=Xk&a=index",
+                                ),
+                            )
+                            ctx.startActivity(intent)
+                        }
+                    }
+                    .background(
+                        Color(0xFF34C759).copy(alpha = 0.12f),
+                        RoundedCornerShape(8.dp),
+                    )
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
     }
