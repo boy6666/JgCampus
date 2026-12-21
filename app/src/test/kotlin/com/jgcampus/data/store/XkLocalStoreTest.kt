@@ -28,6 +28,7 @@ class XkLocalStoreTest {
         id = id, name = name, major = "软件工程", grade = "2024", direction = "不限",
         creditMax = 6, result = "未发布", roundRule = "1 (随机筛选)",
         start = "2026-12-21 12:00", end = "2026-12-23 12:00", entryState = "未开始",
+        entryUrl = "/student/index.php?c=Xk&a=Random&id=$id",
     )
 
     private fun klass(id: Int, roundId: Int = 461, baseName: String = "《道德经》导读") = XkCourseClass(
@@ -132,9 +133,12 @@ class XkLocalStoreTest {
 
     // ---- XkCollector 编排 ----
 
+    private val url461 = "/student/index.php?c=Xk&a=Random&id=461"
+
     private class FakeCollector(
         store: XkLocalStore,
-        private val pages: Map<Int, XkClassPage>,
+        /** key = "entryUrl#page"。 */
+        private val pages: Map<String, XkClassPage>,
         rounds: List<XkRound>,
         private val lib: Map<String, List<SyllabusVersion>> = emptyMap(),
         private val syllabusByTitle: Map<String, String> = emptyMap(),
@@ -144,7 +148,7 @@ class XkLocalStoreTest {
             store = store,
             fetchRounds = { rounds },
             fetchClassPage = { entryUrl, page, _ ->
-                XkPageWithState(pages.getValue(page), viewState = null)
+                XkPageWithState(pages.getValue("$entryUrl#$page"), viewState = null)
             },
             courseLib = { lib },
             fetchSyllabusHtml = { url -> syllabusByTitle[url] ?: "" },
@@ -157,7 +161,7 @@ class XkLocalStoreTest {
         val store = XkLocalStore(tmpDir())
         val page1 = XkClassPage(461, 1, 45, (1..30).map { klass(it) })
         val page2 = XkClassPage(461, 2, 45, (31..45).map { klass(it) })
-        val fake = FakeCollector(store, mapOf(1 to page1, 2 to page2), listOf(round(461)))
+        val fake = FakeCollector(store, mapOf("$url461#1" to page1, "$url461#2" to page2), listOf(round(461)))
         val data = fake.collector.collectAll(461)
         assertEquals(45, data.classes.size)
         assertEquals(
@@ -188,7 +192,7 @@ class XkLocalStoreTest {
         val closedHtml = javaClass.classLoader.getResourceAsStream("syllabus_closed_sample.html")!!
             .readBytes().toString(Charsets.UTF_8)
         val fake = FakeCollector(
-            store, mapOf(1 to page1), listOf(round(461)), lib,
+            store, mapOf("$url461#1" to page1), listOf(round(461)), lib,
             syllabusByTitle = mapOf("ds1" to closedHtml, "ds2" to ""),
         )
         val data = fake.collector.collectAll(461)
@@ -208,7 +212,7 @@ class XkLocalStoreTest {
     fun `collector 落库 - termKey 取轮次名推算`() = runBlocking {
         val store = XkLocalStore(tmpDir())
         val page1 = XkClassPage(461, 1, 1, listOf(klass(1)))
-        val fake = FakeCollector(store, mapOf(1 to page1), listOf(round(461)))
+        val fake = FakeCollector(store, mapOf("$url461#1" to page1), listOf(round(461)))
         val data = fake.collector.collectAll(461)
         assertEquals("20262", data.termKey)
         assertEquals("20262", store.load("20262")!!.termKey)
@@ -218,9 +222,9 @@ class XkLocalStoreTest {
     fun `collector 刷新 - 全量重拉替换同轮次`() = runBlocking {
         val store = XkLocalStore(tmpDir())
         val page1 = XkClassPage(461, 1, 2, listOf(klass(1), klass(2)))
-        FakeCollector(store, mapOf(1 to page1), listOf(round(461))).collector.collectAll(461)
+        FakeCollector(store, mapOf("$url461#1" to page1), listOf(round(461))).collector.collectAll(461)
         val page1New = XkClassPage(461, 1, 1, listOf(klass(5, baseName = "重拉后唯一课")))
-        FakeCollector(store, mapOf(1 to page1New), listOf(round(461))).collector.collectAll(461)
+        FakeCollector(store, mapOf("$url461#1" to page1New), listOf(round(461))).collector.collectAll(461)
         val data = store.load("20262")!!
         assertEquals(1, data.classes.size)
         assertEquals("重拉后唯一课", data.classes.first().baseName)
@@ -233,5 +237,50 @@ class XkLocalStoreTest {
         store.save("20261", listOf(round(458, "2026—2027学年第一学期专业选修课")), 458, listOf(klass(1)), emptyMap())
         store.save("20262", listOf(round(461)), 461, listOf(klass(1, baseName = "下学期课")), emptyMap())
         assertEquals("20262", store.loadLatest()?.termKey)
+    }
+
+    @Test
+    fun `collectAllRounds - 全轮次拉取合并入库`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        val url1422 = "/student/index.php?c=Xk&a=Random&id=1422"
+        val url1423 = "/student/index.php?c=Xk&a=Random&id=1423"
+        val rounds = listOf(
+            round(1423, "2026—2027学年第二学期创新创业全校平台选修课"),
+            round(1422),
+        )
+        val fake = FakeCollector(
+            store,
+            mapOf(
+                "$url1423#1" to XkClassPage(1423, 1, 2, listOf(
+                    klass(1, roundId = 1423, baseName = "创新创业课A"),
+                    klass(2, roundId = 1423, baseName = "创新创业课B"),
+                )),
+                "$url1422#1" to XkClassPage(1422, 1, 1, listOf(
+                    klass(3, roundId = 1422, baseName = "《道德经》导读"),
+                )),
+            ),
+            rounds,
+        )
+        val data = fake.collector.collectAllRounds()!!
+        // 两轮次类都入库（同 tmId 键合并）
+        assertEquals(3, data.classes.size)
+        assertEquals(setOf(1423, 1422), data.classes.map { it.roundId }.toSet())
+        assertEquals(setOf(1423, 1422), data.rounds.map { it.id }.toSet())
+        // CLASSES 进度覆盖两轮次（total 逐轮次发现：拉完 1423 才知道 1422 的 total）
+        val classProgress = fake.progress.filter { it.phase == XkPhase.CLASSES }
+        assertEquals(XkProgress(XkPhase.CLASSES, 2, 2), classProgress.first())
+        assertEquals(XkProgress(XkPhase.CLASSES, 3, 3), classProgress.last())
+        // 单轮次拉取仍可用（只更新该轮次，另一轮次保留）
+        val fake2 = FakeCollector(
+            store,
+            mapOf("$url1423#1" to XkClassPage(1423, 1, 1, listOf(
+                klass(9, roundId = 1423, baseName = "创新创业课新"),
+            ))),
+            rounds,
+        )
+        val after = fake2.collector.collectAll(1423)
+        assertEquals(2, after.classes.size) // 新创新创业1条 + 通识1条
+        assertTrue(after.classes.none { it.id == 2 }) // 旧创新创业 B 被替换
+        assertTrue(after.classes.any { it.baseName == "《道德经》导读" })
     }
 }

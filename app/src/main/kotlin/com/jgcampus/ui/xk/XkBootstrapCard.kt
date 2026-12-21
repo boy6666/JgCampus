@@ -41,8 +41,8 @@ fun XkBootstrapCard(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "首次拉取会读取选课轮次全部课程班（约 7 页）与执行大纲，之后离线可用。" +
-                "拉取一次即可，手动刷新限 60 秒一次。",
+            "首次拉取会读取全部选课轮次的课程班（创新创业/通识/技能/专业，各约 7 页）" +
+                "与执行大纲，之后离线可用；拉取一次即可，手动刷新限 60 秒一次。",
             fontSize = 13.sp, color = scheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(16.dp))
@@ -50,7 +50,7 @@ fun XkBootstrapCard(
             when {
                 busy -> progressText ?: "拉取中…"
                 throttleText != null -> throttleText
-                else -> "开始拉取课程班"
+                else -> "拉取全部轮次数据"
             },
             fontSize = 15.sp, fontWeight = FontWeight.Medium,
             color = if (busy || throttleText != null) scheme.onSurfaceVariant else scheme.primary,
