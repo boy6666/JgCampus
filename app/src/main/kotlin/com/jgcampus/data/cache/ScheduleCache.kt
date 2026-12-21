@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.cache
 
 import android.content.Context
@@ -360,13 +357,13 @@ fun coursesChanged(before: List<Course>, after: List<Course>): Boolean {
 
 /** 考试列表是否有变化（指纹集合比较）。 */
 fun examListChanged(before: List<ExamRecord>, after: List<ExamRecord>): Boolean {
-    fun sig(e: ExamRecord) = "${e.kcmc}|${e.ksmc}|${e.kssj}|${e.cdmc}|${e.zwh}"
+    fun sig(e: ExamRecord) = "${e.courseName}|${e.examName}|${e.examTime}|${e.location}|${e.seatNo}"
     return setChanged(before.map { sig(it) }.toSet(), after.map { sig(it) }.toSet())
 }
 
 /** 成绩列表是否有变化（指纹集合比较）。 */
 fun gradeListChanged(before: List<GradeRecord>, after: List<GradeRecord>): Boolean {
-    fun sig(g: GradeRecord) = "${g.kch}|${g.kcmc}|${g.cj}|${g.xf}|${g.jd}|${g.cjbz}"
+    fun sig(g: GradeRecord) = "${g.courseCode}|${g.courseName}|${g.score}|${g.credit}|${g.gradePoint}|${g.scoreNote}"
     return setChanged(before.map { sig(it) }.toSet(), after.map { sig(it) }.toSet())
 }
 

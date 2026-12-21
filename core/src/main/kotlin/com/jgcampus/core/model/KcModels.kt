@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.core.model
 
 /** 课程库一门课（`?c=Kc&a=index` 一行，2026-12-21 实测，Task 15A.0 ①）。 */

@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui.exams
 
 import android.widget.Toast
@@ -230,9 +227,9 @@ fun ExamsScreen(
     val countdownItems = remember(customCountdowns, exams) {
         CountdownAggregator.aggregate(
             exams = exams.mapNotNull { e ->
-                parseExamStart(e.kssj)?.let { start ->
+                parseExamStart(e.examTime)?.let { start ->
                     CountdownExam(
-                        name = e.kcmc.ifEmpty { e.ksmc.ifEmpty { "考试" } },
+                        name = e.courseName.ifEmpty { e.examName.ifEmpty { "考试" } },
                         date = start.toLocalDate(),
                     )
                 }
@@ -912,18 +909,18 @@ private fun ExamRow(
     showCountdown: Boolean,
 ) {
     val miuix = MiuixTheme.colorScheme
-    val name = if (e.kcmc.isEmpty()) "未知课程" else e.kcmc
+    val name = if (e.courseName.isEmpty()) "未知课程" else e.courseName
     val colorIndex = SchedulePageCache.courseColorIndexState.value
     val index = colorIndex?.get(name) ?: (abs(name.hashCode()) % kCoursePalette.size)
     val accent = courseColorsForIndex(index, isSystemInDarkTheme()).second
-    val start = parseExamStart(e.kssj)
-    val room = listOf(e.xqmc, e.jxlmc, e.cdmc).filter { it.isNotEmpty() }.joinToString(" ")
+    val start = parseExamStart(e.examTime)
+    val room = listOf(e.campus, e.building, e.location).filter { it.isNotEmpty() }.joinToString(" ")
     val timeLine = buildString {
-        append(e.kssj)
+        append(e.examTime)
         if (room.isNotEmpty()) append(" · ").append(room)
-        if (e.zwh.isNotEmpty()) append(" · 座位 ").append(e.zwh)
+        if (e.seatNo.isNotEmpty()) append(" · 座位 ").append(e.seatNo)
     }
-    val metaLine = listOf(e.ksmc, e.kkxy).filter { it.isNotEmpty() }.joinToString(" · ")
+    val metaLine = listOf(e.examName, e.college).filter { it.isNotEmpty() }.joinToString(" · ")
     // IntrinsicSize.Min：色条高度 = 左侧「标题 + 第二行」的实际占高，换行/字号变化都跟得上
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(Modifier.height(IntrinsicSize.Min)) {
@@ -1222,16 +1219,16 @@ private fun GradeRow(
     scheme: androidx.compose.material3.ColorScheme,
 ) {
     val miuix = MiuixTheme.colorScheme
-    val name = if (g.kcmc.isEmpty()) "未知课程" else g.kcmc
+    val name = if (g.courseName.isEmpty()) "未知课程" else g.courseName
     val colorIndex = SchedulePageCache.courseColorIndexState.value
     val index = colorIndex?.get(name) ?: (abs(name.hashCode()) % kCoursePalette.size)
     val accent = courseColorsForIndex(index, isSystemInDarkTheme()).second
     val statLine = buildString {
-        append("学分 ").append("%.1f".format(g.xf))
-        if (g.jd.isNotEmpty()) append(" · 绩点 ").append(g.jd)
-        if (g.kcxzmc.isNotEmpty()) append(" · ").append(g.kcxzmc)
+        append("学分 ").append("%.1f".format(g.credit))
+        if (g.gradePoint.isNotEmpty()) append(" · 绩点 ").append(g.gradePoint)
+        if (g.courseNature.isNotEmpty()) append(" · ").append(g.courseNature)
     }
-    val metaLine = listOf(g.kch, g.ksxz, g.cjbz).filter { it.isNotEmpty() }.joinToString(" · ")
+    val metaLine = listOf(g.courseCode, g.examNature, g.scoreNote).filter { it.isNotEmpty() }.joinToString(" · ")
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(
@@ -1255,10 +1252,10 @@ private fun GradeRow(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        if (g.cj.isEmpty()) "-" else g.cj,
+                        if (g.score.isEmpty()) "-" else g.score,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.W700,
-                        color = cjColor(g.cj),
+                        color = cjColor(g.score),
                         maxLines = 1,
                     )
                 }

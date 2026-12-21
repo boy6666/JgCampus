@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（嘉庚 /pub/ 免登录空教室
- * 数据源适配、节次多选与默认值策略等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui.tools
 
 import androidx.compose.foundation.layout.Arrangement

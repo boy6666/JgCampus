@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.core.model
 
 /** 全校课表查询（/pub/ lb=cr）返回的一间教室：占用矩阵行。 */

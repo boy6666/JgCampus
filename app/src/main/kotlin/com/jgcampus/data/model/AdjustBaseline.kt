@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.model
 
 import com.jgcampus.core.model.AdjustRecord

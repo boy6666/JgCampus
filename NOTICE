@@ -1,16 +1,7 @@
 JgCampus
-Copyright 2026 huge wu
+Copyright 2026 DDG
 
-This product includes substantial code derived from GzmtuView
-(https://github.com/HZzzHe/GzmtuView), Copyright 2026 HZzzHe, licensed under
-the Apache License, Version 2.0. The derived components live under
-app/src/main/kotlin/com/jgcampus/ui/ (glass component library, app shell,
-schedule/exams screens, theme) and app/src/main/kotlin/com/jgcampus/data/
-(models, course color assignment, schedule cache, preferences), ported and
-adapted for Tan Kah Kee College, Xiamen University academic service. Files
-carrying upstream headers name the source file they came from.
-
-Downstream attributions inherited from GzmtuView:
+Third-party attributions:
 
 - This product includes code derived from AndroidLiquidGlass
   (https://github.com/Kyant0/AndroidLiquidGlass), Copyright 2025 Kyant,

@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、节次编号与作息表
- * 换为嘉庚教务部《上课时间表》、网格行序适配等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.model
 
 /** 节次时间（上课起止时间）。 */

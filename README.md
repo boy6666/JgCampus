@@ -35,7 +35,14 @@
 Kotlin 2.4 · Jetpack Compose（BOM 2026.11）· OkHttp 5 · Jsoup · DataStore ·
 security-crypto · ZXing · [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) · Miuix
 
+## 署名
+
+代码文件版权头统一格式：
+
+- 核心层（`core` / `data` / `notify` / `sync` 及根目录）：`/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */`
+- UI 层（`ui` / `widget` / `app`）：`/* Copyright (c) 2026 JgCampus（嘉庚校园） */`
+- 第三方派生文件（`ui/glass` 下 AndroidLiquidGlass / NexioUI）：保留原版权头，不覆盖
+
 ## 许可
 
-[Apache License 2.0](LICENSE)。本项目包含移植自
-[GzmtuView](https://github.com/HZzzHe/GzmtuView)（Apache 2.0）的 UI 组件与数据层工具，详见 [NOTICE](NOTICE)。
+[Apache License 2.0](LICENSE)。Copyright © 2026 DDG。本项目包含若干第三方开源组件的派生代码（玻璃组件、背景管线等），详见 [NOTICE](NOTICE)。

@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.model
 
 import com.jgcampus.core.logic.GpaCalculator
@@ -23,12 +25,12 @@ data class GpaTrend(
 
 /** GradeRecord → 绩点计算输入（[GpaCalculator] 不感知教务字段）。绩点：jd 直取，缺则官方公式折算。 */
 fun GradeRecord.toGpaCourse(): GpaCourse = GpaCourse(
-    courseName = kcmc,
-    credit = xf,
-    gradePoint = jdValue ?: GpaPoints.fromScore(cj),
-    failed = failed,
+    courseName = this.courseName,
+    credit = this.credit,
+    gradePoint = this.gpaValue ?: GpaPoints.fromScore(this.score),
+    failed = this.failed,
     // 重修标记：考试性质/课程性质/备注含「重修」（真实取值待核；字段现恒空时恒 false）
-    retake = ksxz.contains("重修") || kcxzmc.contains("重修") || cjbz.contains("重修"),
+    retake = this.examNature.contains("重修") || this.courseNature.contains("重修") || this.scoreNote.contains("重修"),
 )
 
 /** 走势组装：GradeRecord 矩阵 → 序列 + 总计。 */

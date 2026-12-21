@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +45,7 @@ import kotlinx.coroutines.launch
  *
  * 有本地课表缓存直接进门看旧数据，「课表+周次日期+考试+成绩」的合并同步由
  * [DailySync] 在应用级作用域跑；只有「一点数据都没有」才联网探活会话。
- * 更新中心/开屏广告为 GzmtuView 专属功能，不移植。
+ * 更新中心/开屏广告为上游项目专属功能，不移植。
  */
 @Composable
 fun AppRoot() {

@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui.schedule
 
 import androidx.compose.foundation.background

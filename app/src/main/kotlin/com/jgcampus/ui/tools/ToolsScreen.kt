@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui.tools
 
 import androidx.compose.foundation.layout.Column

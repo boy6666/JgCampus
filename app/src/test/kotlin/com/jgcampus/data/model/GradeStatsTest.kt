@@ -10,15 +10,15 @@ import kotlin.test.assertEquals
  */
 class GradeStatsTest {
 
-    private fun record(cj: String, xf: Double, jd: String = "") = GradeRecord(
-        kch = "KC001", kcmc = "课", cj = cj, xf = xf, jd = jd,
-        ksxz = "", kcxzmc = "", cjbz = "", jsxm = "",
+    private fun record(score: String, credit: Double, gradePoint: String = "") = GradeRecord(
+        courseCode = "KC001", courseName = "课", score = score, credit = credit, gradePoint = gradePoint,
+        examNature = "", courseNature = "", scoreNote = "", teacher = "",
     )
 
     @Test
     fun `jd缺失 - 百分制按官方公式计入`() {
         val stats = computeGradeStats(
-            listOf(record(cj = "85", xf = 3.0), record(cj = "60", xf = 1.0)),
+            listOf(record(score = "85", credit = 3.0), record(score = "60", credit = 1.0)),
         )
         // (3.578125×3 + 1.0×1) / 4 = (10.734375 + 1) / 4 = 2.93359375
         assertEquals(4.0, stats.totalCredits, 1e-9)
@@ -27,14 +27,14 @@ class GradeStatsTest {
 
     @Test
     fun `页面自带jd - 优先直取不折算`() {
-        val stats = computeGradeStats(listOf(record(cj = "85", xf = 3.0, jd = "4.0")))
+        val stats = computeGradeStats(listOf(record(score = "85", credit = 3.0, gradePoint = "4.0")))
         assertEquals(3.0, stats.totalCredits, 1e-9)
         assertEquals(4.0, stats.avgGpa, 1e-9)
     }
 
     @Test
     fun `等级成绩 - 不计学分不进加权`() {
-        val stats = computeGradeStats(listOf(record(cj = "优", xf = 2.0), record(cj = "合格", xf = 1.0)))
+        val stats = computeGradeStats(listOf(record(score = "优", credit = 2.0), record(score = "合格", credit = 1.0)))
         assertEquals(0.0, stats.totalCredits, 1e-9)
         assertEquals(0.0, stats.avgGpa, 1e-9)
     }
@@ -42,7 +42,7 @@ class GradeStatsTest {
     @Test
     fun `挂科 - 整条排除（原有约定）`() {
         val stats = computeGradeStats(
-            listOf(record(cj = "45", xf = 3.0), record(cj = "不及格", xf = 2.0), record(cj = "90", xf = 2.0, jd = "3.8")),
+            listOf(record(score = "45", credit = 3.0), record(score = "不及格", credit = 2.0), record(score = "90", credit = 2.0, gradePoint = "3.8")),
         )
         assertEquals(2.0, stats.totalCredits, 1e-9)
         assertEquals(3.8, stats.avgGpa, 1e-9)

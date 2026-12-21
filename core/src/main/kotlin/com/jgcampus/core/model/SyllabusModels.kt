@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.core.model
 
 /** 「六、考核要求」表一行（Task 15A.2）。 */

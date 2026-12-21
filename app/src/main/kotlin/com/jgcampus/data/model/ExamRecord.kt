@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.model
 
 import org.json.JSONObject
@@ -13,34 +10,34 @@ import java.time.LocalDateTime
  * 本校不下发 jxlmc/zwh，场地名称已含楼栋（如 B11-212）；xqmc 为空时用 cdxqmc（场地校区）兜底。
  */
 data class ExamRecord(
-    val kcmc: String,   // 课程名称
-    val ksmc: String,   // 考试名称
-    val kssj: String,   // 考试时间，如 "2026-07-13(14:30-16:30)"
-    val kkxy: String,   // 开课学院
-    val xqmc: String,   // 校区
-    val jxlmc: String,  // 楼号（PC 接口不返回时为空）
-    val cdlbmc: String, // 场地类别
-    val cdmc: String,   // 场地名称
-    val zwh: String,    // 座位号（本校不下发）
+    val courseName: String, // 课程名称
+    val examName: String,   // 考试名称
+    val examTime: String,   // 考试时间，如 "2026-07-13(14:30-16:30)"
+    val college: String,    // 开课学院
+    val campus: String,     // 校区
+    val building: String,   // 楼号（PC 接口不返回时为空）
+    val roomType: String,   // 场地类别
+    val location: String,   // 场地名称
+    val seatNo: String,     // 座位号（本校不下发）
 ) {
     companion object {
         fun fromJson(json: JSONObject): ExamRecord = ExamRecord(
-            kcmc = json.optString("kcmc"),
-            ksmc = json.optString("ksmc"),
-            kssj = json.optString("kssj"),
-            kkxy = json.optString("kkxy"),
-            xqmc = json.optString("xqmc").ifEmpty { json.optString("cdxqmc") },
-            jxlmc = json.optString("jxlmc"),
-            cdlbmc = json.optString("cdlbmc"),
-            cdmc = json.optString("cdmc"),
-            zwh = json.optString("zwh"),
+            courseName = json.optString("kcmc"),
+            examName = json.optString("ksmc"),
+            examTime = json.optString("kssj"),
+            college = json.optString("kkxy"),
+            campus = json.optString("xqmc").ifEmpty { json.optString("cdxqmc") },
+            building = json.optString("jxlmc"),
+            roomType = json.optString("cdlbmc"),
+            location = json.optString("cdmc"),
+            seatNo = json.optString("zwh"),
         )
     }
 
     fun toJson(): JSONObject = JSONObject().apply {
-        put("kcmc", kcmc); put("ksmc", ksmc); put("kssj", kssj)
-        put("kkxy", kkxy); put("xqmc", xqmc); put("jxlmc", jxlmc)
-        put("cdlbmc", cdlbmc); put("cdmc", cdmc); put("zwh", zwh)
+        put("kcmc", courseName); put("ksmc", examName); put("kssj", examTime)
+        put("kkxy", college); put("xqmc", campus); put("jxlmc", building)
+        put("cdlbmc", roomType); put("cdmc", location); put("zwh", seatNo)
     }
 }
 

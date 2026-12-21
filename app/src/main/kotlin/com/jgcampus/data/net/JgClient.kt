@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.net
 
 import com.jgcampus.JgApplication
@@ -20,7 +22,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * 嘉庚教务数据门面：包装 core 层 [JwClient]/[JwParser]，
- * 输出 UI 层（GzmtuView 移植）使用的模型。
+ * 输出 UI 层使用的模型。
  *
  * 学期编码：嘉庚原生 tm_id（学年起始年 + 学期序号，如 20261 = 2026-2027 第1学期），
  * 全链单编码无翻译（2026-12-19 Phase 3.6A，正方 xnm/xqm 映射已删）。
@@ -151,15 +153,15 @@ class JgClient(private val jw: JwClient) {
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
         JwParser.parseExams(html).map { e ->
             ExamRecord(
-                kcmc = e.course.ifEmpty { e.name },
-                ksmc = e.name,
-                kssj = if (e.time.isNotBlank()) "${e.date}(${e.time})" else e.date,
-                kkxy = "",
-                xqmc = "",
-                jxlmc = "",
-                cdlbmc = "",
-                cdmc = e.room,
-                zwh = "",
+                courseName = e.course.ifEmpty { e.name },
+                examName = e.name,
+                examTime = if (e.time.isNotBlank()) "${e.date}(${e.time})" else e.date,
+                college = "",
+                campus = "",
+                building = "",
+                roomType = "",
+                location = e.room,
+                seatNo = "",
             )
         }
     }
@@ -169,15 +171,15 @@ class JgClient(private val jw: JwClient) {
         if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
         JwParser.parseGrades(html).map { g ->
             GradeRecord(
-                kch = "",
-                kcmc = g.courseName,
-                cj = g.score.ifEmpty { g.gradeLevel },
-                xf = g.credit.toDoubleOrNull() ?: 0.0,
-                jd = "",
-                ksxz = "",
-                kcxzmc = "",
-                cjbz = "",
-                jsxm = "",
+                courseCode = "",
+                courseName = g.courseName,
+                score = g.score.ifEmpty { g.gradeLevel },
+                credit = g.credit.toDoubleOrNull() ?: 0.0,
+                gradePoint = "",
+                examNature = "",
+                courseNature = "",
+                scoreNote = "",
+                teacher = "",
             )
         }
     }

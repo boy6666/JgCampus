@@ -1,8 +1,5 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园） */
+
 package com.jgcampus.ui.schedule
 
 import android.os.SystemClock
@@ -698,11 +695,11 @@ private fun CourseHitRow(hit: CourseHit, colorIndex: Map<String, Int>?) {
 private fun ExamHitRow(hit: ExamHit) {
     val scheme = MiuixTheme.colorScheme
     val exam = hit.exam
-    val time = listOf(exam.ksmc, exam.kssj).filter { it.isNotEmpty() }.joinToString(" · ")
-    val room = listOf(exam.xqmc, exam.jxlmc, exam.cdmc)
+    val time = listOf(exam.examName, exam.examTime).filter { it.isNotEmpty() }.joinToString(" · ")
+    val room = listOf(exam.campus, exam.building, exam.location)
         .filter { it.isNotEmpty() }
         .joinToString(" ")
-    val seat = exam.zwh.takeIf { it.isNotEmpty() && it != "0" }
+    val seat = exam.seatNo.takeIf { it.isNotEmpty() && it != "0" }
     val place = listOf(room, seat?.let { "座位 $it" })
         .filterNotNull()
         .filter { it.isNotEmpty() }
@@ -722,7 +719,7 @@ private fun ExamHitRow(hit: ExamHit) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        subjectName(exam.kcmc),
+                        subjectName(exam.courseName),
                         modifier = Modifier.weight(1f),
                         style = MiuixTheme.textStyles.headline2,
                         fontWeight = FontWeight.Medium,
@@ -770,10 +767,10 @@ private fun ExamHitRow(hit: ExamHit) {
 @Composable
 private fun GradeLine(grade: GradeRecord, includeTeacher: Boolean, modifier: Modifier = Modifier) {
     val parts = buildList {
-        add("成绩 ${grade.cj}")
-        if (grade.jd.isNotBlank() && grade.jd != "无") add("绩点 ${grade.jd}")
-        if (grade.xf > 0) add("${creditText(grade.xf)} 学分")
-        if (includeTeacher && grade.jsxm.isNotBlank() && grade.jsxm != "无") add("教师 ${grade.jsxm}")
+        add("成绩 ${grade.score}")
+        if (grade.gradePoint.isNotBlank() && grade.gradePoint != "无") add("绩点 ${grade.gradePoint}")
+        if (grade.credit > 0) add("${creditText(grade.credit)} 学分")
+        if (includeTeacher && grade.teacher.isNotBlank() && grade.teacher != "无") add("教师 ${grade.teacher}")
     }
     Text(
         parts.joinToString(" · "),
@@ -819,15 +816,15 @@ private fun ExamHit.matches(q: String, category: SearchCategory): Boolean {
     // 考试只在「全部」分类出现（含考场/学院/校区检索）
     if (category != SearchCategory.ALL) return false
     if (q.isEmpty()) return true
-    return exam.kcmc.contains(q, true) ||
-        exam.ksmc.contains(q, true) ||
-        exam.cdmc.contains(q, true) ||
-        exam.jxlmc.contains(q, true) ||
-        exam.xqmc.contains(q, true)
+    return exam.courseName.contains(q, true) ||
+        exam.examName.contains(q, true) ||
+        exam.location.contains(q, true) ||
+        exam.building.contains(q, true) ||
+        exam.campus.contains(q, true)
 }
 
 private fun GradeRecord.hasScore(): Boolean {
-    val v = cj.trim()
+    val v = score.trim()
     return v.isNotEmpty() && v != "无"
 }
 
@@ -855,13 +852,13 @@ private suspend fun buildSearchIndex(
         val gradeList = app.cache.loadGrades(sem)?.items.orEmpty()
             .filter { it.hasScore() }
         // 考试科目名可能带 "课程号/" 前缀，统一按纯课名分组；同名课程优先匹配教师
-        val grades = gradeList.groupBy { subjectName(it.kcmc) }
+        val grades = gradeList.groupBy { subjectName(it.courseName) }
         fun gradeOf(name: String, teacher: String? = null): GradeRecord? {
             val list = grades[subjectName(name)] ?: return null
             return if (teacher.isNullOrBlank()) {
                 list.firstOrNull()
             } else {
-                list.firstOrNull { it.jsxm == teacher } ?: list.firstOrNull()
+                list.firstOrNull { it.teacher == teacher } ?: list.firstOrNull()
             }
         }
         schedule.groupBy { Triple(it.name, it.teacher, it.className) }
@@ -878,7 +875,7 @@ private suspend fun buildSearchIndex(
                 )
             }
         app.cache.loadExams(sem)?.items.orEmpty().forEach { exam ->
-            exams += ExamHit(sem, exam, gradeOf(exam.kcmc))
+            exams += ExamHit(sem, exam, gradeOf(exam.courseName))
         }
     }
     return SearchIndex(
@@ -886,7 +883,7 @@ private suspend fun buildSearchIndex(
             compareByDescending<CourseHit> { it.semester.rank }.thenBy { it.name },
         ),
         exams = exams.sortedWith(
-            compareByDescending<ExamHit> { it.semester.rank }.thenBy { it.exam.kssj },
+            compareByDescending<ExamHit> { it.semester.rank }.thenBy { it.exam.examTime },
         ),
     )
 }

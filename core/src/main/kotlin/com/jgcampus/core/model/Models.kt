@@ -1,3 +1,5 @@
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.core.model
 
 /** 一节课（一次排课单元）：星期几 × 节次段 × 周次 × 地点 */

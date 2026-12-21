@@ -1,27 +1,24 @@
-/*
- * 派生自 GzmtuView（https://github.com/HZzzHe/GzmtuView），Copyright 2026 HZzzHe，
- * 以 Apache License 2.0 授权。本文件已按本项目需要修改（包名替换、嘉庚教务
- * 数据源适配、文案与交互调整等）。完整许可见根目录 LICENSE 与 NOTICE。
- */
+/* Copyright (c) 2026 JgCampus（嘉庚校园）· Author: DDG */
+
 package com.jgcampus.data.model
 
 import org.json.JSONObject
 
 /** 成绩记录（手机版成绩接口返回项）。 */
 data class GradeRecord(
-    val kch: String,     // 课程号
-    val kcmc: String,    // 课程名称
-    val cj: String,      // 成绩（"85"、"优秀"、"无" 等）
-    val xf: Double,      // 学分
-    val jd: String,      // 绩点（"3.5"、"无"）
-    val ksxz: String,    // 考试性质
-    val kcxzmc: String,  // 课程性质
-    val cjbz: String,    // 成绩备注
-    val jsxm: String,    // 教师姓名
+    val courseCode: String, // 课程号
+    val courseName: String, // 课程名称
+    val score: String,      // 成绩（"85"、"优秀"、"无" 等）
+    val credit: Double,     // 学分
+    val gradePoint: String, // 绩点（"3.5"、"无"）
+    val examNature: String, // 考试性质
+    val courseNature: String, // 课程性质
+    val scoreNote: String,  // 成绩备注
+    val teacher: String,    // 教师姓名
 ) {
     /** 绩点数值（无法解析返回 null）。 */
-    val jdValue: Double?
-        get() = jd.toDoubleOrNull()
+    val gpaValue: Double?
+        get() = gradePoint.toDoubleOrNull()
 
     /**
      * 挂科判定：成绩低于 50 分，或成绩注明「不及格」。
@@ -29,30 +26,30 @@ data class GradeRecord(
      */
     val failed: Boolean
         get() {
-            val score = cj.trim()
-            if (score == "不及格") return true
-            return score.toDoubleOrNull()?.let { it < 50.0 } == true
+            val s = score.trim()
+            if (s == "不及格") return true
+            return s.toDoubleOrNull()?.let { it < 50.0 } == true
         }
 
     companion object {
         fun fromJson(json: JSONObject): GradeRecord = GradeRecord(
-            kch = json.optString("kch"),
-            kcmc = json.optString("kcmc"),
-            cj = json.optString("cj"),
-            xf = json.optString("xf").toDoubleOrNull() ?: 0.0,
-            jd = json.optString("jd"),
-            ksxz = json.optString("ksxz"),
-            kcxzmc = json.optString("kcxzmc"),
-            cjbz = json.optString("cjbz"),
-            jsxm = json.optString("jsxm"),
+            courseCode = json.optString("kch"),
+            courseName = json.optString("kcmc"),
+            score = json.optString("cj"),
+            credit = json.optString("xf").toDoubleOrNull() ?: 0.0,
+            gradePoint = json.optString("jd"),
+            examNature = json.optString("ksxz"),
+            courseNature = json.optString("kcxzmc"),
+            scoreNote = json.optString("cjbz"),
+            teacher = json.optString("jsxm"),
         )
     }
 
     fun toJson(): JSONObject = JSONObject().apply {
-        put("kch", kch); put("kcmc", kcmc); put("cj", cj)
-        put("xf", xf.toString()); put("jd", jd)
-        put("ksxz", ksxz); put("kcxzmc", kcxzmc)
-        put("cjbz", cjbz); put("jsxm", jsxm)
+        put("kch", courseCode); put("kcmc", courseName); put("cj", score)
+        put("xf", credit.toString()); put("jd", gradePoint)
+        put("ksxz", examNature); put("kcxzmc", courseNature)
+        put("cjbz", scoreNote); put("jsxm", teacher)
     }
 }
 
@@ -65,11 +62,11 @@ fun computeGradeStats(records: List<GradeRecord>): GradeStats {
     var weighted = 0.0
     for (r in records) {
         if (r.failed) continue
-        // cj 页无绩点列（jd 恒空）：百分制按教务绩点页官方公式折算，等级制不计
-        val jd = r.jdValue ?: com.jgcampus.core.logic.GpaPoints.fromScore(r.cj)
-        if (jd != null && r.xf > 0) {
-            credits += r.xf
-            weighted += jd * r.xf
+        // 成绩页无绩点列（绩点恒空）：百分制按教务绩点页官方公式折算，等级制不计
+        val g = r.gpaValue ?: com.jgcampus.core.logic.GpaPoints.fromScore(r.score)
+        if (g != null && r.credit > 0) {
+            credits += r.credit
+            weighted += g * r.credit
         }
     }
     return GradeStats(

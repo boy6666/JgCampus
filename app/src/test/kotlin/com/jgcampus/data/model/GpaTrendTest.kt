@@ -18,41 +18,41 @@ class GpaTrendTest {
     private fun record(
         name: String,
         credit: Double,
-        cj: String = "85",
-        jd: String = "3.5",
-        ksxz: String = "",
-        kcxzmc: String = "",
-        cjbz: String = "",
+        score: String = "85",
+        gradePoint: String = "3.5",
+        examNature: String = "",
+        courseNature: String = "",
+        scoreNote: String = "",
     ) = GradeRecord(
-        kch = "KC001", kcmc = name, cj = cj, xf = credit, jd = jd,
-        ksxz = ksxz, kcxzmc = kcxzmc, cjbz = cjbz, jsxm = "",
+        courseCode = "KC001", courseName = name, score = score, credit = credit, gradePoint = gradePoint,
+        examNature = examNature, courseNature = courseNature, scoreNote = scoreNote, teacher = "",
     )
 
     @Test
     fun `映射 - 页面绩点直取 挂科与重修标记透传`() {
-        val normal = record("课程A", 3.0, jd = "3.5").toGpaCourse()
+        val normal = record("课程A", 3.0, gradePoint = "3.5").toGpaCourse()
         assertEquals(3.5, normal.gradePoint!!, 1e-9)
         assertEquals(3.0, normal.credit, 1e-9)
         assertTrue(!normal.failed && !normal.retake)
 
-        val failed = record("挂科课", 3.0, cj = "不及格", jd = "无").toGpaCourse()
+        val failed = record("挂科课", 3.0, score = "不及格", gradePoint = "无").toGpaCourse()
         assertTrue(failed.failed)
 
-        val retake = record("重修课", 2.0, ksxz = "重修").toGpaCourse()
+        val retake = record("重修课", 2.0, examNature = "重修").toGpaCourse()
         assertTrue(retake.retake)
     }
 
     @Test
     fun `映射 - jd缺失按官方公式折算百分制 等级制不计`() {
         // cj 页无绩点列（jd 恒空）：百分制成绩按教务绩点页官方公式折算
-        val byFormula = record("公式课", 3.0, cj = "85", jd = "").toGpaCourse()
+        val byFormula = record("公式课", 3.0, score = "85", gradePoint = "").toGpaCourse()
         assertEquals(3.578125, byFormula.gradePoint!!, 1e-9)
         // 59 分：绩点 0（60 以下为 0），且 ≥50 未达嘉庚挂科线 → 计入但绩点 0
-        val zeroPoint = record("临界课", 2.0, cj = "59", jd = "").toGpaCourse()
+        val zeroPoint = record("临界课", 2.0, score = "59", gradePoint = "").toGpaCourse()
         assertEquals(0.0, zeroPoint.gradePoint!!, 1e-9)
         assertTrue(!zeroPoint.failed)
         // 等级成绩教务无折算规则 → null（不计学分不进加权）
-        val graded = record("等级课", 2.0, cj = "优", jd = "").toGpaCourse()
+        val graded = record("等级课", 2.0, score = "优", gradePoint = "").toGpaCourse()
         assertNull(graded.gradePoint)
     }
 
@@ -61,8 +61,8 @@ class GpaTrendTest {
         val trend = GpaTrendBuilder.build(
             labels = listOf("20251", "20261"),
             termGrades = listOf(
-                listOf(record("课程A", 3.0, jd = "4.0")),
-                listOf(record("课程B", 1.0, jd = "2.0")),
+                listOf(record("课程A", 3.0, gradePoint = "4.0")),
+                listOf(record("课程B", 1.0, gradePoint = "2.0")),
             ),
         )
         assertEquals(2, trend.points.size)
@@ -80,8 +80,8 @@ class GpaTrendTest {
         val trend = GpaTrendBuilder.build(
             labels = listOf("20251", "20261"),
             termGrades = listOf(
-                listOf(record("选修课", 2.0, cj = "优", jd = "")),
-                listOf(record("新课", 2.0, jd = "3.0")),
+                listOf(record("选修课", 2.0, score = "优", gradePoint = "")),
+                listOf(record("新课", 2.0, gradePoint = "3.0")),
             ),
         )
         assertNull(trend.points[0].gpa)
@@ -93,7 +93,7 @@ class GpaTrendTest {
     fun `组装 - 百分制jd缺失学期正常产出GPA与学分`() {
         val trend = GpaTrendBuilder.build(
             labels = listOf("20261"),
-            termGrades = listOf(listOf(record("课程A", 3.0, cj = "85", jd = ""))),
+            termGrades = listOf(listOf(record("课程A", 3.0, score = "85", gradePoint = ""))),
         )
         assertEquals(3.578125, trend.totalGpa!!, 1e-9)
         assertEquals(3.0, trend.totalCredits, 1e-9)
