@@ -109,6 +109,7 @@ object XkCodec {
                     start = r.optString("start", ""),
                     end = r.optString("end", ""),
                     entryState = r.optString("entryState", ""),
+                    entryUrl = r.optString("entryUrl", ""),
                 )
             },
             classes = (0 until (o.optJSONArray("classes")?.length() ?: 0)).mapNotNull { i ->
@@ -174,6 +175,7 @@ object XkCodec {
         .put("start", r.start)
         .put("end", r.end)
         .put("entryState", r.entryState)
+        .put("entryUrl", r.entryUrl)
 
     private fun classJson(c: XkCourseClass) = JSONObject()
         .put("id", c.id)
@@ -210,16 +212,42 @@ class XkLocalStore(private val dir: File) {
         classes: List<XkCourseClass>,
         syllabi: Map<String, List<SyllabusEntry>>,
     ): Unit = withContext(Dispatchers.IO) {
+        mergeWrite(termKey) { existing ->
+            Triple(
+                // rounds 按 id 新值覆盖
+                (existing?.rounds.orEmpty().associateBy { it.id } +
+                    rounds.associateBy { it.id }).values.toList(),
+                // classes 仅替换本次 roundId 的记录、他轮次保留
+                existing?.classes.orEmpty().filter { it.roundId != roundId } + classes,
+                existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+            )
+        }
+    }
+
+    /** 仅合并大纲（不动类班数据；全轮次拉取后统一写大纲用）。 */
+    suspend fun saveSyllabi(
+        termKey: String,
+        syllabi: Map<String, List<SyllabusEntry>>,
+    ): Unit = withContext(Dispatchers.IO) {
+        if (syllabi.isEmpty()) return@withContext
+        mergeWrite(termKey) { existing ->
+            Triple(
+                existing?.rounds.orEmpty(),
+                existing?.classes.orEmpty(),
+                existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+            )
+        }
+    }
+
+    /** 读取-合并-原子写共用骨架。 */
+    private suspend fun mergeWrite(
+        termKey: String,
+        merge: (XkTermData?) -> Triple<List<XkRound>, List<XkCourseClass>, Map<String, List<SyllabusEntry>>>,
+    ) {
         dir.mkdirs()
         val existing = load(termKey)
-        val mergedRounds = (existing?.rounds.orEmpty().associateBy { it.id } +
-            rounds.associateBy { it.id }).values.toList()
-        val mergedClasses = existing?.classes.orEmpty()
-            .filter { it.roundId != roundId } + classes
-        val mergedSyllabi = existing?.syllabi.orEmpty().toMutableMap().apply {
-            putAll(syllabi)
-        }
-        val data = XkTermData(termKey, LocalDate.now(), mergedRounds, mergedClasses, mergedSyllabi)
+        val (rounds, classes, syllabi) = merge(existing)
+        val data = XkTermData(termKey, LocalDate.now(), rounds, classes, syllabi)
         writeAtomically(file(termKey), XkCodec.toJson(data))
     }
 
@@ -279,32 +307,60 @@ class XkCollector(
         const val MAX_PAGES = 30
     }
 
-    /** 全量拉取并落库（刷新 = 同一入口全量重拉）。返回落库后的学期数据。 */
+    /** 全量拉取并落库（单轮次刷新）。返回落库后的学期数据。 */
     suspend fun collectAll(roundId: Int): XkTermData {
         val rounds = fetchRounds()
-        val round = rounds.firstOrNull { it.id == roundId }
-        val termKey = round?.let { XkKeys.termKeyFromRoundName(it.name) } ?: "xk_$roundId"
-        // 入口 URL 双态（2026-12-21 实测）：未开始=view；进行中=Random（POST 翻页）
-        val entryUrl = round?.entryUrl?.takeIf { it.isNotEmpty() }
-            ?: "/student/index.php?c=Xk&a=view&id=$roundId"
+        return collectRounds(rounds, listOf(roundId))
+    }
 
-        // 1. 课程班逐页拉全（Random 翻页把上一页 __VIEWSTATE 链式传入）
-        val first = fetchClassPage(entryUrl, 1, null)
-        val classes = mutableListOf<XkCourseClass>().apply { addAll(first.page.classes) }
-        val total = first.page.total
-        var viewState = first.viewState
-        onProgress(XkProgress(XkPhase.CLASSES, classes.size, total))
-        var page = 1
-        while (classes.size < total && page < MAX_PAGES) {
-            page += 1
-            val next = fetchClassPage(entryUrl, page, viewState)
-            if (next.page.classes.isEmpty()) break
-            classes.addAll(next.page.classes)
-            viewState = next.viewState
-            onProgress(XkProgress(XkPhase.CLASSES, classes.size, total))
+    /**
+     * 全轮次拉取并落库（2026-12-21 用户拍板：一次拉全部轮次——创新创业/通识/技能/专业
+     * 一次入库，同 tmId 键合并；进度按累计类班数/累计 total 回调）。无轮次返回 null。
+     */
+    suspend fun collectAllRounds(): XkTermData? {
+        val rounds = fetchRounds()
+        if (rounds.isEmpty()) return null
+        return collectRounds(rounds, rounds.map { it.id })
+    }
+
+    /** 多轮次拉取共用骨架：逐轮次分页 → 累计进度 → 每轮次落库 → 大纲统一关联。 */
+    private suspend fun collectRounds(
+        rounds: List<XkRound>,
+        roundIds: List<Int>,
+    ): XkTermData {
+        val termKey = rounds.firstOrNull { it.id == roundIds.first() }
+            ?.let { XkKeys.termKeyFromRoundName(it.name) }
+            ?: ("xk_" + roundIds.joinToString("_"))
+
+        // 1. 逐轮次课程班拉全（入口 URL 双态：未开始=view；进行中=Random，
+        //    Random 翻页把上一页 __VIEWSTATE 链式传入）
+        val classes = mutableListOf<XkCourseClass>()
+        var fetchedTotal = 0
+        for (roundId in roundIds) {
+            val round = rounds.firstOrNull { it.id == roundId }
+            val entryUrl = round?.entryUrl?.takeIf { it.isNotEmpty() }
+                ?: "/student/index.php?c=Xk&a=view&id=$roundId"
+            val first = fetchClassPage(entryUrl, 1, null)
+            val roundClasses = mutableListOf<XkCourseClass>().apply { addAll(first.page.classes) }
+            val roundTotal = first.page.total
+            fetchedTotal += roundTotal
+            classes.addAll(roundClasses)
+            var viewState = first.viewState
+            onProgress(XkProgress(XkPhase.CLASSES, classes.size, fetchedTotal))
+            var page = 1
+            while (roundClasses.size < roundTotal && page < MAX_PAGES) {
+                page += 1
+                val next = fetchClassPage(entryUrl, page, viewState)
+                if (next.page.classes.isEmpty()) break
+                roundClasses.addAll(next.page.classes)
+                classes.addAll(next.page.classes)
+                viewState = next.viewState
+                onProgress(XkProgress(XkPhase.CLASSES, classes.size, fetchedTotal))
+            }
+            store.save(termKey, rounds, roundId, roundClasses, emptyMap())
         }
 
-        // 2. baseName → 课程库 → 逐门大纲（多版本全关联）
+        // 2. baseName → 课程库 → 逐门大纲（多版本全关联；跨轮次按主干去重）
         val lib = courseLib()
         val syllabi = mutableMapOf<String, List<SyllabusEntry>>()
         val seenBaseNames = mutableSetOf<String>()
@@ -323,9 +379,7 @@ class XkCollector(
             }
             onProgress(XkProgress(XkPhase.SYLLABUS, index + 1, classes.size))
         }
-
-        // 3. 落库（合并语义见 [XkLocalStore.save]）
-        store.save(termKey, rounds, roundId, classes, syllabi)
+        store.saveSyllabi(termKey, syllabi)
         return store.load(termKey) ?: XkTermData(termKey, LocalDate.now(), rounds, classes, syllabi)
     }
 }

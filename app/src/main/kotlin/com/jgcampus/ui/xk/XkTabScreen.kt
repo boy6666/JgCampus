@@ -76,6 +76,8 @@ fun XkTabScreen() {
     // 筛选（Task 15A.5）：本地即搜 + chips
     var filterOpen by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf(XkFilter()) }
+    // 轮次类型切换（2026-12-21 用户反馈）：null=全部轮次；候选列表按它预过滤
+    var activeRoundId by remember { mutableStateOf<Int?>(null) }
     // 课程班详情（Task 15A.6）：null=关闭
     var detailId by remember { mutableStateOf<Int?>(null) }
     var timetableCourses by remember { mutableStateOf(emptyList<com.jgcampus.data.model.Course>()) }
@@ -125,10 +127,9 @@ fun XkTabScreen() {
             try {
                 val snapshot = app.client.fetchXkIndex()
                 serverTime = snapshot.serverTime
-                val round = snapshot.rounds.firstOrNull()
-                    ?: throw IllegalStateException("当前没有开放中的选课轮次")
-                progressText = "拉取课程班…"
-                val data = collector.collectAll(round.id)
+                progressText = "拉取全部轮次课程班…"
+                val data = collector.collectAllRounds()
+                    ?: throw IllegalStateException("当前没有可用的选课轮次")
                 termData = data
                 progressText = null
             } catch (e: Exception) {
@@ -221,9 +222,28 @@ fun XkTabScreen() {
                 }
                 HorizontalDivider()
             }
+            // 轮次类型切换（创新创业/通识/技能/专业…）：候选列表按它预过滤
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                androidx.compose.material3.FilterChip(
+                    selected = activeRoundId == null,
+                    onClick = { activeRoundId = null },
+                    label = { Text("全部轮次", fontSize = 12.sp) },
+                )
+                data.rounds.forEach { r ->
+                    androidx.compose.material3.FilterChip(
+                        selected = activeRoundId == r.id,
+                        onClick = { activeRoundId = r.id },
+                        label = { Text(roundShortName(r.name), fontSize = 12.sp) },
+                    )
+                }
+            }
             // 选课筛选（Task 15A.5）：搜索+星期/节次/老师/有无闭卷 → 结果列表
             val syllabi = data.syllabi
-            val filtered = applyFilter(data.classes, filter, syllabi)
+            val pool = data.classes.filter { activeRoundId == null || it.roundId == activeRoundId }
+            val filtered = applyFilter(pool, filter, syllabi)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -266,10 +286,11 @@ fun XkTabScreen() {
                 }
                 HorizontalDivider()
             }
-            // 刷新入口（节流随 Task 15A.7）
+            // 刷新入口（Task 15A.7 节流；2026-12-21 用户拍板：刷新=拉取全部轮次数据）
             Text(
-                if (refreshing) (progressText ?: "刷新中…") else "刷新数据",
+                if (refreshing) (progressText ?: "拉取中…") else "拉取全部轮次数据",
                 fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .clickable(enabled = !refreshing) { refresh() }
