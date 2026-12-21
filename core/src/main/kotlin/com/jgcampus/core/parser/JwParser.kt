@@ -253,7 +253,10 @@ object JwParser {
             for (tr in table.select("tr").drop(1)) {
                 val tds = tr.select("td").map { it.text().trim() }
                 if (tds.size < 9 || tds.any { it.contains("没有记录") }) continue
-                out.add(AdjustRecord(currentType, tds[2], tds[3], tds[4], tds[5], tds[6], tds[7], tds[8]))
+                // 类型逐行取「类型」列：调/停课表内调课与停课逐行混排，
+                // 网格渲染靠它区分（补课/调课加卡、停课置灰）；表级类型仅作缺列兜底
+                val type = tds.getOrNull(1)?.takeIf { it.contains("课") } ?: currentType
+                out.add(AdjustRecord(type, tds[2], tds[3], tds[4], tds[5], tds[6], tds[7], tds[8]))
             }
         }
         return out
