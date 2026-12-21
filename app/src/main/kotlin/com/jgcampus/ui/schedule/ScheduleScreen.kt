@@ -169,12 +169,17 @@ internal object SchedulePageCache {
 
 /**
  * 默认学期兜底（无「上次使用」记录时的升级过渡）：优先「今天落在其周次范围内」的在授学期，
- * 都没有再取最新缓存学期——避免冷启动默认落到未发布的新学期（无校历 → 周次双失效 → 全部页）。
+ * 都没有再取最新缓存学期——且绝不取超过日期推算当前学期（[maxRank]）的未来学期，
+ * 避免默认落到未发布的新学期（无校历 → 周次双失效 → 全部页）。
  */
 internal fun pickDefaultSemester(
     sems: List<Semester>,
     weekOfToday: (Semester) -> Int?,
-): Semester? = sems.firstOrNull { weekOfToday(it) != null } ?: sems.firstOrNull()
+    maxRank: Int = Int.MAX_VALUE,
+): Semester? {
+    val eligible = sems.filter { it.rank <= maxRank }
+    return eligible.firstOrNull { weekOfToday(it) != null } ?: eligible.firstOrNull()
+}
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -417,13 +422,15 @@ fun ScheduleScreen(
             .ifEmpty { app.cache.loadCachedSemesters() }
         if (sems.isEmpty()) return false
         semesters = sems
-        // 冷启动默认学期：上次使用的（持久化记录）> 在授学期（今天落在其周次内）> 最新缓存学期。
+        // 冷启动默认学期：上次使用的（持久化记录，且不得是未来学期——混显时代的污染记录自动失效）
+        // > 在授学期（今天落在其周次内）> 最新缓存学期（同样封顶）。
         // 首次使用无任何缓存时本函数返回 false，页面保持空白等每日同步（用户拍板 2026-12-20）。
+        val currentRank = Semester(JgClient.guessCurrentTmId()).rank
         val weekOfToday = sems.associate { it.tmId to app.cache.load(it)?.weekDates?.weekOf(LocalDate.now()) }
         val sem = selected ?: run {
-            val last = lastSemesterStore.load()
+            val last = lastSemesterStore.load()?.takeIf { Semester(it).rank <= currentRank }
             val picked = last?.let { id -> sems.firstOrNull { it.tmId == id } }
-                ?: pickDefaultSemester(sems) { s -> weekOfToday[s.tmId] }
+                ?: pickDefaultSemester(sems, { s -> weekOfToday[s.tmId] }, currentRank)
             picked.also { selected = it }
         } ?: return false
         val cached = app.cache.load(sem) ?: return false
