@@ -69,6 +69,9 @@ fun XkTabScreen() {
     var errorText by remember { mutableStateOf<String?>(null) }
     // 已选课程班 id（内存态；持久化随 Task 15A.6 换班/移除一起落 DataStore）
     val selectedIds = remember { mutableStateListOf<Int>() }
+    // 筛选（Task 15A.5）：本地即搜 + chips
+    var filterOpen by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf(XkFilter()) }
 
     val store = remember { XkLocalStore(File(app.filesDir, "xk_store_v1")) }
     val collector = remember {
@@ -204,6 +207,46 @@ fun XkTabScreen() {
                             it.firstId == cls.id || it.secondId == cls.id
                         },
                         onTap = { selectedIds.remove(cls.id) },
+                    )
+                }
+                HorizontalDivider()
+            }
+            // 选课筛选（Task 15A.5）：搜索+星期/节次/老师/有无闭卷 → 结果列表
+            val syllabi = data.syllabi
+            val filtered = applyFilter(data.classes, filter, syllabi)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { filterOpen = !filterOpen }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    if (filterOpen) "收起筛选" else "筛选课程",
+                    fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                filterSummary(filter, filtered.size)?.let {
+                    Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (filterOpen) {
+                XkFilterPanel(
+                    filter = filter,
+                    teachers = teacherOptions(data.classes),
+                    onChanged = { filter = it },
+                )
+                HorizontalDivider()
+            }
+            if (filter.isActive) {
+                filtered.forEach { cls ->
+                    XkResultRow(
+                        cls = cls,
+                        badge = examBadge(cls, syllabi),
+                        alreadySelected = cls.id in selectedIds,
+                        onTap = { /* 详情随 Task 15A.6 */ },
+                        onAdd = { if (cls.id !in selectedIds) selectedIds.add(cls.id) },
                     )
                 }
                 HorizontalDivider()
