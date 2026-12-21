@@ -3,6 +3,7 @@ package com.jgcampus.ui.xk
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.jgcampus.JgApplication
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
+import com.jgcampus.data.model.kDefaultSectionTimes
 import com.jgcampus.data.store.XkLocalStore
 import com.jgcampus.data.store.XkTermData
 import com.jgcampus.data.store.XkCollector
@@ -282,11 +284,21 @@ fun XkTabScreen() {
                 )
             }
             Spacer(Modifier.height(4.dp))
-            // 下学期课表网格（复用课表渲染；周次不筛——下学期未开课，全部展示）
-            ScheduleGrid(
-                courses = selected.map { toGridCourse(it) },
-                showTeacherName = true,
-            )
+            // 下学期课表网格（复用课表渲染；周次不筛——下学期未开课，全部展示）。
+            // ⚠️ 必须给确定高度：本页外层是 verticalScroll Column（给孩子的 maxHeight=∞），
+            // 而 ScheduleGrid 内部自带 verticalScroll + BoxWithConstraints 直传约束——
+            // 无界嵌入会在测量阶段抛 IllegalStateException（垂直滚动套垂直滚动，
+            // 2026-12-21 真机实证）。612dp = 表头 40 + 13 行 × 紧凑行高下限 44。
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(40.dp + 44.dp * kDefaultSectionTimes.size),
+            ) {
+                ScheduleGrid(
+                    courses = selected.map { toGridCourse(it) },
+                    showTeacherName = true,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
 
