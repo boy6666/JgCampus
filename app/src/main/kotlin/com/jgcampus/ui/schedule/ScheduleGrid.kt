@@ -7,6 +7,7 @@ package com.jgcampus.ui.schedule
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
@@ -85,6 +86,16 @@ private data class PlacedCourse(
     val moved: Boolean,
 )
 
+/** 调停补课实时卡（已按学生过滤、节次已转行号）：渲染为网格上的附加卡片。 */
+data class AdjustCard(
+    val date: LocalDate,
+    val startRow: Int,
+    val endRow: Int,
+    val type: String,        // 补课 / 调课
+    val courseName: String,  // 记录原文（含班级后缀，显示取主干）
+    val room: String,
+)
+
 /** 课程表周视图网格（Material 3，自适应铺满布局）。 */
 @Composable
 fun ScheduleGrid(
@@ -114,6 +125,10 @@ fun ScheduleGrid(
     todoBadgeUrgent: Boolean = false,
     /** 点徽标打开待办页 */
     onTodoBadgeTap: (() -> Unit)? = null,
+    /** 调停补课实时卡（PRD §2.11）：已匹配学生本人的补课/调课记录 */
+    adjustCards: List<AdjustCard> = emptyList(),
+    /** 停课置灰：key = "日期|课名主干" → 被停的网格行号集合 */
+    cancelMarks: Map<String, Set<Int>> = emptyMap(),
 ) {
     val headerHeightDp = 40.dp
     val timeColumnWidth = 48.dp
@@ -325,8 +340,11 @@ fun ScheduleGrid(
                     // 放假日的自然课要置灰；借到补班列的那份照常显示
                     val onHoliday = !p.moved &&
                         dayPlans.getOrNull(p.column - 1)?.holidayName != null
+                    // 停课记录：该日期该节次的课被停 → 原课卡置灰（与「不上了」同视觉）
+                    val cancelled = cardDate != null &&
+                        cancelMarks["$cardDate|${c.name}"]?.any { it in c.sections } == true
                     val dimmed = cardDate != null &&
-                        (onHoliday || c.skipKey(cardDate) in skippedKeys)
+                        (onHoliday || cancelled || c.skipKey(cardDate) in skippedKeys)
                     CourseCard(
                         c = c,
                         dayIndex = p.column,
@@ -340,6 +358,22 @@ fun ScheduleGrid(
                         moved = p.moved,
                         dimmed = dimmed,
                         onDetail = { onCourseDetail?.invoke(c, cardDate) },
+                    )
+                }
+                // 调停补课实时卡（补课/调课 → 网格加卡；停课 → 上方置灰）
+                for (card in adjustCards) {
+                    val col = currentWeekDates?.indexOf(card.date)?.plus(1) ?: 0
+                    if (col < 1) continue
+                    val start = card.startRow.coerceIn(1, sectionCount)
+                    val span = (card.endRow - card.startRow + 1).coerceIn(1, sectionCount - start + 1)
+                    AdjustCardView(
+                        card = card,
+                        dayIndex = col,
+                        dayWidth = dayW,
+                        rowHeight = rowH,
+                        compact = dayW < compactThreshold.value,
+                        span = span,
+                        isDark = isDark,
                     )
                 }
             }
@@ -462,6 +496,57 @@ private fun CourseCard(
                     .fillMaxWidth()
                     .padding(horizontal = 2.dp, vertical = 2.dp),
             )
+        }
+    }
+}
+
+/** 调停补课实时卡：绿色系区分日常课，「补/调」徽标 + 课名主干 + 教室。 */
+@Composable
+private fun AdjustCardView(
+    card: AdjustCard,
+    dayIndex: Int,
+    dayWidth: Float,
+    rowHeight: Float,
+    compact: Boolean,
+    span: Int,
+    isDark: Boolean,
+) {
+    val accent = if (isDark) Color(0xFF7BC894) else Color(0xFF1E8E4C)
+    val badge = if (card.type.contains("补")) "补" else "调"
+    val title = "$badge·${card.courseName.substringBefore("(")}"
+    Box(
+        Modifier
+            .offset(
+                x = (48f + (dayIndex - 1) * dayWidth + 1.5f).dp,
+                y = ((card.startRow - 1) * rowHeight + 1.5f).dp,
+            )
+            .width((dayWidth - 3f).dp)
+            .height((span * rowHeight - 3f).dp)
+            .clip(RoundedCornerShape(if (compact) 10.dp else 15.dp))
+            .background(accent.copy(alpha = 0.16f))
+            .border(1.dp, accent, RoundedCornerShape(if (compact) 10.dp else 15.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 3.dp)) {
+            Text(
+                title,
+                fontSize = if (compact) 9.5.sp else 11.sp,
+                lineHeight = if (compact) 11.sp else 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = if (compact) 2 else 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (card.room.isNotBlank() && (!compact || span >= 2)) {
+                Text(
+                    card.room,
+                    fontSize = if (compact) 8.5.sp else 9.5.sp,
+                    lineHeight = 10.sp,
+                    color = accent.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

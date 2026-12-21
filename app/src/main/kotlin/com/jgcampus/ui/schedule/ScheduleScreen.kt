@@ -78,7 +78,10 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.Loop
 import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
+import com.jgcampus.data.model.semanticTextToRows
 import com.jgcampus.data.pref.LastSemesterStore
+import com.jgcampus.core.logic.AdjustMatcher
+import com.jgcampus.core.model.AdjustRecord
 import com.jgcampus.data.store.TodoItem
 import com.jgcampus.data.store.TodoPrefs
 import com.jgcampus.ui.todo.TodoOrdering
@@ -208,6 +211,33 @@ fun ScheduleScreen(
     LaunchedEffect(Unit) { TodoPrefs(ctx).flow().collect { todos = it } }
     val todayTodos = TodoOrdering.todayItems(todos, LocalDateTime.now())
     val todoBadgeUrgent = todayTodos.any { TodoOrdering.isUrgent(it, LocalDateTime.now()) }
+    // 调停补课实时课表（PRD §2.11）：baseline 由每日同步/2h 轮询写好，这里只读+匹配+转行号
+    var adjustRecords by remember { mutableStateOf<List<AdjustRecord>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+    }
+    val studentCourses = courses.map { AdjustMatcher.StudentCourse(it.name, it.className) }
+    val adjustCards = remember(adjustRecords, courses) {
+        AdjustMatcher.personalRecords(adjustRecords, studentCourses).mapNotNull { r ->
+            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: return@mapNotNull null
+            val rows = semanticTextToRows(r.section)
+            if (rows.isEmpty()) return@mapNotNull null
+            AdjustCard(date, rows.first(), rows.last(), r.type, r.courseName, r.room)
+        }
+    }
+    val cancelMarks = remember(adjustRecords, courses) {
+        val marks = mutableMapOf<String, MutableSet<Int>>()
+        for (r in adjustRecords) {
+            if (r.type != "停课") continue
+            if (!AdjustMatcher.isPersonal(r, studentCourses)) continue
+            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: continue
+            val rows = semanticTextToRows(r.section)
+            if (rows.isEmpty()) continue
+            val key = "$date|${r.courseName.substringBefore("(").trim()}"
+            marks.getOrPut(key) { mutableSetOf() }.addAll(rows)
+        }
+        marks as Map<String, Set<Int>>
+    }
     // 显示开关走 DataStore Flow 订阅：设置页切换后立即生效，无需重启
     var showStudentName by remember { mutableStateOf(false) }
     var showTeacherName by remember { mutableStateOf(true) }
@@ -365,6 +395,8 @@ fun ScheduleScreen(
         val matchWd = wd.usableFor(sem, SchedulePageCache.semestersState.value.firstOrNull())
             ?: prevWd
         app.cache.save(sem, result, matchWd)
+        // 手动/每日同步后顺带刷新调停补课基线读数（写盘由 DailySync/轮询负责，这里只重读）
+        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
         courses = result.courses
         studentName = result.studentName
         weekDates = matchWd
@@ -833,6 +865,8 @@ fun ScheduleScreen(
                                             todoBadgeCount = todayTodos.size,
                                             todoBadgeUrgent = todoBadgeUrgent,
                                             onTodoBadgeTap = { onNavigate(13) },
+                                            adjustCards = adjustCards,
+                                            cancelMarks = cancelMarks,
                                             onCourseDetail = { c, d -> detailCourse = c; detailDate = d },
                                         )
                                     }
