@@ -43,7 +43,9 @@ import androidx.compose.ui.unit.sp
 import com.jgcampus.JgApplication
 import com.jgcampus.core.net.XyfwException
 import com.jgcampus.data.electric.ElectricCache
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -73,6 +75,15 @@ fun ElectricScreen(onBack: () -> Unit) {
     var xh by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 
+    /** 查询并落缓存：网络段必须在 IO 线程（XyfwClient 是同步 OkHttp，主线程调 = NetworkOnMainThreadException）。 */
+    suspend fun fetchAndCache(type: String) {
+        val records = withContext(Dispatchers.IO) { app.xyfw.fetchElectric(type) }
+        val fresh = ElectricCache(type, records, System.currentTimeMillis())
+        app.store.saveElectricCache(fresh)
+        cache = fresh
+        needLogin = false
+    }
+
     fun refresh(force: Boolean) {
         val type = TYPE_VALUES[typeIndex]
         scope.launch {
@@ -87,11 +98,7 @@ fun ElectricScreen(onBack: () -> Unit) {
                 }
             }
             try {
-                val records = app.xyfw.fetchElectric(type)
-                val fresh = ElectricCache(type, records, System.currentTimeMillis())
-                app.store.saveElectricCache(fresh)
-                cache = fresh
-                needLogin = false
+                fetchAndCache(type)
             } catch (e: XyfwException) {
                 if (e.sessionExpired) {
                     // cookie 失效（不一致）→ 有记住的凭据就自动重登刷新 cookie、重试一次；
@@ -99,12 +106,8 @@ fun ElectricScreen(onBack: () -> Unit) {
                     val creds = runCatching { app.store.loadCredentials() }.getOrNull()
                     if (creds?.password != null) {
                         try {
-                            app.xyfw.login(creds.username, creds.password!!)
-                            val records = app.xyfw.fetchElectric(type)
-                            val fresh = ElectricCache(type, records, System.currentTimeMillis())
-                            app.store.saveElectricCache(fresh)
-                            cache = fresh
-                            needLogin = false
+                            withContext(Dispatchers.IO) { app.xyfw.login(creds.username, creds.password!!) }
+                            fetchAndCache(type)
                         } catch (e2: Exception) {
                             needLogin = true
                             errorMsg = e2.message
@@ -181,7 +184,7 @@ fun ElectricScreen(onBack: () -> Unit) {
                                     loading = true
                                     errorMsg = null
                                     try {
-                                        app.xyfw.login(xh.trim(), password)
+                                        withContext(Dispatchers.IO) { app.xyfw.login(xh.trim(), password) }
                                         password = ""
                                         refresh(force = true)
                                     } catch (e: XyfwException) {
