@@ -52,3 +52,13 @@ fun sectionToGridRow(section: Int): Int = when (section) {
     in 1..4 -> section
     else -> section + 2 // 第 5-11 节
 }
+
+/**
+ * 语义节次文本 → 网格行号列表（补课记录 / 老缓存兜底共用）。
+ * "5-6节"→[7,8]、"午1-午2节"→[5,6]：先把午间文字码归一成 51/52，再逐节走 [sectionToGridRow]。
+ */
+fun semanticTextToRows(raw: String): List<Int> =
+    parseSections(raw.replace("午1", "51").replace("午2", "52"))
+        .map { sectionToGridRow(it) }
+        .distinct()
+        .sorted()
