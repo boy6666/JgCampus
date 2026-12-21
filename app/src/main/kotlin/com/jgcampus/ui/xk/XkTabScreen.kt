@@ -45,6 +45,7 @@ import com.jgcampus.data.store.XkProgress
 import com.jgcampus.ui.ScreenScaffold
 import com.jgcampus.ui.schedule.ScheduleGrid
 import java.io.File
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 /**
@@ -67,11 +68,19 @@ fun XkTabScreen() {
     var refreshing by remember { mutableStateOf(false) }
     var progressText by remember { mutableStateOf<String?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
-    // 已选课程班 id（内存态；持久化随 Task 15A.6 换班/移除一起落 DataStore）
+    // 已选课程班 id（DataStore 持久化，Task 15A.6）
     val selectedIds = remember { mutableStateListOf<Int>() }
+    val selectionPrefs = remember { com.jgcampus.data.store.XkSelectionPrefs(app) }
     // 筛选（Task 15A.5）：本地即搜 + chips
     var filterOpen by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf(XkFilter()) }
+    // 课程班详情（Task 15A.6）：null=关闭
+    var detailId by remember { mutableStateOf<Int?>(null) }
+    var timetableCourses by remember { mutableStateOf(emptyList<com.jgcampus.data.model.Course>()) }
+
+    fun persistSelection() {
+        scope.launch { runCatching { selectionPrefs.save(selectedIds.toList()) } }
+    }
 
     val store = remember { XkLocalStore(File(app.filesDir, "xk_store_v1")) }
     val collector = remember {
@@ -85,6 +94,10 @@ fun XkTabScreen() {
 
     LaunchedEffect(Unit) {
         termData = runCatching { store.loadLatest() }.getOrNull()
+        runCatching { selectionPrefs.flow().firstOrNull() }.getOrNull()?.let {
+            selectedIds.clear()
+            selectedIds.addAll(it)
+        }
         loading = false
     }
 
@@ -206,7 +219,7 @@ fun XkTabScreen() {
                         clashed = findClashPairs(selected).any {
                             it.firstId == cls.id || it.secondId == cls.id
                         },
-                        onTap = { selectedIds.remove(cls.id) },
+                        onTap = { detailId = cls.id },
                     )
                 }
                 HorizontalDivider()
@@ -245,8 +258,13 @@ fun XkTabScreen() {
                         cls = cls,
                         badge = examBadge(cls, syllabi),
                         alreadySelected = cls.id in selectedIds,
-                        onTap = { /* 详情随 Task 15A.6 */ },
-                        onAdd = { if (cls.id !in selectedIds) selectedIds.add(cls.id) },
+                        onTap = { detailId = cls.id },
+                        onAdd = {
+                            if (cls.id !in selectedIds) {
+                                selectedIds.add(cls.id)
+                                persistSelection()
+                            }
+                        },
                     )
                 }
                 HorizontalDivider()
@@ -275,6 +293,37 @@ fun XkTabScreen() {
                 showTeacherName = true,
             )
             Spacer(Modifier.height(24.dp))
+        }
+
+        // 课程班详情（Task 15A.6）：大纲多版本+考核表+冲突预检+添加/移除/换班。
+        // 已有课表源暂空（下学期课表发布后接线，纯函数合同已测——13C.3 反向复用）
+        data.classes.firstOrNull { it.id == detailId }?.let { detailCls ->
+            val selectedNow = data.classes.filter { it.id in selectedIds }
+            CourseClassDetailDialog(
+                cls = detailCls,
+                syllabusEntries = data.syllabi[detailCls.baseName].orEmpty(),
+                clashTexts = clashTexts(
+                    detailCls,
+                    selectedNow.filter { it.id != detailCls.id },
+                    timetableCourses,
+                ),
+                alreadySelected = detailCls.id in selectedIds,
+                siblings = data.classes.filter { it.baseName == detailCls.baseName },
+                onDismiss = { detailId = null },
+                onToggleSelect = {
+                    if (detailCls.id in selectedIds) selectedIds.remove(detailCls.id)
+                    else selectedIds.add(detailCls.id)
+                    persistSelection()
+                    detailId = null
+                },
+                onSwapTo = { target ->
+                    val next = swapClass(selectedIds.toList(), detailCls.id, target.id)
+                    selectedIds.clear()
+                    selectedIds.addAll(next)
+                    persistSelection()
+                    detailId = null
+                },
+            )
         }
     }
 }
