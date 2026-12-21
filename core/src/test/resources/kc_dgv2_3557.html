@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<div id="main2">
+  <h3>查看课程教学大纲(指导版)2.0版</h3>
+  <div id="page-nav">
+  <table cellpadding="0">
+    <tr><td>&nbsp;
+<input type="button" value="返回列表" onclick="fnOnUrlChange('/student/index.php?c=Kc&a=index');" />
+    </td></tr>
+  </table>
+  </div>
+  <div id="content">
+
+  <p class="b">&nbsp;一、课程基本信息</p>
+  <table cellpadding="0" class="data small solid">
+    <thead>
+    <tr>
+      <th>课程名称</th>
+      <th>学分</th>
+      <th>总学时</th>
+      <th>理论学时</th>
+      <th>实践学时</th>
+      <th>课程管理单位</th>
+      <th>教研室</th>
+      <th>校选课类别</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr class="even">
+      <td>货币银行学(A)</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td>
+48      </td>
+      <td>
+0      </td>
+      <td>会计与金融学院</td>
+      <td>金融学教研室</td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  <br style="display:inline;line-height:2px;" />
+
+  <table cellpadding="0" class="form">
+    <tr>
+      <th width="90">课程代码</th>
+      <td class="left"></td>
+    </tr>
+    <tr>
+      <th>英文名称</th>
+      <td class="left">Economics　of Money and Banking（A)</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;二、课程性质、目的与要求</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td class="left">本课程是以货币运行规律为研究对象的一门理论与实践相结合的经济学课程，是财政金融系的一门重要基础理论课与入门课程，一般在大二开设。该课程是在假设学生已经完全掌握宏观经济学和微观经济学基础知识的前提条件下进行讲授，主要以理论授课为主。通过本课程的学习，使学生掌握货币、信用、银行、金融市场的基本知识，熟悉银行、资本市场运作的专业知识和技能；对金融活动及其宏观金融调控的理论、运行机制和方法、手段等有较全面的理解和掌握。同时使学生掌握观察和分析金融问题的正确方法，培养辨析金融理论和解决金融实际问题的能力，树立正确的金融意识和全新的金融理念。<br />
+课程要求：通过本课程的学习要求学生能够扎实掌握金融学的基础知识、基本理论，了解本学科理论的前沿性课题，能够理论结合实际，解释国际、国内发生的金融事件和金融现象。通过金融理论的学习，掌握分析与解决金融问题的能力及培养自身对国际国内金融现象的洞察能力。</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;三、先修要求</p>
+  <p>&nbsp;<span class="b">修读条件</span></p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td class="left">扎实掌握宏微观经济学基础知识</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p>&nbsp;<span class="b">先修课程</span>：该课程必须修读合格方能开始本课程的学习</p>
+  <table cellpadding="0" class="data small solid" id="data_table" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">课程代码</th>
+      <th>课程名称</th>
+      <th width="200">课程学分</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td>1</td>
+      <td>11114</td>
+      <td class="left">宏观经济学原理(A)</td>
+      <td>3</td>
+    </tr>
+        </tbody>
+    <tr><td class="left" colspan="6">&nbsp;&nbsp;
+<b>先修关系</b>：
+AND    </td></tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;四、课程基本内容</p>
+  <table cellpadding="0" class="data small solid" id="data_table2" no_mark>
+    <thead>
+    <tr>
+      <th>标题</th>
+      <th width="80">理论学时</th>
+      <th width="80">实践学时</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left">导论 （2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：货币银行学课程的基本介绍。<br />
+　　基本要求：掌握货币银行学课程的主要研究对象。<br />
+　　重点：为什么研究货币、银行与金融市场。<br />
+　　      </td>
+    </tr>
+        <tr>
+      <td class="left">第一讲 金融体系概览（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+　基本内容：比较对比直接融资和间接融资。<br />
+　　基本要求：掌握金融体系的基本功能。<br />
+　　重点：金融市场的结构和构成要素、金融中介在交易成本、风险分担和信息成本方面的作用。<br />
+　　难点：金融中介在交易成本、风险分担和信息成本方面的作用      </td>
+    </tr>
+        <tr>
+      <td class="left">第二讲 什么是货币（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：货币的五大职能、货币的定义、货币层次的划分。<br />
+　　基本要求：理解货币的五大职能以及货币的定义，掌握货币的划分。<br />
+　　重点：货币的五大职能作用及相互关系、货币的层次。<br />
+　　难点：价值尺度与流通手段两大基本职能的意义、货币的划分标准。      </td>
+    </tr>
+        <tr>
+      <td class="left">第三讲 理解利率（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：利率 的计量、现值和终值、到期收益率的计算、利率与回报率的区别。<br />
+　　基本要求：掌握利率的涵义，计算和种类。<br />
+　　重点：各种工具到期收益率的计算。<br />
+　　难点：各种工具到期收益率的计算      </td>
+    </tr>
+        <tr>
+      <td class="left">第四讲理解利率（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：利率 的计量、现值和终值、到期收益率的计算、利率与回报率的区别。<br />
+　　基本要求：掌握利率的涵义，计算和种类。<br />
+　　重点：各种工具到期收益率的计算。<br />
+　　难点：各种工具到期收益率的计算      </td>
+    </tr>
+        <tr>
+      <td class="left">第五讲 利率的行为（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：均衡利率的决定与变动。<br />
+　　基本要求：掌握分析利率决定和变动的几大理论。<br />
+　　重点：流动性偏好理论与债券供求理论、资产需求决定因素。<br />
+　　难点：决定和影响均衡利率的因素。      </td>
+    </tr>
+        <tr>
+      <td class="left">第六讲 利率的风险结构和期限结构（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：利率的风险结构、利率的期限结构理论。<br />
+　　基本要求：掌握影响债券利率的三大因素和收益率曲线不同形状的分析。<br />
+　　重点：决定不同债券利率的因素、收益率曲线的三个重要经验事实和理论解释。<br />
+　　难点：收益率曲线的三个重要经验事实和理论解释      </td>
+    </tr>
+        <tr>
+      <td class="left">第七讲 利率的风险结构和期限结构2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：利率的风险结构、利率的期限结构理论。<br />
+　　基本要求：掌握影响债券利率的三大因素和收益率曲线不同形状的分析。<br />
+　　重点：决定不同债券利率的因素、收益率曲线的三个重要经验事实和理论解释。<br />
+　　难点：收益率曲线的三个重要经验事实和理论解释      </td>
+    </tr>
+        <tr>
+      <td class="left">第八讲 金融结构的经济学分析（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：世界各国金融结构的基本事实，交易成本和信息不对称。<br />
+　　基本要求：理解金融结构的八大事实，掌握信息不对称的后果，掌握解决逆向选择和道德风险的措施。<br />
+　　重点：理解信息不对称对金融结构的影响，掌握逆向选择和道德风险引发的问题及解决对策。<br />
+　　难点：理解信息不对称对金融结构的影响，掌握逆向选择和道德风险引发的问题及解决对策      </td>
+    </tr>
+        <tr>
+      <td class="left">第九讲 金融结构的经济学分析2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：世界各国金融结构的基本事实，交易成本和信息不对称。<br />
+　　基本要求：理解金融结构的八大事实，掌握信息不对称的后果，掌握解决逆向选择和道德风险的措施。<br />
+　　重点：理解信息不对称对金融结构的影响，掌握逆向选择和道德风险引发的问题及解决对策。<br />
+　　难点：理解信息不对称对金融结构的影响，掌握逆向选择和道德风险引发的问题及解决对策      </td>
+    </tr>
+        <tr>
+      <td class="left">第十讲 银行业与金融机构的管理（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：银行的资产负债表，银行的基本业务、银行管理的基本原则、信用风险管理、利率风险管理。<br />
+　　基本要求：了解银行的资产负债表构成，掌握其基本业务，银行管理的基本原则。<br />
+　　重点：银行业务，银行管理内容、管理原则。<br />
+　　难点：银行管理的原则和内容。      </td>
+    </tr>
+        <tr>
+      <td class="left">第十一讲 银行业与金融机构的管理（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+　基本内容：银行的资产负债表，银行的基本业务、银行管理的基本原则、信用风险管理、利率风险管理。<br />
+　　基本要求：了解银行的资产负债表构成，掌握其基本业务，银行管理的基本原则。<br />
+　　重点：银行业务，银行管理内容、管理原则。<br />
+　　难点：银行管理的原则和内容。      </td>
+    </tr>
+        <tr>
+      <td class="left">第十二讲 金融监管的经济学分析 （2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：金融监管存在的原因、金融监管的类型<br />
+　　基本要求：理解并掌握金融监管的原因及类型<br />
+　　重点：理解金融监管的原因。<br />
+　　难点：监管的类型      </td>
+    </tr>
+        <tr>
+      <td class="left">第十三讲　金融监管的经济学分析（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+　基本内容：金融监管存在的原因、金融监管的类型<br />
+　　基本要求：理解并掌握金融监管的原因及类型<br />
+　　重点：理解金融监管的原因。<br />
+　　难点：监管的类型<br />
+　　难点：卖空、买空的实际运用、分析金融衍生工具买卖双方的风险和收益。      </td>
+    </tr>
+        <tr>
+      <td class="left">第十四讲 银行业：结构与竞争（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：银行体系的历史发展、金融创新的内容<br />
+　　基本要求：了解美国银行体系的历史发展、金融创新的内容。<br />
+　　重点: 金融创新的内容<br />
+　　      </td>
+    </tr>
+        <tr>
+      <td class="left">第十五讲 银行业：结构与竞争（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：美国商业银行的结构、银行业与其他金融服务业。<br />
+　　基本要求：了解美国商业银行的结构和发展趋势<br />
+　　重点: 美国商业银行的结构和发展趋势<br />
+　　      </td>
+    </tr>
+        <tr>
+      <td class="left">第十六讲 中央银行与联邦储备系统（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：中央银行的一般性内容、美联储的结构。<br />
+　　基本要求：了解和掌握中央银行的产生发展、职能、业务，了解美国联邦储备体系的产生与结构。<br />
+　　重点：了解和掌握中央银行的产生发展、职能、业务<br />
+　　      </td>
+    </tr>
+        <tr>
+      <td class="left">第十七讲 中央银行与联邦储备系统（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：美联储的独立性问题<br />
+重点：理解央行保持独立性的意义<br />
+难点：掌握央行独立性问题的讨论      </td>
+    </tr>
+        <tr>
+      <td class="left">第十八讲 货币创造过程（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：货币供给的参与者，央行控制基础货币。　　<br />
+基本要求：理解和掌握央行如何控制基础货币来调控货币供给量。　　<br />
+重点：央行对基础货币的控制过程　　<br />
+难点：央行对基础货币控制的过程      </td>
+    </tr>
+        <tr>
+      <td class="left">第十九讲　货币创造过程（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：商行多倍存款创造过程，影响货币供给的因素和货币乘数的推导<br />
+　　基本要求：掌握存款货币的创造过程、存款货币银行在货币供给中的重要作用。<br />
+　　重点；货币创造机制的过程及影响因素，中央银行、商业银行、个人三者对货币创造的影响。<br />
+　　难点：货币创造的简单模型与复杂模型、基础货币与货币供给之间的关系。      </td>
+    </tr>
+        <tr>
+      <td class="left">第二十讲　货币需求理论（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：各种货币需求理论及其比较。<br />
+　　基本要求：了解各个经济学派对货币需求的产生原因的分析，并掌握各种货币需求模型；分析各微观经济主体的行为对货币需求量产生的影响。<br />
+　　重点：费雪方程式和剑桥方程式、凯恩斯学派的流动性偏好理论及弗里德曼的货币需求理论对货币需求的产生原因的分析，各微观经济主体的行为对货币需求产生的影响。<br />
+　　难点：货币需求理论及其模型表达式。      </td>
+    </tr>
+        <tr>
+      <td class="left">第二十一讲 货币政策工具（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：货币政策三大调控工具及比较、非常规的货币政策工具。<br />
+　　基本要求：常规调控工具的使用与效用分析，非常规货币政策工具的运用。<br />
+　　重点：货币当局对货币供给量调控的三大法宝。<br />
+　　难点：央行三大法宝作用原理与效果比较。      </td>
+    </tr>
+        <tr>
+      <td class="left">第二十二讲 货币政策操作：战略与战术（2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+　基本内容：货币政策的目标、通胀目标制、战术<br />
+　　基本要求：掌握货币政策的五大目标，了解通胀目标制度的优势与缺陷，<br />
+　　重点：货币政策的五大目标和通胀目标制度。<br />
+　　难点：通胀目标制度的优点与缺陷。      </td>
+    </tr>
+        <tr>
+      <td class="left">第二十三讲 货币政策传导机制 （2课时）</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+基本内容：货币政策传导机制和中介指标；货币政策效应；货币政策与财政政策的配合。<br />
+　　基本要求：了解货币政策的目标，货币政策工具，货币政策效应；货币政策与财政政策的配合，并掌握货币政策的传导机制。<br />
+　　重点：货币政策的制定，货币政策工具的选择及对经济运行的影响、货币政策的实施。<br />
+　　难点：货币政策传导机制和货币政策效应。      </td>
+    </tr>
+        </tbody>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;五、教材与教学参考资料</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <th width="90">建议使用教材</th>
+      <td class="left">《货币金融学》（第11版）弗里德里克.米什金著，中国人民大学出版社。</td>
+    </tr>
+    <tr>
+      <th>教学参考资料</th>
+      <td class="left">《金融学》 第二版 李健主编 高等教育出版社<br />
+《金融学》黄达编著，中国人民大学出版社<br />
+《金融学案例分析》谢群周兰 社会科学文献出版社</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="khfs">&nbsp;六、考核方式与要求</p>
+  <table cellpadding="0" class="data small solid" id="data_table3" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">构成名称</th>
+      <th width="200">考核方式</th>
+      <th width="100">成绩比例</th>
+      <th>备注</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td>1</td>
+      <td>出勤</td>
+      <td>课堂点名</td>
+      <td>10</td>
+      <td class="left">迟到三次扣2分，旷课一次扣2分</td>
+    </tr>
+        <tr>
+      <td>2</td>
+      <td>平时</td>
+      <td>作业、课堂提问、小测</td>
+      <td>30</td>
+      <td class="left">作业未提交一次扣5分。</td>
+    </tr>
+        <tr>
+      <td>3</td>
+      <td>期末</td>
+      <td>闭卷</td>
+      <td>60</td>
+      <td class="left"></td>
+    </tr>
+        </tbody>
+  </table>
+  </div>
+</div>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>

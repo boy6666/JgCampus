@@ -21,11 +21,16 @@ class JgClientXkTest {
         private val viewHtml: String = "",
     ) : JwClient() {
         val rawUrls = mutableListOf<String>()
+        val postedForms = mutableListOf<Pair<String, Map<String, String>>>()
         override fun fetchXkIndexHtml(): String = indexHtml
         override fun fetchXkViewHtml(roundId: Int, page: Int): String = viewHtml
         override fun fetchRawHtml(url: String): String {
             rawUrls.add(url)
-            return "<html><body>大纲正文</body></html>"
+            return viewHtml.ifEmpty { "<html><body>正文</body></html>" }
+        }
+        override fun postFormRelative(path: String, form: Map<String, String>): String {
+            postedForms.add(path to form)
+            return viewHtml
         }
     }
 
@@ -63,12 +68,39 @@ class JgClientXkTest {
     }
 
     @Test
-    fun `fetchXkClasses - 透传解析分页`() = runBlocking {
+    fun `fetchXkClasses - view 形态 GET 分页`() = runBlocking {
         val client = JgClient(StubJw(indexHtml(), viewHtml()))
-        val page = client.fetchXkClasses(461, 1)
-        assertEquals(188, page.total)
-        assertEquals(1, page.classes.size)
-        assertEquals("《道德经》导读", page.classes.first().baseName)
+        val result = client.fetchXkClasses("/student/index.php?c=Xk&a=view&id=461", 1)
+        assertEquals(188, result.page.total)
+        assertEquals(1, result.page.classes.size)
+        assertEquals("《道德经》导读", result.page.classes.first().baseName)
+    }
+
+    @Test
+    fun `fetchXkClasses - Random 翻页走 POST 且 EVENTTARGET 恒为 Page`() = runBlocking {
+        val stub = StubJw(indexHtml(), viewHtml())
+        val client = JgClient(stub)
+        val vs = "YTozMzp7dGVzdA=="
+        val result = client.fetchXkClasses("/student/index.php?c=Xk&a=Random&id=1422", 2, vs)
+        // 红线黄金值：翻页表单只含 Page 动作，绝不含 Add
+        val (path, form) = stub.postedForms.single()
+        assertEquals("/student/index.php?c=Xk&a=Random", path)
+        assertEquals("Page", form["__EVENTTARGET"])
+        assertEquals("2", form["__EVENTARGUMENT"])
+        assertEquals(vs, form["__VIEWSTATE"])
+        assertTrue(form.values.none { it == "Add" })
+        assertEquals(1, result.page.classes.size)
+    }
+
+    @Test
+    fun `fetchXkClasses - Random 翻页缺 VIEWSTATE 报错`() = runBlocking {
+        val client = JgClient(StubJw(indexHtml(), viewHtml()))
+        try {
+            client.fetchXkClasses("/student/index.php?c=Xk&a=Random&id=1422", 2, null)
+            fail("应抛 IllegalStateException")
+        } catch (e: IllegalStateException) {
+            assertTrue(e.message!!.contains("VIEWSTATE"))
+        }
     }
 
     @Test

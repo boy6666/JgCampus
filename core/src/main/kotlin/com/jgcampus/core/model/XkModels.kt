@@ -5,7 +5,7 @@ package com.jgcampus.core.model
  * 状态门控由 UI 按 entryState + start/end + 服务器时间推导。
  */
 data class XkRound(
-    val id: Int,             // 详情链接 ?c=Xk&a=view&id=N
+    val id: Int,             // 详情/进入链接 id（进行中会换成 Random 系新 id）
     val name: String,        // 选课名称
     val major: String,       // 专业（"不限"=全校平台）
     val grade: String,       // 年级，如 2024
@@ -15,7 +15,9 @@ data class XkRound(
     val roundRule: String,   // 轮次原则，如 "1 (随机筛选)"
     val start: String,       // 开始时间 "2026-12-21 12:00"
     val end: String,         // 结束时间
-    val entryState: String,  // 进入列原文：未开始/…
+    val entryState: String,  // 进入列原文：未开始 / 进入（按钮「进 入」归一）
+    /** 进入/详情入口相对 URL（"…c=Xk&a=view&id=N" 或进行中 "…a=Random&id=N"，2026-12-21 实测双态）。 */
+    val entryUrl: String = "",
 )
 
 /** 课程班（轮次详情一行 + 折叠行备注），时间地点解析与课表同源格式。 */
@@ -35,6 +37,8 @@ data class XkCourseClass(
     val room: String,        // 可为 "待定"；无法解析=""
     val weeks: List<Int>,    // 解析自 timeText 周次段；无法解析=空
     val limit: Int,          // 限选人数
+    /** 已报名人数（Random 进行中布局独有；view 未开始布局无此列 → -1 未知）。 */
+    val enrolled: Int = -1,
     val note: String,        // 折叠行：备注信息
     val preKnowledge: String, // 折叠行：预前知识
     val limitDesc: String,   // 折叠行：限制描述

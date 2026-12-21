@@ -87,7 +87,9 @@ fun XkTabScreen() {
         XkCollector(
             store = store,
             fetchRounds = { app.client.fetchXkIndex().rounds },
-            fetchClassPage = { id, page -> app.client.fetchXkClasses(id, page) },
+            fetchClassPage = { entryUrl, page, viewState ->
+                app.client.fetchXkClasses(entryUrl, page, viewState)
+            },
             fetchSyllabusHtml = { url -> app.client.fetchSyllabusHtml(url) },
         )
     }
@@ -361,11 +363,13 @@ private fun RoundStatusRow(round: XkRound, serverTime: String?) {
                 modifier = Modifier
                     .clickable {
                         runCatching {
+                            // 红线：仅深链跳转教务（轮次入口双态 URL），App 内无任何提交动作
+                            val path = round.entryUrl.ifEmpty {
+                                "/student/index.php?c=Xk&a=index"
+                            }
                             val intent = android.content.Intent(
                                 android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse(
-                                    "http://jw.xujc.com/student/index.php?c=Xk&a=index",
-                                ),
+                                android.net.Uri.parse("http://jw.xujc.com$path"),
                             )
                             ctx.startActivity(intent)
                         }

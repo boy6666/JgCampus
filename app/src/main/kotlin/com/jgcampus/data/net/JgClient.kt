@@ -5,6 +5,7 @@ import com.jgcampus.core.logic.WeekResolver
 import com.jgcampus.core.logic.sectionToGridRow
 import com.jgcampus.core.net.JwClient
 import com.jgcampus.core.net.JwSessionCheck
+import com.jgcampus.core.net.XkPaging
 import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.JwParser
 import com.jgcampus.core.parser.XkParser
@@ -212,13 +213,34 @@ class JgClient(private val jw: JwClient) {
         )
     }
 
-    /** 选课轮次详情一页（课程班 30 条/页）。 */
-    suspend fun fetchXkClasses(roundId: Int, page: Int): com.jgcampus.core.model.XkClassPage =
-        withContext(Dispatchers.IO) {
-            val html = jw.fetchXkViewHtml(roundId, page)
-            ensureJwSession(html)
-            XkParser.parseClassPage(html, roundId)
+    /**
+     * 课程班一页（entryUrl 驱动，2026-12-21 实测双态）：
+     * - 第 1 页：GET entryUrl（view 与 Random 形态 GET 均有效）；
+     * - 第 N 页：view → GET entryUrl&page=N；Random → POST 翻页
+     *   （XkPaging.pageForm，__EVENTTARGET 恒为 Page，绝不构造 Add——红线）。
+     */
+    suspend fun fetchXkClasses(
+        entryUrl: String,
+        page: Int,
+        viewState: String? = null,
+    ): com.jgcampus.data.store.XkPageWithState = withContext(Dispatchers.IO) {
+        val html: String = when {
+            page <= 1 -> jw.fetchRawHtml(entryUrl)
+            entryUrl.contains("a=Random") -> {
+                val vs = viewState
+                    ?: throw IllegalStateException("Random 页翻页缺少 __VIEWSTATE（应取自上一页）")
+                jw.postFormRelative("/student/index.php?c=Xk&a=Random", XkPaging.pageForm(vs, page))
+            }
+            else -> jw.fetchRawHtml("$entryUrl&page=$page")
         }
+        ensureJwSession(html)
+        val roundId = Regex("""[?&]id=(\d+)""").find(entryUrl)
+            ?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        com.jgcampus.data.store.XkPageWithState(
+            page = XkParser.parseClassPage(html, roundId),
+            viewState = XkParser.extractViewState(html),
+        )
+    }
 
     /** 执行大纲正文抓取（相对路径自动解析为教务绝对地址）。 */
     suspend fun fetchSyllabusHtml(url: String): String = withContext(Dispatchers.IO) {

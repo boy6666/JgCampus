@@ -39,6 +39,12 @@ enum class XkPhase { CLASSES, SYLLABUS }
 
 data class XkProgress(val phase: XkPhase, val current: Int, val total: Int)
 
+/** 一页课程班 + 该页 __VIEWSTATE（Random 进行中 POST 翻页链式传递）。 */
+data class XkPageWithState(
+    val page: XkClassPage,
+    val viewState: String?,
+)
+
 /** 轮次名 → 学年学期键（"2026—2027学年第二学期通识选修课" → "20262"）。 */
 object XkKeys {
     private val RE = Regex("""(\d{4})[—–-]\d{4}学年\s*第([一二三四五])学期""")
@@ -262,7 +268,7 @@ class XkLocalStore(private val dir: File) {
 class XkCollector(
     private val store: XkLocalStore,
     private val fetchRounds: suspend () -> List<XkRound>,
-    private val fetchClassPage: suspend (roundId: Int, page: Int) -> XkClassPage,
+    private val fetchClassPage: suspend (entryUrl: String, page: Int, viewState: String?) -> XkPageWithState,
     private val courseLib: suspend () -> Map<String, List<SyllabusVersion>> = { emptyMap() },
     private val fetchSyllabusHtml: suspend (url: String) -> String = { "" },
     private val onProgress: (XkProgress) -> Unit = {},
@@ -278,18 +284,23 @@ class XkCollector(
         val rounds = fetchRounds()
         val round = rounds.firstOrNull { it.id == roundId }
         val termKey = round?.let { XkKeys.termKeyFromRoundName(it.name) } ?: "xk_$roundId"
+        // 入口 URL 双态（2026-12-21 实测）：未开始=view；进行中=Random（POST 翻页）
+        val entryUrl = round?.entryUrl?.takeIf { it.isNotEmpty() }
+            ?: "/student/index.php?c=Xk&a=view&id=$roundId"
 
-        // 1. 课程班逐页拉全
-        val first = fetchClassPage(roundId, 1)
-        val classes = mutableListOf<XkCourseClass>().apply { addAll(first.classes) }
-        val total = first.total
+        // 1. 课程班逐页拉全（Random 翻页把上一页 __VIEWSTATE 链式传入）
+        val first = fetchClassPage(entryUrl, 1, null)
+        val classes = mutableListOf<XkCourseClass>().apply { addAll(first.page.classes) }
+        val total = first.page.total
+        var viewState = first.viewState
         onProgress(XkProgress(XkPhase.CLASSES, classes.size, total))
         var page = 1
         while (classes.size < total && page < MAX_PAGES) {
             page += 1
-            val next = fetchClassPage(roundId, page)
-            if (next.classes.isEmpty()) break
-            classes.addAll(next.classes)
+            val next = fetchClassPage(entryUrl, page, viewState)
+            if (next.page.classes.isEmpty()) break
+            classes.addAll(next.page.classes)
+            viewState = next.viewState
             onProgress(XkProgress(XkPhase.CLASSES, classes.size, total))
         }
 

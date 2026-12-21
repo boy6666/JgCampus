@@ -190,4 +190,71 @@ class XkParserTest {
         assertEquals(0, first.day)
         assertTrue(first.weeks.isEmpty())
     }
+
+    // ---------- 进行中实态（2026-12-21 19:59 实测，选课开始后页面结构变化） ----------
+
+    private fun liveRounds() = XkParser.parseRounds(res("xk_index_live.html"))
+
+    @Test
+    fun `进行中轮次 - 名称无链接也能取 id 与入口 URL`() {
+        val rs = liveRounds()
+        assertEquals(4, rs.size)
+        val tongshi = rs.first { it.name.contains("通识选修课") }
+        assertEquals(1422, tongshi.id)
+        assertEquals("/student/index.php?c=Xk&a=Random&id=1422", tongshi.entryUrl)
+        assertEquals(1423, rs[0].id)
+        assertEquals("/student/index.php?c=Xk&a=Random&id=1423", rs[0].entryUrl)
+    }
+
+    @Test
+    fun `进行中轮次 - 服务器时间与入口状态`() {
+        assertEquals("2026-12-21 19:59:44", XkParser.parseServerTime(res("xk_index_live.html")))
+        // 进入列是按钮「进 入」而非文本「未开始」
+        val tongshi = liveRounds().first { it.id == 1422 }
+        assertTrue(!tongshi.entryState.contains("未开始"))
+    }
+
+    @Test
+    fun `未开始轮次 - 入口 URL 为 view 形态`() {
+        val r = rounds().first { it.id == 461 }
+        assertEquals("/student/index.php?c=Xk&a=view&id=461", r.entryUrl)
+    }
+
+    private fun randomPage() = XkParser.parseClassPage(res("xk_random_sample.html"), 1422)
+
+    @Test
+    fun `Random 页 - total 184 从 tfoot 提取`() {
+        assertEquals(184, randomPage().total)
+        assertEquals(1, randomPage().page)
+        assertEquals(1422, randomPage().roundId)
+    }
+
+    @Test
+    fun `Random 页 - 30 条且 id 取 toggle id`() {
+        val p = randomPage()
+        assertEquals(30, p.classes.size)
+        assertEquals(153817, p.classes.first().id)
+    }
+
+    @Test
+    fun `Random 页 - 首条字段与报名人数`() {
+        val c = randomPage().classes.first()
+        assertEquals("《道德经》导读", c.baseName)
+        assertEquals(2.0, c.credit, 0.001)
+        assertEquals("1-15", c.weeksText)
+        assertEquals("何定攀", c.teacher)
+        assertEquals(74, c.enrolled)
+        assertEquals(80, c.limit)
+        assertEquals(4, c.day)
+        assertEquals("待定", c.room)
+        assertEquals((1..15).toList(), c.weeks)
+        // Random 布局无计划学时列
+        assertEquals(0, c.hours)
+    }
+
+    @Test
+    fun `Random 页 - 折叠行备注仍能合并`() {
+        val last = randomPage().classes.last()
+        assertEquals("不可与《中国传统文化》重复修读", last.preKnowledge)
+    }
 }

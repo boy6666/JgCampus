@@ -186,6 +186,14 @@ open class JwClient(
         get(if (url.startsWith("http")) url else "$base/${url.trimStart('/')}")
 
     /**
+     * POST 表单（相对路径补 base）。open 仅供测试打桩。
+     * ⚠️ 调用方必须只构造翻页类动作（XkPaging.pageForm，__EVENTTARGET=Page），
+     * 绝不构造 Add（选课提交，教务明文警告脚本选课封系统）。
+     */
+    open fun postFormRelative(path: String, form: Map<String, String>): String =
+        postForm(if (path.startsWith("http")) path else "$base/${path.trimStart('/')}", form)
+
+    /**
      * 登录首页（免登录可达）：含「本学期第N周」权威教学周标记。
      * **必须走匿名通道**：带会话请求 base 返回已登录首页，无周次标记（2026-12-19 修复，
      * 此前登录态下 authWeek 从未写入、课表默认停「全部」页的根因）。
@@ -212,6 +220,15 @@ open class JwClient(
     /** GET 并返回文本（编码嗅探）。 */
     private fun get(url: String): String {
         val req = Request.Builder().url(url).header("User-Agent", UA).build()
+        client.newCall(req).execute().use { resp -> return bodyText(resp) }
+    }
+
+    /** POST 表单并返回文本（编码嗅探）。值均经 OkHttp 标准表单编码（UTF-8）。 */
+    fun postForm(url: String, form: Map<String, String>): String {
+        val body = FormBody.Builder().apply {
+            for ((k, v) in form) add(k, v)
+        }.build()
+        val req = Request.Builder().url(url).header("User-Agent", UA).post(body).build()
         client.newCall(req).execute().use { resp -> return bodyText(resp) }
     }
 
