@@ -92,6 +92,25 @@ class JwParserTest {
     }
 
     @Test
+    fun `parseAdjust - 真实样本逐行取类型列`() {
+        // 2026-12-20 实测抓包（swe24063 会话）：调/停课表调课与停课逐行混排，
+        // 类型必须取数据行「类型」列，不能整表统一标「调/停课」——网格渲染靠它区分加卡/置灰
+        val adjusts = JwParser.parseAdjust(res("tbk_sample_records.html"))
+        assertEquals(20, adjusts.size)
+        assertEquals(10, adjusts.count { it.type == "调课" })
+        assertEquals(1, adjusts.count { it.type == "停课" })
+        assertEquals(9, adjusts.count { it.type == "补课" })
+        val stop = adjusts.first { it.type == "停课" }
+        assertEquals("中西文化比较(2班)", stop.courseName)
+        assertEquals("2026-09-25", stop.date)
+        assertEquals("7-8", stop.section)
+        val makeup = adjusts.first { it.type == "补课" }
+        assertEquals("信息安全技术(23软件)(1班)", makeup.courseName)
+        assertEquals("2026-10-14", makeup.date)
+        assertEquals("5-6", makeup.section)
+    }
+
+    @Test
     fun `parseGrades - 真实成绩样本`() {
         val grades = JwParser.parseGrades(res("cj_sample.html"))
         assertTrue(grades.size >= 3, "至少 3 门成绩，实际 ${grades.size}")

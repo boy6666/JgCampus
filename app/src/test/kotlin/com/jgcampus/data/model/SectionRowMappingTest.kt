@@ -34,4 +34,21 @@ class SectionRowMappingTest {
         assertEquals(12, e)
         assertEquals(e - s, 10 - 9, "映射必须单调，区间跨度不变")
     }
+
+    @Test
+    fun `语义节次文本转行号 - 下午带节字`() {
+        assertEquals(listOf(7, 8), semanticTextToRows("5-6节"))
+    }
+
+    @Test
+    fun `语义节次文本转行号 - 午间文字码`() {
+        assertEquals(listOf(5, 6), semanticTextToRows("午1-午2节"))
+    }
+
+    @Test
+    fun `语义节次文本转行号 - 内部数字码与晚间`() {
+        assertEquals(listOf(5, 6), semanticTextToRows("51-52节"))
+        assertEquals(listOf(11, 12), semanticTextToRows("9-10节"))
+        assertEquals(listOf(1, 2), semanticTextToRows("1-2节"))
+    }
 }

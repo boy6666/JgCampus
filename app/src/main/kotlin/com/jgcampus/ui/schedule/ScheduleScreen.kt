@@ -78,7 +78,11 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.Loop
 import com.jgcampus.widget.WidgetPusher
 import com.jgcampus.data.model.Course
+import com.jgcampus.data.model.semanticTextToRows
 import com.jgcampus.data.pref.LastSemesterStore
+import com.jgcampus.data.pref.ScheduleDisplayPrefs
+import com.jgcampus.core.logic.AdjustMatcher
+import com.jgcampus.core.model.AdjustRecord
 import com.jgcampus.data.store.TodoItem
 import com.jgcampus.data.store.TodoPrefs
 import com.jgcampus.ui.todo.TodoOrdering
@@ -169,12 +173,17 @@ internal object SchedulePageCache {
 
 /**
  * 默认学期兜底（无「上次使用」记录时的升级过渡）：优先「今天落在其周次范围内」的在授学期，
- * 都没有再取最新缓存学期——避免冷启动默认落到未发布的新学期（无校历 → 周次双失效 → 全部页）。
+ * 都没有再取最新缓存学期——且绝不取超过日期推算当前学期（[maxRank]）的未来学期，
+ * 避免默认落到未发布的新学期（无校历 → 周次双失效 → 全部页）。
  */
 internal fun pickDefaultSemester(
     sems: List<Semester>,
     weekOfToday: (Semester) -> Int?,
-): Semester? = sems.firstOrNull { weekOfToday(it) != null } ?: sems.firstOrNull()
+    maxRank: Int = Int.MAX_VALUE,
+): Semester? {
+    val eligible = sems.filter { it.rank <= maxRank }
+    return eligible.firstOrNull { weekOfToday(it) != null } ?: eligible.firstOrNull()
+}
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -203,6 +212,37 @@ fun ScheduleScreen(
     LaunchedEffect(Unit) { TodoPrefs(ctx).flow().collect { todos = it } }
     val todayTodos = TodoOrdering.todayItems(todos, LocalDateTime.now())
     val todoBadgeUrgent = todayTodos.any { TodoOrdering.isUrgent(it, LocalDateTime.now()) }
+    // 调停补课实时课表（PRD §2.11）：baseline 由每日同步/2h 轮询写好，这里只读+匹配+转行号
+    var adjustRecords by remember { mutableStateOf<List<AdjustRecord>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
+    }
+    // 停课显示偏好（设置→功能页）：默认显示置灰
+    val scheduleDisplayPrefs = remember { ScheduleDisplayPrefs(ctx) }
+    var showCancelled by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { scheduleDisplayPrefs.flow().collect { showCancelled = it } }
+    val studentCourses = courses.map { AdjustMatcher.StudentCourse(it.name, it.className) }
+    val adjustCards = remember(adjustRecords, courses) {
+        AdjustMatcher.personalRecords(adjustRecords, studentCourses).mapNotNull { r ->
+            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: return@mapNotNull null
+            val rows = semanticTextToRows(r.section)
+            if (rows.isEmpty()) return@mapNotNull null
+            AdjustCard(date, rows.first(), rows.last(), r.type, r.courseName, r.room)
+        }
+    }
+    val cancelMarks = remember(adjustRecords, courses) {
+        val marks = mutableMapOf<String, MutableSet<Int>>()
+        for (r in adjustRecords) {
+            if (r.type != "停课") continue
+            if (!AdjustMatcher.isPersonal(r, studentCourses)) continue
+            val date = runCatching { LocalDate.parse(r.date) }.getOrNull() ?: continue
+            val rows = semanticTextToRows(r.section)
+            if (rows.isEmpty()) continue
+            val key = "$date|${r.courseName.substringBefore("(").trim()}"
+            marks.getOrPut(key) { mutableSetOf() }.addAll(rows)
+        }
+        marks as Map<String, Set<Int>>
+    }
     // 显示开关走 DataStore Flow 订阅：设置页切换后立即生效，无需重启
     var showStudentName by remember { mutableStateOf(false) }
     var showTeacherName by remember { mutableStateOf(true) }
@@ -360,6 +400,8 @@ fun ScheduleScreen(
         val matchWd = wd.usableFor(sem, SchedulePageCache.semestersState.value.firstOrNull())
             ?: prevWd
         app.cache.save(sem, result, matchWd)
+        // 手动/每日同步后顺带刷新调停补课基线读数（写盘由 DailySync/轮询负责，这里只重读）
+        adjustRecords = runCatching { app.store.loadAdjustBaseline() }.getOrDefault(emptyList())
         courses = result.courses
         studentName = result.studentName
         weekDates = matchWd
@@ -417,13 +459,15 @@ fun ScheduleScreen(
             .ifEmpty { app.cache.loadCachedSemesters() }
         if (sems.isEmpty()) return false
         semesters = sems
-        // 冷启动默认学期：上次使用的（持久化记录）> 在授学期（今天落在其周次内）> 最新缓存学期。
+        // 冷启动默认学期：上次使用的（持久化记录，且不得是未来学期——混显时代的污染记录自动失效）
+        // > 在授学期（今天落在其周次内）> 最新缓存学期（同样封顶）。
         // 首次使用无任何缓存时本函数返回 false，页面保持空白等每日同步（用户拍板 2026-12-20）。
+        val currentRank = Semester(JgClient.guessCurrentTmId()).rank
         val weekOfToday = sems.associate { it.tmId to app.cache.load(it)?.weekDates?.weekOf(LocalDate.now()) }
         val sem = selected ?: run {
-            val last = lastSemesterStore.load()
+            val last = lastSemesterStore.load()?.takeIf { Semester(it).rank <= currentRank }
             val picked = last?.let { id -> sems.firstOrNull { it.tmId == id } }
-                ?: pickDefaultSemester(sems) { s -> weekOfToday[s.tmId] }
+                ?: pickDefaultSemester(sems, { s -> weekOfToday[s.tmId] }, currentRank)
             picked.also { selected = it }
         } ?: return false
         val cached = app.cache.load(sem) ?: return false
@@ -826,6 +870,9 @@ fun ScheduleScreen(
                                             todoBadgeCount = todayTodos.size,
                                             todoBadgeUrgent = todoBadgeUrgent,
                                             onTodoBadgeTap = { onNavigate(13) },
+                                            adjustCards = adjustCards,
+                                            cancelMarks = cancelMarks,
+                                            hideCancelled = !showCancelled,
                                             onCourseDetail = { c, d -> detailCourse = c; detailDate = d },
                                         )
                                     }

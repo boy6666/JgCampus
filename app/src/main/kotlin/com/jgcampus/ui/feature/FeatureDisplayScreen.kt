@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.jgcampus.data.pref.ScheduleDisplayPrefs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -49,11 +50,13 @@ fun FeatureDisplayScreen(
     onBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
+    val scheduleDisplayPrefs = remember { ScheduleDisplayPrefs(ctx.applicationContext) }
     var loaded by remember { mutableStateOf(false) }
     var showGridLines by remember { mutableStateOf(false) }
     var showStudentName by remember { mutableStateOf(false) }
     var showTeacherName by remember { mutableStateOf(true) }
     var showExamCountdown by remember { mutableStateOf(true) }
+    var showCancelled by remember { mutableStateOf(true) }
     var preferHttps by remember { mutableStateOf(true) }
     var autoCheckUpdate by remember { mutableStateOf(true) }
     var holidayAdjust by remember { mutableStateOf(false) }
@@ -150,6 +153,16 @@ fun FeatureDisplayScreen(
                     onChanged = {
                         showExamCountdown = it
                         app.store.saveShowExamCountdown(it)
+                    },
+                )
+                ToggleRow(
+                    title = "课表显示停课安排",
+                    subtitle = "调停补课检测到停课时：开启=被停的课置灰显示，关闭=完全隐藏",
+                    value = showCancelled,
+                    loaded = loaded,
+                    onChanged = {
+                        showCancelled = it
+                        scheduleDisplayPrefs.save(it)
                     },
                 )
                 ToggleRow(

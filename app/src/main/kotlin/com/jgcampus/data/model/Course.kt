@@ -61,13 +61,10 @@ data class Course(
         }
 
         /**
-         * 老缓存兜底：jc 文本是语义节次（"5-6节"=14:30、"午1-午2节"=午间），网格定位需要行号。
-         * 先把午间文字码归一成 51/52，再逐节走 [sectionToGridRow]——与抓取路径完全同一映射。
+         * 老缓存兜底：jc 文本是语义节次，网格定位需要行号——统一走 [semanticTextToRows]
+         * （午间文字码归一 + sectionToGridRow），与抓取路径完全同一映射。
          */
-        private fun legacyRowsFromRawTime(rawTime: String): List<Int> {
-            val normalized = rawTime.replace("午1", "51").replace("午2", "52")
-            return parseSections(normalized).map { sectionToGridRow(it) }.distinct()
-        }
+        private fun legacyRowsFromRawTime(rawTime: String): List<Int> = semanticTextToRows(rawTime)
     }
 
     /** 序列化为正方课表接口同构 JSON（供本地缓存往返使用）。 */
