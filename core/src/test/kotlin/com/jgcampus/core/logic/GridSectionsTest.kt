@@ -1,10 +1,10 @@
-package com.jgcampus.data.model
+package com.jgcampus.core.logic
 
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
-/** 语义节次号 → 网格行号（行序：1-4、午1→5、午2→6、5-8→7-10、9-11→11-13）。 */
-class SectionRowMappingTest {
+/** 语义节次号 → 网格行号（行序：1-4、午1→5、午2→6、5-8→7-10、9-11→11-13）+ 文本入口。 */
+class GridSectionsTest {
 
     @Test
     fun `上午四节不变`() {

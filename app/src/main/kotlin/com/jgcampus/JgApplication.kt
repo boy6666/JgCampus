@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.jgcampus.app.vm.FileCookieJar
 import com.jgcampus.core.net.JwClient
+import com.jgcampus.data.cache.AdjustCache
 import com.jgcampus.data.cache.ScheduleCache
 import com.jgcampus.data.net.JgClient
 import com.jgcampus.data.pref.SettingsStore
@@ -21,6 +22,9 @@ class JgApplication : Application() {
     lateinit var store: SettingsStore
         private set
     lateinit var cache: ScheduleCache
+        private set
+    /** 调停补课记录缓存（缓存②，PRD §2.11 补课实时课表）：diff 基线 + 渲染数据源。 */
+    lateinit var adjustCache: AdjustCache
         private set
     lateinit var client: JgClient
         private set
@@ -40,6 +44,7 @@ class JgApplication : Application() {
         CrashGuard.install(this)
         store = SettingsStore(applicationContext)
         cache = ScheduleCache(applicationContext)
+        adjustCache = AdjustCache(applicationContext)
         Haptics.attach(applicationContext)
         Wallpaper.attach(applicationContext)
         TabletUi.attach(applicationContext)

@@ -39,26 +39,5 @@ fun sectionLabel(section: Int): String = when (section) {
     else -> "$section"
 }
 
-/**
- * 语义节次号 → 课表网格行号。
- * 网格行序 = [kDefaultSectionTimes] 顺序：1-4 节占 1-4 行、午1(51)→5、午2(52)→6、
- * 第 5-8 节占 7-10 行、第 9-11 节占 11-13 行。
- * Wdkc 数据源的节次是语义编号，网格按行号定位，门面层（JgClient）负责转换；
- * 映射单调，连续节次区间转换后仍连续。
- */
-fun sectionToGridRow(section: Int): Int = when (section) {
-    51 -> 5
-    52 -> 6
-    in 1..4 -> section
-    else -> section + 2 // 第 5-11 节
-}
-
-/**
- * 语义节次文本 → 网格行号列表（补课记录 / 老缓存兜底共用）。
- * "5-6节"→[7,8]、"午1-午2节"→[5,6]：先把午间文字码归一成 51/52，再逐节走 [sectionToGridRow]。
- */
-fun semanticTextToRows(raw: String): List<Int> =
-    parseSections(raw.replace("午1", "51").replace("午2", "52"))
-        .map { sectionToGridRow(it) }
-        .distinct()
-        .sorted()
+// 语义节次号 → 网格行号映射（sectionToGridRow/semanticTextToRows/parseSections）
+// 已下沉 core/logic/GridSections.kt，供抓取路径、老缓存兜底与调停补课记录共用。

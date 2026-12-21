@@ -86,16 +86,6 @@ private data class PlacedCourse(
     val moved: Boolean,
 )
 
-/** 调停补课实时卡（已按学生过滤、节次已转行号）：渲染为网格上的附加卡片。 */
-data class AdjustCard(
-    val date: LocalDate,
-    val startRow: Int,
-    val endRow: Int,
-    val type: String,        // 补课 / 调课
-    val courseName: String,  // 记录原文（含班级后缀，显示取主干）
-    val room: String,
-)
-
 /** 课程表周视图网格（Material 3，自适应铺满布局）。 */
 @Composable
 fun ScheduleGrid(
@@ -126,7 +116,7 @@ fun ScheduleGrid(
     /** 点徽标打开待办页 */
     onTodoBadgeTap: (() -> Unit)? = null,
     /** 调停补课实时卡（PRD §2.11）：已匹配学生本人的补课/调课记录 */
-    adjustCards: List<AdjustCard> = emptyList(),
+    adjustCards: List<com.jgcampus.core.logic.ExtraCard> = emptyList(),
     /** 停课置灰：key = "日期|课名主干" → 被停的网格行号集合 */
     cancelMarks: Map<String, Set<Int>> = emptyMap(),
     /** true = 被停的课完全隐藏（不画卡）；false = 置灰显示（默认） */
@@ -506,7 +496,7 @@ private fun CourseCard(
 /** 调停补课实时卡：绿色系区分日常课，「补/调」徽标 + 课名主干 + 教室。 */
 @Composable
 private fun AdjustCardView(
-    card: AdjustCard,
+    card: com.jgcampus.core.logic.ExtraCard,
     dayIndex: Int,
     dayWidth: Float,
     rowHeight: Float,
