@@ -41,6 +41,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jgcampus.JgApplication
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.layout.onSizeChanged
+import com.jgcampus.core.logic.CaptchaPoints
 import com.jgcampus.core.net.XyfwException
 import com.jgcampus.data.electric.ElectricCache
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +76,9 @@ private val TYPE_VALUES = listOf("", "1", "2", "3", "4")
 private val TYPE_LABELS = listOf("全部", "最近7天", "最近30天", "最近90天", "最近120天")
 private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
 
+/** CAS 服务地址（ids 登录成功后带 ticket 回 xyfw 的目标页）。 */
+private const val SERVICE = "https://xyfw.xujc.com/home/login/login.html"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ElectricScreen(onBack: () -> Unit) {
@@ -74,6 +93,29 @@ fun ElectricScreen(onBack: () -> Unit) {
     var needLogin by remember { mutableStateOf(false) }
     var xh by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    // CAS 点选验证码（xyfw 登录）
+    var captcha by remember { mutableStateOf<com.jgcampus.core.net.XyfwCaptcha?>(null) }
+    var captchaLoading by remember { mutableStateOf(false) }
+    val captchaPoints = remember { mutableStateListOf<Pair<Float, Float>>() } // 显示 px 坐标
+    var capW by remember { mutableIntStateOf(0) }
+    var capH by remember { mutableIntStateOf(0) }
+
+    fun loadCaptcha() {
+        scope.launch {
+            captchaLoading = true
+            captchaPoints.clear()
+            try {
+                captcha = withContext(Dispatchers.IO) { app.xyfw.fetchCasCaptcha(SERVICE) }
+            } catch (e: Exception) {
+                errorMsg = e.message
+            }
+            captchaLoading = false
+        }
+    }
+
+    LaunchedEffect(needLogin) {
+        if (needLogin && captcha == null) loadCaptcha()
+    }
 
     /** 查询并落缓存：网络段必须在 IO 线程（XyfwClient 是同步 OkHttp，主线程调 = NetworkOnMainThreadException）。 */
     suspend fun fetchAndCache(type: String) {
@@ -178,17 +220,81 @@ fun ElectricScreen(onBack: () -> Unit) {
                             visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        // CAS 点选验证码（ids.xujc.com，出图 350×200，教务同款）
+                        val capBitmap = captcha?.image?.let { bytes ->
+                            remember(bytes) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size).asImageBitmap() }
+                        }
+                        if (captcha == null || captchaLoading) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(350f / 200f)
+                                    .clip(RoundedCornerShape(8.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) { CircularProgressIndicator() }
+                        } else {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(350f / 200f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .onSizeChanged { capW = it.width; capH = it.height }
+                                    .pointerInput(Unit) {
+                                        detectTapGestures { off ->
+                                            captchaPoints += off.x to off.y
+                                        }
+                                    },
+                            ) {
+                                Image(
+                                    capBitmap!!,
+                                    "验证码",
+                                    Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.FillBounds,
+                                )
+                                captchaPoints.forEach { (px, py) ->
+                                    Box(
+                                        Modifier
+                                            .offset { IntOffset((px - 14.dp.toPx()).toInt(), (py - 14.dp.toPx()).toInt()) }
+                                            .size(28.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                                    )
+                                }
+                            }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    "请依次点击：${captcha?.hint?.replace(",", "")?.toCharArray()?.joinToString(" ")}（已点 ${captchaPoints.size} 个）",
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(top = 6.dp),
+                                )
+                                TextButton(onClick = { captchaPoints.clear() }) { Text("重置点选") }
+                            }
+                        }
                         Button(
                             onClick = {
                                 scope.launch {
                                     loading = true
                                     errorMsg = null
                                     try {
-                                        withContext(Dispatchers.IO) { app.xyfw.login(xh.trim(), password) }
+                                        val imginfo = CaptchaPoints.buildImgInfo(
+                                            captchaPoints.map { it.first.toFloat() to it.second.toFloat() },
+                                            capW.toFloat(), capH.toFloat(),
+                                        )
+                                        withContext(Dispatchers.IO) {
+                                            app.xyfw.loginCas(xh.trim(), password, imginfo, SERVICE)
+                                        }
                                         password = ""
+                                        captchaPoints.clear()
                                         refresh(force = true)
                                     } catch (e: XyfwException) {
                                         errorMsg = e.message
+                                        captcha = null // 换码重取
+                                        captchaPoints.clear()
+                                        loadCaptcha()
                                         loading = false
                                     } catch (e: Exception) {
                                         errorMsg = e.message ?: "登录失败"
@@ -196,7 +302,7 @@ fun ElectricScreen(onBack: () -> Unit) {
                                     }
                                 }
                             },
-                            enabled = xh.isNotBlank() && password.isNotBlank() && !loading,
+                            enabled = xh.isNotBlank() && password.isNotBlank() && captchaPoints.isNotEmpty() && !loading,
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("登录并查询") }
                         Text(

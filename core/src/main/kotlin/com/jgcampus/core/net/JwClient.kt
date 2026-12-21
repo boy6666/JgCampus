@@ -223,7 +223,8 @@ class InMemoryCookieJar : CookieJar {
     private val store = ConcurrentHashMap<String, List<Cookie>>()
     override fun loadForRequest(url: HttpUrl): List<Cookie> = store[url.host] ?: emptyList()
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        store[url.host] = cookies
+        // 空列表不清空：跟随重定向链的中间响应（无 Set-Cookie）不能抹掉已建立的会话
+        if (cookies.isNotEmpty()) store[url.host] = cookies
     }
 }
 
