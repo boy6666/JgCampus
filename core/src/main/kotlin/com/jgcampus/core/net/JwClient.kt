@@ -167,6 +167,25 @@ open class JwClient(
         get("$base/student/index.php?c=Search&a=cj&tm_id=$tmId")
 
     /**
+     * 选课轮次列表页（`?c=Xk&a=index`，规格 v0.1 §2b，Task 15A.3）。
+     * 会话内访问；未登录/无权限时返回「拒绝访问此页面 (403)」守卫页，
+     * 上层用 XkParser.isRejected 判定。open 仅供测试打桩。
+     */
+    open fun fetchXkIndexHtml(): String =
+        get("$base/student/index.php?c=Xk&a=index")
+
+    /** 选课轮次详情页（课程班列表，30 条/页，`&page=` 分页）。open 仅供测试打桩。 */
+    open fun fetchXkViewHtml(roundId: Int, page: Int): String =
+        get("$base/student/index.php?c=Xk&a=view&id=$roundId&page=$page")
+
+    /**
+     * 任意 URL 抓取（执行大纲正文等）：相对路径补 base（带斜杠），绝对路径原样。
+     * open 仅供测试打桩。
+     */
+    open fun fetchRawHtml(url: String): String =
+        get(if (url.startsWith("http")) url else "$base/${url.trimStart('/')}")
+
+    /**
      * 登录首页（免登录可达）：含「本学期第N周」权威教学周标记。
      * **必须走匿名通道**：带会话请求 base 返回已登录首页，无周次标记（2026-12-19 修复，
      * 此前登录态下 authWeek 从未写入、课表默认停「全部」页的根因）。

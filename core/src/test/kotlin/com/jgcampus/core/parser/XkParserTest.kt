@@ -66,6 +66,8 @@ class XkParserTest {
             "<body><div class=\"dialog\"><h1>拒绝访问此页面</h1></div></body></html>"
         assertTrue(XkParser.parseRounds(html).isEmpty())
         assertNull(XkParser.parseServerTime(html))
+        assertTrue(XkParser.isRejected(html))
+        assertTrue(!XkParser.isRejected(res("xk_index_sample.html")))
     }
 
     // ---------- 课程班列表 + 分页 ----------

@@ -21,6 +21,12 @@ object XkParser {
     private val ROUND_ID_RE = Regex("""[?&]id=(\d+)""")
     private val PAREN_TAIL_RE = Regex("""\([^()]*\)\s*$""")
 
+    /**
+     * 教务「拒绝访问此页面 (403)」守卫页（会话失效/无权限时 Xk 页返回它，
+     * 结构与正常页完全不同）→ 上层按会话失效处理。
+     */
+    fun isRejected(html: String): Boolean = html.contains("拒绝访问此页面")
+
     /** 顶部服务器时间（如 "2026-12-21 10:55:49"）；无则 null。 */
     fun parseServerTime(html: String): String? =
         SERVER_TIME_RE.find(html)?.groupValues?.get(1)
