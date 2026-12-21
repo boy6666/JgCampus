@@ -16,24 +16,36 @@ object SyllabusParser {
 
     private val PERCENT_RE = Regex("""(\d+)\s*%?""")
 
-    /** 解析考核要求表；无表/空页 → 空列表。 */
+    /** 解析考核要求表；无表/空页 → 空列表。
+     *  列按表头语义映射，兼容两种实测形态：
+     *  - 合成/规格版：构成|方式|比例|时长|标准
+     *  - 真实 dgv 大纲（2026-12-21 实测）：序号|构成名称|考核方式|成绩比例|备注（无时长列） */
     fun parseAssessments(html: String): List<AssessmentComponent> {
         if (html.isBlank()) return emptyList()
         val doc = Jsoup.parse(html)
         val table = doc.select("table").firstOrNull { t ->
             val heads = t.select("th").map { it.text().trim() }
-            "构成" in heads && "比例" in heads
+            heads.any { it.contains("构成") } && heads.any { it.contains("比例") }
         } ?: return emptyList()
+        val heads = table.select("thead th").map { it.text().trim() }
+        fun col(vararg keys: String): Int = heads.indexOfFirst { h -> keys.any { h.contains(it) } }
+        val iComponent = col("构成")
+        val iMode = col("考核方式", "方式")
+        val iPercent = col("成绩比例", "比例")
+        val iDuration = col("时长")
+        val iStandard = col("备注", "标准")
         return table.select("tbody tr").mapNotNull { tr ->
             val tds = tr.select("td")
-            if (tds.size < 3) return@mapNotNull null
-            val percent = PERCENT_RE.find(tds[2].text())?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            if (iComponent < 0 || iPercent < 0 || tds.size <= maxOf(iComponent, iPercent)) {
+                return@mapNotNull null
+            }
+            val percent = PERCENT_RE.find(tds[iPercent].text())?.groupValues?.get(1)?.toIntOrNull() ?: 0
             AssessmentComponent(
-                component = tds[0].text().trim(),
-                mode = tds[1].text().trim(),
+                component = tds[iComponent].text().trim(),
+                mode = if (iMode in tds.indices) tds[iMode].text().trim() else "",
                 percent = percent,
-                duration = if (tds.size > 3) tds[3].text().trim() else "",
-                standard = if (tds.size > 4) tds[4].text().trim() else "",
+                duration = if (iDuration in tds.indices) tds[iDuration].text().trim() else "",
+                standard = if (iStandard in tds.indices) tds[iStandard].text().trim() else "",
             )
         }
     }

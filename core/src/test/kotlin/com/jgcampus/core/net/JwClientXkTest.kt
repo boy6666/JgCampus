@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * JwClient 选课/通用抓取（Task 15A.3）：
@@ -75,5 +76,36 @@ class JwClientXkTest {
         // 绝对 URL 透传场景必须指向 mock 服务器——指真实外网请求永远到不了 mock，takeRequest 会永久阻塞
         jw.fetchRawHtml("http://${server.hostName}:${server.port}/x/ds?id=9")
         assertEquals("/x/ds?id=9", server.takeRequest().target)
+    }
+
+    // ---------- POST 翻页（Task 15A.0 ③ 进行中实态，2026-12-21 实测） ----------
+
+    @Test
+    fun `postForm - 翻页黄金值锁红线`() {
+        enqueue("xk_index_sample.html")
+        val jw = JwClient(host = host())
+        val vs = com.jgcampus.core.parser.XkParser.extractViewState(
+            javaClass.classLoader.getResourceAsStream("xk_random_sample.html")!!
+                .readBytes().toString(Charsets.UTF_8),
+        )!!
+        jw.postForm("http://${server.hostName}:${server.port}/student/index.php?c=Xk&a=Random", com.jgcampus.core.net.XkPaging.pageForm(vs, 2))
+        val req = server.takeRequest()
+        assertEquals("POST", req.method)
+        val body = req.body!!.utf8()
+        // 红线黄金值：翻页动作恒为 Page；绝不出现 Add（选课提交）
+        assertTrue(body.contains("__EVENTTARGET=Page"))
+        assertTrue(body.contains("__EVENTARGUMENT=2"))
+        assertTrue(body.contains("__VIEWSTATE="))
+        assertTrue(!body.contains("__EVENTTARGET=Add"))
+        assertTrue(!body.contains("__EVENTTARGET%3DAdd"))
+    }
+
+    @Test
+    fun `extractViewState - 从 Random 页提取`() {
+        val vs = com.jgcampus.core.parser.XkParser.extractViewState(
+            javaClass.classLoader.getResourceAsStream("xk_random_sample.html")!!
+                .readBytes().toString(Charsets.UTF_8),
+        )
+        assertTrue(vs!!.startsWith("YTozMzp7"))
     }
 }

@@ -76,6 +76,12 @@ fun XkResultRow(
                 append(" · ")
                 append(cls.credit)
                 append(" 学分")
+                if (cls.enrolled >= 0) {
+                    append(" · 已报 ")
+                    append(cls.enrolled)
+                    append("/")
+                    append(cls.limit)
+                }
             },
             fontSize = 12.sp, color = scheme.onSurfaceVariant,
         )

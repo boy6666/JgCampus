@@ -143,7 +143,9 @@ class XkLocalStoreTest {
         val collector = XkCollector(
             store = store,
             fetchRounds = { rounds },
-            fetchClassPage = { _, page -> pages.getValue(page) },
+            fetchClassPage = { entryUrl, page, _ ->
+                XkPageWithState(pages.getValue(page), viewState = null)
+            },
             courseLib = { lib },
             fetchSyllabusHtml = { url -> syllabusByTitle[url] ?: "" },
             onProgress = { progress.add(it) },

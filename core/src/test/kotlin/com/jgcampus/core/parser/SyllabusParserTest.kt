@@ -76,4 +76,35 @@ class SyllabusParserTest {
         assertTrue(SyllabusParser.parseAssessments("").isEmpty())
         assertEquals(false, SyllabusParser.hasClosedExam(emptyList()))
     }
+
+    // ---------- 真实大纲正文页（2026-12-21 实测 dgv2，指导版 2.0） ----------
+
+    /** 真实表头：序号|构成名称|考核方式|成绩比例|备注（无时长列；比例纯数字无 %）。 */
+    private fun realAssessments() = SyllabusParser.parseAssessments(res("kc_dgv2_3557.html"))
+
+    @Test
+    fun `真实表头 - 构成名称与成绩比例命中`() {
+        val a = realAssessments()
+        assertEquals(3, a.size)
+        assertEquals("出勤", a[0].component)
+        assertEquals("课堂点名", a[0].mode)
+        assertEquals(10, a[0].percent)
+        assertEquals("迟到三次扣2分，旷课一次扣2分", a[0].standard)
+    }
+
+    @Test
+    fun `真实表头 - 期末闭卷 60 判定`() {
+        val a = realAssessments()
+        assertEquals("期末", a[2].component)
+        assertEquals("闭卷", a[2].mode)
+        assertEquals(60, a[2].percent)
+        assertTrue(SyllabusParser.hasClosedExam(a))
+        // 真实表无时长列
+        assertEquals("", a[2].duration)
+    }
+
+    @Test
+    fun `真实表头 - 比例合计 100`() {
+        assertEquals(100, realAssessments().sumOf { it.percent })
+    }
 }
