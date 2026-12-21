@@ -220,7 +220,6 @@ fun ScheduleScreen(
     LaunchedEffect(Unit, syncPhase) {
         adjustRecords = runCatching { app.adjustCache.load()?.records ?: emptyList() }.getOrDefault(emptyList())
     }
-    }
     // 停课显示偏好（设置→功能页）：默认显示置灰
     val scheduleDisplayPrefs = remember { ScheduleDisplayPrefs(ctx) }
     var showCancelled by remember { mutableStateOf(true) }
