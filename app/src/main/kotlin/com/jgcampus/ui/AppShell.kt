@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.HowToReg
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.ViewTimeline
 import androidx.compose.material.icons.outlined.Search
@@ -127,6 +128,7 @@ val NavDests: List<NavDest> = listOf(
     NavDest("课表", Icons.Filled.ViewTimeline, Icons.Filled.ViewTimeline),
     NavDest("考试", Icons.Filled.Assignment, Icons.Filled.Assignment),
     NavDest("学习", Icons.Filled.School, Icons.Filled.School),
+    NavDest("选课", Icons.Filled.HowToReg, Icons.Filled.HowToReg),
 )
 
 /** 底栏尾部槽位：搜索圆钮 / 「同步中」模块（接力动画期间为空，让旧件先退场）。 */

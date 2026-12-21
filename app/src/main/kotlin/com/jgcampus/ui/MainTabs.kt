@@ -34,6 +34,7 @@ import com.jgcampus.ui.settings.SettingsScreen
 import com.jgcampus.ui.todo.TodoScreen
 import com.jgcampus.ui.tools.ToolsScreen
 import com.jgcampus.ui.wallpaper.Wallpaper
+import com.jgcampus.ui.xk.XkTabScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -74,7 +75,7 @@ fun MainTabs(
         }
     }
     // 导航目标：10 = 工具箱覆盖页，11 = 设置覆盖页，12 = 课程搜索，13 = 待办；
-    // 其余（0/1/2）= 切主 tab 并关闭覆盖页。覆盖页挪出 0..2 是为「学习」tab 让位（Phase 12）。
+    // 其余（0..3）= 切主 tab 并关闭覆盖页。覆盖页挪出 0..2 是为「学习」tab 让位（Phase 12）。
     fun navigate(dest: Int) {
         when (dest) {
             10 -> {
@@ -106,7 +107,7 @@ fun MainTabs(
     // 平板端 UI（Beta）开关：关闭时全端保持手机式布局（覆盖页仍走滑动 + 预测性返回）
     val isWide = TabletUi.enabled.value && LocalConfiguration.current.screenWidthDp >= 600
 
-    // 主 tab 内容（两种打开方式共用）：两页常驻组合，切页只做图层过渡。
+    // 主 tab 内容（两种打开方式共用）：各页常驻组合，切页只做图层过渡。
     // 原 AnimatedContent 会在转场帧里现组合新页面，底栏指示器跟着掉帧。
     @Composable
     fun MainTabBody() {
@@ -123,6 +124,9 @@ fun MainTabs(
             }
             RetainedTabPage(active = tab == 2) {
                 LearnScreen()
+            }
+            RetainedTabPage(active = tab == 3) {
+                XkTabScreen()
             }
         }
     }

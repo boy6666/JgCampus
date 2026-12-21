@@ -6,6 +6,7 @@ import com.jgcampus.core.net.JwClient
 import com.jgcampus.core.net.JwSessionCheck
 import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.JwParser
+import com.jgcampus.core.parser.XkParser
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.model.ExamRecord
 import com.jgcampus.data.model.GradeRecord
@@ -190,6 +191,40 @@ class JgClient(private val jw: JwClient) {
         JwParser.parseAdjust(html)
     }
 
+    // ---------- 选课（Phase 15，PRD §2.20） ----------
+
+    /** 选课索引快照：轮次列表 + 顶部服务器时间（倒计时锚点，UI 不得用本机时间）。 */
+    data class XkIndexSnapshot(
+        val rounds: List<com.jgcampus.core.model.XkRound>,
+        val serverTime: String?,
+    )
+
+    /**
+     * 选课轮次索引。会话失效判定：登录页特征 + Xk 专属「拒绝访问此页面 (403)」守卫页
+     * （选课页未登录/无权限时返回它，结构与正常页完全不同，2026-12-21 probe）。
+     */
+    suspend fun fetchXkIndex(): XkIndexSnapshot = withContext(Dispatchers.IO) {
+        val html = jw.fetchXkIndexHtml()
+        ensureJwSession(html)
+        XkIndexSnapshot(
+            rounds = XkParser.parseRounds(html),
+            serverTime = XkParser.parseServerTime(html),
+        )
+    }
+
+    /** 选课轮次详情一页（课程班 30 条/页）。 */
+    suspend fun fetchXkClasses(roundId: Int, page: Int): com.jgcampus.core.model.XkClassPage =
+        withContext(Dispatchers.IO) {
+            val html = jw.fetchXkViewHtml(roundId, page)
+            ensureJwSession(html)
+            XkParser.parseClassPage(html, roundId)
+        }
+
+    /** 执行大纲正文抓取（相对路径自动解析为教务绝对地址）。 */
+    suspend fun fetchSyllabusHtml(url: String): String = withContext(Dispatchers.IO) {
+        jw.fetchRawHtml(url)
+    }
+
     // ---------- 权威周次（规格 v1.1 §2.2） ----------
 
     /**
@@ -210,6 +245,12 @@ class JgClient(private val jw: JwClient) {
 
     /** 会话判定：反向检查登录页特征（正向 tm_id/daycss 会误伤考试页/考勤页，2026-12-19 修复）。 */
     private fun isLoggedInHtml(html: String): Boolean = !JwSessionCheck.isLoggedOut(html)
+
+    /** 选课页统一会话守卫：登录页特征 + 403 拒绝守卫页（XkParser.isRejected）。 */
+    private fun ensureJwSession(html: String) {
+        if (isLoggedInHtml(html) && !XkParser.isRejected(html)) return
+        throw JgException("会话已失效", sessionExpired = true)
+    }
 
     /** 从课表页顶栏解析学生姓名（如"欢迎您，吴友诚"）；Wdkc 页欢迎语是学号（DEMO24006，9 字符）。 */
     private fun parseStudentName(html: String): String {
