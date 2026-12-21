@@ -1,0 +1,308 @@
+package com.jgcampus.ui.xk
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.jgcampus.JgApplication
+import com.jgcampus.core.model.XkCourseClass
+import com.jgcampus.core.model.XkRound
+import com.jgcampus.data.store.XkLocalStore
+import com.jgcampus.data.store.XkTermData
+import com.jgcampus.data.store.XkCollector
+import com.jgcampus.data.store.XkProgress
+import com.jgcampus.ui.ScreenScaffold
+import com.jgcampus.ui.schedule.ScheduleGrid
+import java.io.File
+import kotlinx.coroutines.launch
+
+/**
+ * 选课搭建器首屏（PRD §2.20，Task 15A.4）：底栏第 4 tab「选课」。
+ * 首屏 = 轮次状态条（倒计时以教务服务器时间为准）+ 学分按轮次分类小计 vs 上限 +
+ * 候选清单展开 + 下学期课表网格（复用 ScheduleGrid）。
+ * 红线：App 无任何选课提交入口；去教务深链常驻（Task 15A.7 加显式引导卡）。
+ * 真正选课仍在教务系统完成——本页只做规划与冲突预检。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun XkTabScreen() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val app = JgApplication.deps(ctx)
+    val scope = rememberCoroutineScope()
+
+    var termData by remember { mutableStateOf<XkTermData?>(null) }
+    var serverTime by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var refreshing by remember { mutableStateOf(false) }
+    var progressText by remember { mutableStateOf<String?>(null) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    // 已选课程班 id（内存态；持久化随 Task 15A.6 换班/移除一起落 DataStore）
+    val selectedIds = remember { mutableStateListOf<Int>() }
+
+    val store = remember { XkLocalStore(File(app.filesDir, "xk_store_v1")) }
+    val collector = remember {
+        XkCollector(
+            store = store,
+            fetchRounds = { app.client.fetchXkIndex().rounds },
+            fetchClassPage = { id, page -> app.client.fetchXkClasses(id, page) },
+            fetchSyllabusHtml = { url -> app.client.fetchSyllabusHtml(url) },
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        termData = runCatching { store.loadLatest() }.getOrNull()
+        loading = false
+    }
+
+    fun refresh() {
+        if (refreshing) return
+        scope.launch {
+            refreshing = true
+            errorText = null
+            try {
+                val snapshot = app.client.fetchXkIndex()
+                serverTime = snapshot.serverTime
+                val round = snapshot.rounds.firstOrNull()
+                    ?: throw IllegalStateException("当前没有开放中的选课轮次")
+                progressText = "拉取课程班…"
+                val data = collector.collectAll(round.id)
+                termData = data
+                progressText = null
+            } catch (e: Exception) {
+                progressText = null
+                errorText = e.message ?: "拉取失败"
+            } finally {
+                refreshing = false
+            }
+        }
+    }
+
+    ScreenScaffold {
+        if (loading) {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) { Text("加载中…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            return@ScreenScaffold
+        }
+        val data = termData
+        if (data == null || data.rounds.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    "尚未拉取选课数据",
+                    fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "首次拉取会读取选课轮次全部课程班（约 7 页），之后离线可用",
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    if (refreshing) (progressText ?: "拉取中…") else "拉取课程班",
+                    fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clickable(enabled = !refreshing) { refresh() }
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            RoundedCornerShape(12.dp),
+                        )
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                )
+                errorText?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(it, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                }
+            }
+            return@ScreenScaffold
+        }
+
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            // 轮次状态条
+            data.rounds.forEach { round ->
+                RoundStatusRow(round, serverTime)
+                HorizontalDivider(Modifier.padding(start = 16.dp))
+            }
+            // 学分合计条（按轮次分类小计 vs 上限，超限红字）
+            val subtotals = creditSubtotals(
+                rounds = data.rounds,
+                selected = data.classes.filter { it.id in selectedIds },
+            )
+            if (subtotals.isNotEmpty()) {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    subtotals.forEach { s ->
+                        val scheme = MaterialTheme.colorScheme
+                        Text(
+                            "${roundShortName(s.roundName)} ${s.label}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (s.overLimit) scheme.error else scheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .background(
+                                    (if (s.overLimit) scheme.error else scheme.primary).copy(alpha = 0.10f),
+                                    RoundedCornerShape(8.dp),
+                                )
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+            // 候选清单展开
+            val selected = data.classes.filter { it.id in selectedIds }
+            if (selected.isNotEmpty()) {
+                Text(
+                    "已选 ${selected.size} 门（点击移除）",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                selected.forEach { cls ->
+                    SelectedClassRow(
+                        cls = cls,
+                        clashed = findClashPairs(selected).any {
+                            it.firstId == cls.id || it.secondId == cls.id
+                        },
+                        onTap = { selectedIds.remove(cls.id) },
+                    )
+                }
+                HorizontalDivider()
+            }
+            // 刷新入口（节流随 Task 15A.7）
+            Text(
+                if (refreshing) (progressText ?: "刷新中…") else "刷新数据",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .clickable(enabled = !refreshing) { refresh() }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            )
+            errorText?.let {
+                Text(
+                    it,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            // 下学期课表网格（复用课表渲染；周次不筛——下学期未开课，全部展示）
+            ScheduleGrid(
+                courses = selected.map { toGridCourse(it) },
+                showTeacherName = true,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** 轮次状态行：名称 + 三态门控倒计时（服务器时间为锚）。 */
+@Composable
+private fun RoundStatusRow(round: XkRound, serverTime: String?) {
+    val status = deriveRoundStatus(round, serverTime)
+    val scheme = MaterialTheme.colorScheme
+    val phaseColor = when (status.phase) {
+        XkRoundPhase.NOT_STARTED -> scheme.onSurfaceVariant
+        XkRoundPhase.ONGOING -> Color(0xFF34C759)
+        XkRoundPhase.ENDED -> scheme.outline
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+        Text(
+            round.name,
+            fontSize = 14.sp, fontWeight = FontWeight.Medium,
+            color = scheme.onSurface,
+        )
+        Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                status.countdownText,
+                fontSize = 12.sp, fontWeight = FontWeight.Medium, color = phaseColor,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "上限 ${round.creditMax} 学分 · ${round.roundRule}",
+                fontSize = 12.sp, color = scheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** 已选课程班行：撞课红字提示；点击移除（15A.6 换长按+换班）。 */
+@Composable
+private fun SelectedClassRow(cls: XkCourseClass, clashed: Boolean, onTap: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onTap)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                cls.baseName,
+                fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                color = if (clashed) scheme.error else scheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "${cls.credit} 学分",
+                fontSize = 12.sp, color = scheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            buildString {
+                append(cls.teacher.ifEmpty { "教师待定" })
+                append(" · ")
+                append(cls.timeText.ifEmpty { "时间待定" })
+                append(" · 限 ")
+                append(cls.limit)
+            },
+            fontSize = 12.sp, color = scheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** 轮次名缩略：取「学期」后缀前的类型段（"2026—2027学年第二学期通识选修课"→"通识选修课"）。 */
+private fun roundShortName(name: String): String =
+    Regex("""学年第?.{1,2}学期(.+)$""").find(name)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+        ?: name

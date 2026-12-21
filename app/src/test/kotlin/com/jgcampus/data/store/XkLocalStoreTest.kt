@@ -223,4 +223,13 @@ class XkLocalStoreTest {
         assertEquals(1, data.classes.size)
         assertEquals("重拉后唯一课", data.classes.first().baseName)
     }
+
+    @Test
+    fun `loadLatest - 取最近拉取的学期`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        assertNull(store.loadLatest())
+        store.save("20261", listOf(round(458, "2026—2027学年第一学期专业选修课")), 458, listOf(klass(1)), emptyMap())
+        store.save("20262", listOf(round(461)), 461, listOf(klass(1, baseName = "下学期课")), emptyMap())
+        assertEquals("20262", store.loadLatest()?.termKey)
+    }
 }

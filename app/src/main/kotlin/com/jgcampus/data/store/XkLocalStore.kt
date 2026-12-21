@@ -224,6 +224,13 @@ class XkLocalStore(private val dir: File) {
         runCatching { XkCodec.fromJson(file.readText()) }.getOrNull()
     }
 
+    /** 最近拉取的学期数据（文件修改时间最新者）；目录为空/全损坏返回 null。 */
+    suspend fun loadLatest(): XkTermData? = withContext(Dispatchers.IO) {
+        val latest = dir.listFiles { f -> f.name.endsWith(".json") }
+            ?.maxByOrNull { it.lastModified() } ?: return@withContext null
+        runCatching { XkCodec.fromJson(latest.readText()) }.getOrNull()
+    }
+
     private fun file(termKey: String) = File(dir, "$termKey.json")
 
     /**
