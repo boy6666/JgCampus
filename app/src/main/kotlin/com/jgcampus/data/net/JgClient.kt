@@ -11,6 +11,7 @@ import com.jgcampus.core.net.XkPaging
 import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.KcParser
 import com.jgcampus.core.parser.JwParser
+import com.jgcampus.core.parser.KcParser
 import com.jgcampus.core.parser.XkParser
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.model.ExamRecord
@@ -250,15 +251,30 @@ class JgClient(private val jw: JwClient) {
         jw.fetchRawHtml(url)
     }
 
+    // ---------- 课程库（Phase 15A.0 ①，开卷/闭卷数据源） ----------
+
     /**
      * 课程库按需检索（`filter` 服务端包含匹配，GBK 编码，2026-12-22 实测）。
      * 会话守卫同选课页；403/登录页 → sessionExpired。
+     * （feat/xk-syllabus-sync 主线：collectRounds 大纲阶段逐主干名检索）
      */
     suspend fun searchCourseLib(keyword: String): List<com.jgcampus.core.model.KcCourse> =
         withContext(Dispatchers.IO) {
             val html = jw.fetchCourseLibSearchHtml(keyword)
             ensureJwSession(html)
             KcParser.parseCourseLib(html).courses
+        }
+
+    /**
+     * 课程库索引一页（`?c=Kc&a=index`，20 条/页，全库约 4798 门/240 页）。
+     * Kc 属 /student/ 区需登录，会话判定与教务页一致；解析交给 core [KcParser]
+     * （p_curpage 自校验在加载器层做，见 KcCourseLibLoader——全量方案保留未接线）。
+     */
+    suspend fun fetchKcCourseLibPage(page: Int): com.jgcampus.core.parser.KcParser.CourseLibPage =
+        withContext(Dispatchers.IO) {
+            val html = jw.fetchKcIndexHtml(page)
+            if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
+            KcParser.parseCourseLib(html)
         }
 
     // ---------- 权威周次（规格 v1.1 §2.2） ----------

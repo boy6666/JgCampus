@@ -189,6 +189,14 @@ open class JwClient(
             com.jgcampus.core.parser.KcMatcher.gbkPercentEncoded(keyword))
 
     /**
+     * 课程库索引页（`?c=Kc&a=index`，20 条/页，Task 15A.0 ①）。
+     * ⚠️ 分页参数按同源惯例取 `&page=`，真实结构未实测校准——调用方必须用
+     * KcParser 的 p_curpage 自校验，不一致即报错，绝不静默错页入库。open 仅供测试打桩。
+     */
+    open fun fetchKcIndexHtml(page: Int): String =
+        get("$base/student/index.php?c=Kc&a=index&page=$page")
+
+    /**
      * 任意 URL 抓取（执行大纲正文等）：相对路径补 base（带斜杠），绝对路径原样。
      * open 仅供测试打桩。
      */

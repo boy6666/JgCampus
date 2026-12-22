@@ -42,6 +42,7 @@ import com.jgcampus.JgApplication
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
 import com.jgcampus.data.model.kDefaultSectionTimes
+import com.jgcampus.data.store.KcCourseLibLoader
 import com.jgcampus.data.store.XkLocalStore
 import com.jgcampus.data.store.XkPhase
 import com.jgcampus.data.store.XkTermData
@@ -90,6 +91,9 @@ fun XkTabScreen() {
     }
 
     val store = remember { XkLocalStore(File(app.filesDir, "xk_store_v1")) }
+    // 大纲数据源 = 课程库按需检索（feat/xk-syllabus-sync，2026-12-22 用户拍板）：
+    // 主干名 filter 服务端检索（约 400 请求/2 分钟）而非全量 240 页索引
+    // （KcCourseLibLoader 全量方案保留在库中备查，未接线）。
     val collector = remember {
         XkCollector(
             store = store,

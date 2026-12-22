@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+var g_mark_red = ['英文', '日文'];
+var g_clear_zero = true;
+</script>
+<div id="main2">
+  <h3>课程库</h3>
+  <div id="page-nav">
+  <table cellpadding="0">
+    <tr><td>&nbsp;
+<b>过滤</b>:
+<select name="dw_id" id="dw_id" url="dw_id">
+<option value="">[课程管理单位]</option>
+<optgroup label="院系"><option value="26">人文与传播学院</option>
+<option value="3">法学院</option>
+<option value="46">英语语言文化学院</option>
+<option value="5">日本语言与文化学院</option>
+<option value="6">设计与创意学院</option>
+<option value="7">音乐与舞蹈学院</option>
+<option value="8">国际商务学院</option>
+<option value="39">会计与金融学院</option>
+<option value="30">管理学院</option>
+<option value="27">电子科学与技术学院</option>
+<option value="61">人工智能与计算机学院</option>
+<option value="14">机电工程与自动化学院</option>
+<option value="15">土木工程学院</option>
+<option value="25">建筑学院</option>
+<option value="16">环境科学与工程学院</option>
+</optgroup>
+<optgroup label="教学部"><option value="29">马克思主义学院</option>
+<option value="19">体育教学部</option>
+<option value="28">创新创业教育孵化中心</option>
+<option value="45">通识教育中心</option>
+<option value="34">实验教学与工业训练中心</option>
+<option value="21">教务部</option>
+</optgroup>
+</select>
+<select name="kc_dm_lx" id="kc_dm_lx" url="kc_dm_lx">
+<option value="">[代码类型]</option>
+<option value="0">0 普通</option>
+<option value="1">1 普通</option>
+<option value="2">2 普通</option>
+<option value="X">X 通识选修课</option>
+<option value="S">S 技能选修课</option>
+<option value="E">E 境外交流课程</option>
+</select>
+<b>名称</b>:
+<input type="text" name="filter" id="filter" value="" size="30" /><input type="button" name="filter_btn" id="filter_btn" value="过 滤" /><input type="button" name="clear_btn" id="clear_btn" value="清除过滤" />    </td></tr>
+    <tr><td><div class="p_bar"><a class="p_total">4798</a><a class="p_disabled">&#171; Prev</a><a class="p_curpage">1</a><a class="p_redirect" href="javascript:fnOnPageChange(2)">2</a><a class="p_redirect" href="javascript:fnOnPageChange(3)">3</a><a class="p_redirect" href="javascript:fnOnPageChange(4)">4</a><a class="p_redirect" href="javascript:fnOnPageChange(5)">5</a><a class="p_none">&#8230;</a><a class="p_redirect" href="javascript:fnOnPageChange(239)">239</a><a class="p_redirect" href="javascript:fnOnPageChange(240)">240</a><a class="p_redirect" href="javascript:fnOnPageChange(2)">Next &#187;</a></div></td></tr>
+  </table>
+  </div>
+  <div id="content">
+  <table cellpadding="0" class="data small" id="data_table">
+    <thead>
+    <tr>
+      <th rowspan="2">课程<br />代码</th>
+      <th rowspan="2">中文名称</th>
+      <th rowspan="2">学<br />分</th>
+      <th colspan="3">总学时</th>
+      <th rowspan="2">管理单位</th>
+      <th rowspan="2">授课<br />语种</th>
+      <th colspan="2">课程教学大纲(指导版)</th>
+    </tr>
+    <tr>
+      <th width="30">合计</th>
+      <th width="30">理论</th>
+      <th width="30">实践</th>
+      <th width="60">2.0版</th>
+      <th width="60">3.0版</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td><a href="javascript:toggle('3557')">00014</a></td>
+      <td class="left">货币银行学(A)</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td clear_zero>48</td>
+      <td clear_zero>0</td>
+      <td class="left">会计与金融学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=3557">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=3557">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="3557"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Economics of Money and Banking (A)</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('28')">00030</a></td>
+      <td class="left">ORACLE数据库技术</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>16</td>
+      <td clear_zero>16</td>
+      <td class="left">人工智能与计算机学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=28">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=28">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="28"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Oracle Database Technology</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('33')">00033</a></td>
+      <td class="left">营销学原理(A)(英文授课)</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td clear_zero>48</td>
+      <td clear_zero>0</td>
+      <td class="left">国际商务学院</td>
+      <td mark_red>英文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=33">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=33">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="33"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Principles of Marketing (A)</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('3563')">00035</a></td>
+      <td class="left">网络营销</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>16</td>
+      <td class="left">管理学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=3563">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="3563"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Internet Marketing</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('41')">00041</a></td>
+      <td class="left">Web开发技术Ⅱ(PHP)</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>16</td>
+      <td class="left">管理学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=41">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=41">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="41"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Web Development Skill II(PHP)</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('42')">00042</a></td>
+      <td class="left">XML设计技术与应用</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">人工智能与计算机学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=42">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=42">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="42"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>XML Design Techniques and Applications</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('44')">00044</a></td>
+      <td class="left">《普通语言学教程》导读</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">人文与传播学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=44">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=44">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="44"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Introduction of Course In General Linguistics</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('45')">00045</a></td>
+      <td class="left">《诗经》研究</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">人文与传播学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=45">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=45">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="45"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Study of the Classic of Poetry</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('46')">00046</a></td>
+      <td class="left">《说文解字》导读</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">人文与传播学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=46">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=46">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="46"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>The Guide to《Origin of Chinese Characters》</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('53')">00053</a></td>
+      <td class="left">保险法</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">法学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=53">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=53">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="53"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Insurance Law</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('55')">00055</a></td>
+      <td class="left">保险学(A)</td>
+      <td>3</td>
+      <td>
+48      </td>
+      <td clear_zero>48</td>
+      <td clear_zero>0</td>
+      <td class="left">会计与金融学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=55">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=55">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="55"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Insurance (A)</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('56')">00056</a></td>
+      <td class="left">保险学(B)</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">会计与金融学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=56">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=56">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="56"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Introduction of Insurance (B)</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td>社会科学类-社会科学类</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('57')">00057</a></td>
+      <td class="left">比较政府学</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td clear_zero>32</td>
+      <td clear_zero>0</td>
+      <td class="left">法学院</td>
+      <td mark_red>中文</td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv2&kc_id=57">查 看</a>
+      </td>
+      <td>
+<a href="/student/index.php?c=Kc&a=dgv3&kc_id=57">查看</a>
+      </td>
+    </tr>
+    <tr style="display: none" id="57"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Comparative Governments</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('58')">00058</a></td>
+      <td class="left">毕业论文(表演)</td>
+      <td>5</td>
+      <td>
+170      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>170</td>
+      <td class="left">音乐与舞蹈学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="58"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Thesis</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('59')">00059</a></td>
+      <td class="left">毕业论文(财管)</td>
+      <td>6</td>
+      <td>
+12周      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>12</td>
+      <td class="left">会计与金融学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="59"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Thesis</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('60')">00060</a></td>
+      <td class="left">毕业论文(财政)</td>
+      <td>6</td>
+      <td>
+12周      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>12</td>
+      <td class="left">会计与金融学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="60"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Thesis</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('61')">00061</a></td>
+      <td class="left">毕业设计(测控)</td>
+      <td>6</td>
+      <td>
+204      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>204</td>
+      <td class="left">机电工程与自动化学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="61"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Design</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('62')">00062</a></td>
+      <td class="left">毕业设计(电商)</td>
+      <td>6</td>
+      <td>
+204      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>204</td>
+      <td class="left">管理学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="62"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Design</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('63')">00063</a></td>
+      <td class="left">毕业论文(电子)</td>
+      <td>6</td>
+      <td>
+204      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>204</td>
+      <td class="left">电子科学与技术学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="63"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Thesis</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td><a href="javascript:toggle('64')">00065</a></td>
+      <td class="left">毕业论文(法学)</td>
+      <td>4</td>
+      <td>
+136      </td>
+      <td clear_zero>0</td>
+      <td clear_zero>136</td>
+      <td class="left">法学院</td>
+      <td mark_red>中文</td>
+      <td>
+      </td>
+      <td>
+      </td>
+    </tr>
+    <tr style="display: none" id="64"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="80">英文名称</th>
+        <td>Graduation Thesis</td>
+      </tr><tr>
+        <th>校选课类别</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        </tbody>
+  </table>
+  </div>
+</div>    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>
