@@ -87,20 +87,21 @@ fun XkFilterPanel(
         ) {
             Text("考核", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant)
             Spacer(Modifier.width(4.dp))
+            // 考核方式多选（闭卷/开卷/机考/课设，2026-12-22 实测词表）+ 无数据标签
+            listOf("闭卷", "开卷", "机考", "课设").forEach { m ->
+                FilterChip(
+                    selected = m in filter.modes,
+                    onClick = {
+                        val next = filter.modes.toMutableSet().apply { if (!add(m)) remove(m) }
+                        onChanged(filter.copy(modes = next))
+                    },
+                    label = { Text(m, fontSize = 12.sp) },
+                )
+            }
             FilterChip(
-                selected = filter.closedExam == null,
-                onClick = { onChanged(filter.copy(closedExam = null)) },
-                label = { Text("不限", fontSize = 12.sp) },
-            )
-            FilterChip(
-                selected = filter.closedExam == true,
-                onClick = { onChanged(filter.copy(closedExam = true)) },
-                label = { Text("有闭卷", fontSize = 12.sp) },
-            )
-            FilterChip(
-                selected = filter.closedExam == false,
-                onClick = { onChanged(filter.copy(closedExam = false)) },
-                label = { Text("无闭卷", fontSize = 12.sp) },
+                selected = filter.noSyllabus,
+                onClick = { onChanged(filter.copy(noSyllabus = !filter.noSyllabus)) },
+                label = { Text("无数据", fontSize = 12.sp) },
             )
         }
     }
@@ -145,10 +146,7 @@ fun filterSummary(filter: XkFilter, matchCount: Int): String? {
         parts.add("节次 " + filter.sections.sorted().joinToString("/") { label(it) })
     }
     if (filter.teachers.isNotEmpty()) parts.add("老师 " + filter.teachers.joinToString("/"))
-    when (filter.closedExam) {
-        true -> parts.add("有闭卷")
-        false -> parts.add("无闭卷")
-        null -> {}
-    }
+    if (filter.modes.isNotEmpty()) parts.add("考核 " + filter.modes.joinToString("/"))
+    if (filter.noSyllabus) parts.add("无数据")
     return "已筛选 $matchCount 门 · " + parts.joinToString(" · ")
 }

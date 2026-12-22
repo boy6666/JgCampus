@@ -92,46 +92,81 @@ class XkFilterTest {
     // ---- 闭卷维度 ----
 
     private val syllabi = mapOf(
-        "《道德经》导读" to listOf(entry(closed = false)),
-        "Java企业级Web应用技术" to listOf(entry(closed = true, finalPercent = 50)),
+        "《道德经》导读" to listOf(entry(component = "期末", mode = "开卷", percent = 60)),
+        "Java企业级Web应用技术" to listOf(entry(component = "期末", mode = "闭卷", percent = 50)),
     )
 
-    private fun entry(closed: Boolean, finalPercent: Int = 0) = SyllabusEntry(
+    private fun entry(
+        component: String = "期末", mode: String = "考查", percent: Int = 70,
+    ) = SyllabusEntry(
         title = "2025级执行大纲", url = "u",
-        assessments = if (closed) listOf(
-            AssessmentComponent("出勤", "", 10, "", ""),
-            AssessmentComponent("期末", "闭卷", finalPercent, "90分钟", ""),
-        ) else listOf(
-            AssessmentComponent("出勤", "", 30, "", ""),
-            AssessmentComponent("期末", "考查", 70, "", "课程论文"),
+        assessments = listOf(
+            AssessmentComponent("出勤", "", 100 - percent, "", ""),
+            AssessmentComponent(component, mode, percent, "", ""),
         ),
     )
 
     @Test
-    fun `闭卷维度 - true 只留闭卷课 false 只留无闭卷课`() {
+    fun `考核方式筛选 - 闭卷开卷各自命中`() {
         assertEquals(
             listOf(2),
-            applyFilter(classes, XkFilter(closedExam = true), syllabi).map { it.id },
+            applyFilter(classes, XkFilter(modes = setOf("闭卷")), syllabi).map { it.id },
         )
         assertEquals(
             listOf(1),
-            applyFilter(classes, XkFilter(closedExam = false), syllabi).map { it.id },
+            applyFilter(classes, XkFilter(modes = setOf("开卷")), syllabi).map { it.id },
         )
     }
 
     @Test
-    fun `闭卷维度 - 无大纲数据不进任一集合`() {
+    fun `考核方式筛选 - 课设匹配课程设计关键词`() {
+        // 数据里方式写作「课程设计」（Java 企业级课实测），用户筛选词是「课设」——关键词映射
+        val kcsheji = syllabi + mapOf(
+            "Java企业级Web应用技术" to listOf(entry(component = "期末", mode = "课程设计", percent = 60)),
+        )
+        assertEquals(
+            listOf(2),
+            applyFilter(classes, XkFilter(modes = setOf("课设")), kcsheji).map { it.id },
+        )
+    }
+
+    @Test
+    fun `考核方式筛选 - 机考与多选 OR 组合`() {
+        // 样本里无机考课 → 机考单独筛为空；与闭卷多选 = 任一命中
+        val withJikao = listOf(klass(4, baseName = "程序设计实践", teacher = "王"))
+        val syl = syllabi + mapOf(
+            "程序设计实践" to listOf(entry(component = "期末", mode = "机考", percent = 50)),
+        )
+        assertTrue(applyFilter(classes + withJikao, XkFilter(modes = setOf("机考")), syl).map { it.id } == listOf(4))
+        assertEquals(
+            listOf(1, 2),
+            applyFilter(classes, XkFilter(modes = setOf("开卷", "闭卷")), syllabi).map { it.id },
+        )
+    }
+
+    @Test
+    fun `无数据标签 - 未匹配大纲课可筛出`() {
         val onlyUnknown = listOf(klass(9, baseName = "没有大纲的课", teacher = "师"))
-        assertTrue(
-            applyFilter(onlyUnknown, XkFilter(closedExam = true), syllabi).isEmpty(),
+        assertEquals(
+            listOf(9),
+            applyFilter(onlyUnknown, XkFilter(noSyllabus = true), syllabi).map { it.id },
         )
-        assertTrue(
-            applyFilter(onlyUnknown, XkFilter(closedExam = false), syllabi).isEmpty(),
+        // 有大纲课不在无数据集合里（中国文化思想史无大纲 → 命中）
+        assertEquals(
+            listOf(3),
+            applyFilter(classes, XkFilter(noSyllabus = true), syllabi).map { it.id },
         )
     }
 
     @Test
-    fun `闭卷维度 - null 不限含无数据课`() {
+    fun `考核方式筛选 - 无大纲数据不进方式集合`() {
+        val onlyUnknown = listOf(klass(9, baseName = "没有大纲的课", teacher = "师"))
+        assertTrue(applyFilter(onlyUnknown, XkFilter(modes = setOf("闭卷")), syllabi).isEmpty())
+        assertTrue(applyFilter(onlyUnknown, XkFilter(modes = setOf("开卷")), syllabi).isEmpty())
+    }
+
+    @Test
+    fun `考核方式筛选 - 空不限含无数据课`() {
         val mixed = classes + klass(9, baseName = "没有大纲的课", teacher = "师")
         assertEquals(mixed.map { it.id }, applyFilter(mixed, XkFilter(), syllabi).map { it.id })
     }

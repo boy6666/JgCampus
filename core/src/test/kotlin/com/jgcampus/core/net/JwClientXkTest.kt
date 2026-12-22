@@ -108,4 +108,16 @@ class JwClientXkTest {
         )
         assertTrue(vs!!.startsWith("YTozMzp7"))
     }
+
+    @Test
+    fun `课程库检索 - filter GBK 黄金值进路径`() {
+        enqueue("xk_index_sample.html")
+        val jw = JwClient(host = host())
+        jw.fetchCourseLibSearchHtml("道德经")
+        // 2026-12-22 实测：filter 服务端包含匹配，中文按 GBK 百分号编码
+        assertEquals(
+            "/student/index.php?c=Kc&a=index&filter=%B5%C0%B5%C2%BE%AD",
+            server.takeRequest().target,
+        )
+    }
 }

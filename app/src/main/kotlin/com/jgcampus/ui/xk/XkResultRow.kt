@@ -31,6 +31,7 @@ import com.jgcampus.core.model.XkCourseClass
 fun XkResultRow(
     cls: XkCourseClass,
     badge: XkExamBadge?,
+    noSyllabus: Boolean = false,
     alreadySelected: Boolean,
     onTap: () -> Unit,
     onAdd: () -> Unit,
@@ -49,6 +50,16 @@ fun XkResultRow(
                 color = scheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
+            if (badge == null && noSyllabus) {
+                Text(
+                    "[未匹配大纲]",
+                    fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .background(scheme.onSurfaceVariant.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
             badge?.let {
                 Text(
                     "[${it.label}]",

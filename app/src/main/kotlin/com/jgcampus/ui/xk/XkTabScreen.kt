@@ -43,6 +43,7 @@ import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
 import com.jgcampus.data.model.kDefaultSectionTimes
 import com.jgcampus.data.store.XkLocalStore
+import com.jgcampus.data.store.XkPhase
 import com.jgcampus.data.store.XkTermData
 import com.jgcampus.data.store.XkCollector
 import com.jgcampus.data.store.XkProgress
@@ -96,7 +97,16 @@ fun XkTabScreen() {
             fetchClassPage = { entryUrl, page, viewState ->
                 app.client.fetchXkClasses(entryUrl, page, viewState)
             },
+            searchCourseLib = { kw ->
+                runCatching { app.client.searchCourseLib(kw) }.getOrDefault(emptyList())
+            },
             fetchSyllabusHtml = { url -> app.client.fetchSyllabusHtml(url) },
+            onProgress = { p ->
+                progressText = when (p.phase) {
+                    XkPhase.CLASSES -> "类班 ${p.current}/${p.total}"
+                    XkPhase.SYLLABUS -> "大纲匹配 ${p.current}/${p.total}"
+                }
+            },
         )
     }
 
@@ -130,7 +140,9 @@ fun XkTabScreen() {
                 val snapshot = app.client.fetchXkIndex()
                 serverTime = snapshot.serverTime
                 progressText = "拉取全部轮次课程班…"
-                val data = collector.collectAllRounds()
+                // 断点续拉：尚无完整数据（首拉中断）接着补；有数据=全部刷新全量覆盖
+                val resume = termData == null
+                val data = collector.collectAllRounds(resume = resume)
                     ?: throw IllegalStateException("当前没有可用的选课轮次")
                 termData = data
                 progressText = null
@@ -276,6 +288,7 @@ fun XkTabScreen() {
                     XkResultRow(
                         cls = cls,
                         badge = examBadge(cls, syllabi),
+                        noSyllabus = cls.baseName in data.unmatchedBaseNames,
                         alreadySelected = cls.id in selectedIds,
                         onTap = { detailId = cls.id },
                         onAdd = {
@@ -288,9 +301,9 @@ fun XkTabScreen() {
                 }
                 HorizontalDivider()
             }
-            // 刷新入口（Task 15A.7 节流；2026-12-21 用户拍板：刷新=拉取全部轮次数据）
+            // 刷新入口（60s 节流；2026-12-22 用户拍板：全部刷新=类班+匹配+大纲全量覆盖）
             Text(
-                if (refreshing) (progressText ?: "拉取中…") else "拉取全部轮次数据",
+                if (refreshing) (progressText ?: "刷新中…") else "全部刷新",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,

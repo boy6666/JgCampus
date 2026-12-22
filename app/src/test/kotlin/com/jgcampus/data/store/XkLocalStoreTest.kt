@@ -2,6 +2,7 @@ package com.jgcampus.data.store
 
 import com.jgcampus.core.model.AssessmentComponent
 import com.jgcampus.core.model.SyllabusVersion
+import com.jgcampus.core.model.KcCourse
 import com.jgcampus.core.model.XkClassPage
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
@@ -140,19 +141,26 @@ class XkLocalStoreTest {
         /** key = "entryUrl#page"。 */
         private val pages: Map<String, XkClassPage>,
         rounds: List<XkRound>,
-        private val lib: Map<String, List<SyllabusVersion>> = emptyMap(),
+        /** key = 检索词 → 课程库命中。 */
+        private val searchResults: Map<String, List<KcCourse>> = emptyMap(),
+        /** key = 大纲 url → 正文 HTML。 */
         private val syllabusByTitle: Map<String, String> = emptyMap(),
     ) {
         val progress = mutableListOf<XkProgress>()
+        val searchCalls = mutableListOf<String>()
         val collector = XkCollector(
             store = store,
             fetchRounds = { rounds },
             fetchClassPage = { entryUrl, page, _ ->
                 XkPageWithState(pages.getValue("$entryUrl#$page"), viewState = null)
             },
-            courseLib = { lib },
+            searchCourseLib = { kw ->
+                searchCalls.add(kw)
+                searchResults[kw] ?: emptyList()
+            },
             fetchSyllabusHtml = { url -> syllabusByTitle[url] ?: "" },
             onProgress = { progress.add(it) },
+            syllabusPacerMs = 0L,
         )
     }
 
@@ -173,8 +181,16 @@ class XkLocalStoreTest {
         )
     }
 
+    private fun kc(id: Int, name: String, vararg urls: String) = KcCourse(
+        code = "C$id", name = name, credit = 2.0, unit = "", syllabusUrls = urls.toList(),
+    )
+
+    private fun closedHtml(): String =
+        javaClass.classLoader.getResourceAsStream("syllabus_closed_sample.html")!!
+            .readBytes().toString(Charsets.UTF_8)
+
     @Test
-    fun `collector 大纲关联 - baseName 匹配多版本全关联`() = runBlocking {
+    fun `collector 大纲关联 - 检索命中多版本全关联`() = runBlocking {
         val store = XkLocalStore(tmpDir())
         val classes = listOf(
             klass(1, baseName = "《道德经》导读"),
@@ -182,30 +198,92 @@ class XkLocalStoreTest {
             klass(3, baseName = "无可匹配大纲课"),
         )
         val page1 = XkClassPage(461, 1, 3, classes)
-        val lib = mapOf(
-            "《道德经》导读" to listOf(SyllabusVersion("2024级执行大纲", "ds1")),
-            "Java企业级Web应用技术" to listOf(
-                SyllabusVersion("2024级执行大纲", "ds1"),
-                SyllabusVersion("2025级执行大纲", "ds2"),
+        val fake = FakeCollector(
+            store, mapOf("$url461#1" to page1), listOf(round(461)),
+            searchResults = mapOf(
+                "《道德经》导读" to listOf(kc(11, "《道德经》导读", "/student/index.php?c=Kc&a=dgv2&kc_id=11")),
+                "Java企业级Web应用技术" to listOf(
+                    kc(12, "Java企业级Web应用技术", "/student/index.php?c=Kc&a=dgv2&kc_id=12", "/student/index.php?c=Kc&a=dgv3&kc_id=12"),
+                ),
+            ),
+            syllabusByTitle = mapOf(
+                "/student/index.php?c=Kc&a=dgv2&kc_id=11" to closedHtml(),
+                "/student/index.php?c=Kc&a=dgv2&kc_id=12" to closedHtml(),
+                "/student/index.php?c=Kc&a=dgv3&kc_id=12" to closedHtml(),
             ),
         )
-        val closedHtml = javaClass.classLoader.getResourceAsStream("syllabus_closed_sample.html")!!
-            .readBytes().toString(Charsets.UTF_8)
-        val fake = FakeCollector(
-            store, mapOf("$url461#1" to page1), listOf(round(461)), lib,
-            syllabusByTitle = mapOf("ds1" to closedHtml, "ds2" to ""),
-        )
         val data = fake.collector.collectAll(461)
-        // 单版本：4 行考核要求（闭卷 → 无大纲课不入 map）
+        // 单版本：4 行考核要求
         assertEquals(4, data.syllabi["《道德经》导读"]!!.first().assessments.size)
-        // 多版本全关联：2 个版本条目
+        // dgv2+dgv3 多版本全关联：2 个版本条目
         assertEquals(2, data.syllabi["Java企业级Web应用技术"]!!.size)
+        // 未命中的课进 unmatched（无数据标签）
+        assertTrue(data.unmatchedBaseNames.contains("无可匹配大纲课"))
         assertTrue(!data.syllabi.containsKey("无可匹配大纲课"))
-        // SYLLABUS 进度逐门回调（n/总班数）
+        // SYLLABUS 进度逐门回调（n/唯一主干数）
         assertEquals(
             (1..3).map { XkProgress(XkPhase.SYLLABUS, it, 3) },
             fake.progress.filter { it.phase == XkPhase.SYLLABUS },
         )
+    }
+
+    @Test
+    fun `断点续拉 - 已有大纲跳过检索`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        val page1 = XkClassPage(461, 1, 1, listOf(klass(1, baseName = "《道德经》导读")))
+        store.save("20262", listOf(round(461)), 461, listOf(klass(1, baseName = "《道德经》导读")), emptyMap())
+        store.saveSyllabi("20262", mapOf("《道德经》导读" to listOf(SyllabusEntry("2.0版大纲", "u1", closedA))))
+        val fake = FakeCollector(
+            store, mapOf("$url461#1" to page1), listOf(round(461)),
+            searchResults = mapOf("《道德经》导读" to listOf(kc(11, "《道德经》导读", "u1"))),
+        )
+        val data = fake.collector.collectAllRounds(resume = true)!!
+        assertTrue(!fake.searchCalls.contains("《道德经》导读")) // 跳过检索
+        assertTrue(data.syllabi.containsKey("《道德经》导读"))   // 缓存保留
+    }
+
+    @Test
+    fun `全部刷新 - resume=false 不跳过全量重拉`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        val page1 = XkClassPage(461, 1, 1, listOf(klass(1, baseName = "《道德经》导读")))
+        store.save("20262", listOf(round(461)), 461, listOf(klass(1, baseName = "《道德经》导读")), emptyMap())
+        store.saveSyllabi("20262", mapOf("《道德经》导读" to listOf(SyllabusEntry("旧版", "old", emptyList()))))
+        val fake = FakeCollector(
+            store, mapOf("$url461#1" to page1), listOf(round(461)),
+            searchResults = mapOf("《道德经》导读" to listOf(kc(11, "《道德经》导读", "u1"))),
+            syllabusByTitle = mapOf("u1" to closedHtml()),
+        )
+        val data = fake.collector.collectAllRounds(resume = false)!!
+        assertTrue(fake.searchCalls.contains("《道德经》导读")) // 重拉
+        assertEquals(closedA, data.syllabi["《道德经》导读"]!!.first().assessments) // 覆盖
+    }
+
+    @Test
+    fun `三层兜底 - 全名失败前缀命中`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        val page1 = XkClassPage(461, 1, 1, listOf(klass(1, baseName = "Web前端框架技术")))
+        val fake = FakeCollector(
+            store, mapOf("$url461#1" to page1), listOf(round(461)),
+            // 全名检索失败，前 6 字命中
+            searchResults = mapOf("Web前端框" to listOf(kc(21, "Web前端框架技术", "u2"))),
+            syllabusByTitle = mapOf("u2" to closedHtml()),
+        )
+        val data = fake.collector.collectAll(461)
+        assertEquals(2, fake.searchCalls.size) // 全名 + 前缀 两次
+        assertTrue(fake.searchCalls.contains("Web前端框架技术"))
+        assertTrue(fake.searchCalls.contains("Web前端框"))
+        assertEquals(1, data.syllabi["Web前端框架技术"]!!.size)
+        assertTrue(data.unmatchedBaseNames.isEmpty())
+    }
+
+    @Test
+    fun `未匹配兜底 - 变体全失败记无数据`() = runBlocking {
+        val store = XkLocalStore(tmpDir())
+        val page1 = XkClassPage(461, 1, 1, listOf(klass(1, baseName = "创客实验课Ⅰ")))
+        val fake = FakeCollector(store, mapOf("$url461#1" to page1), listOf(round(461)))
+        val data = fake.collector.collectAll(461)
+        assertTrue(data.unmatchedBaseNames.contains("创客实验课Ⅰ"))
+        assertTrue(data.syllabi.isEmpty())
     }
 
     @Test

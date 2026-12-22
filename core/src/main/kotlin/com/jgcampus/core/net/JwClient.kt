@@ -181,6 +181,14 @@ open class JwClient(
         get("$base/student/index.php?c=Xk&a=view&id=$roundId&page=$page")
 
     /**
+     * 课程库关键词检索（`?c=Kc&a=index&filter=<GBK 主干名>`，2026-12-22 实测：
+     * filter 是服务端包含匹配，结果页与课程库同构）。open 仅供测试打桩。
+     */
+    open fun fetchCourseLibSearchHtml(keyword: String): String =
+        get("$base/student/index.php?c=Kc&a=index&filter=" +
+            com.jgcampus.core.parser.KcMatcher.gbkPercentEncoded(keyword))
+
+    /**
      * 任意 URL 抓取（执行大纲正文等）：相对路径补 base（带斜杠），绝对路径原样。
      * open 仅供测试打桩。
      */

@@ -9,6 +9,7 @@ import com.jgcampus.core.net.JwClient
 import com.jgcampus.core.net.JwSessionCheck
 import com.jgcampus.core.net.XkPaging
 import com.jgcampus.core.parser.HomeParser
+import com.jgcampus.core.parser.KcParser
 import com.jgcampus.core.parser.JwParser
 import com.jgcampus.core.parser.XkParser
 import com.jgcampus.data.model.Course
@@ -248,6 +249,17 @@ class JgClient(private val jw: JwClient) {
     suspend fun fetchSyllabusHtml(url: String): String = withContext(Dispatchers.IO) {
         jw.fetchRawHtml(url)
     }
+
+    /**
+     * 课程库按需检索（`filter` 服务端包含匹配，GBK 编码，2026-12-22 实测）。
+     * 会话守卫同选课页；403/登录页 → sessionExpired。
+     */
+    suspend fun searchCourseLib(keyword: String): List<com.jgcampus.core.model.KcCourse> =
+        withContext(Dispatchers.IO) {
+            val html = jw.fetchCourseLibSearchHtml(keyword)
+            ensureJwSession(html)
+            KcParser.parseCourseLib(html).courses
+        }
 
     // ---------- 权威周次（规格 v1.1 §2.2） ----------
 

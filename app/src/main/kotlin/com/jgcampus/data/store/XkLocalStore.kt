@@ -7,8 +7,11 @@ import com.jgcampus.core.model.SyllabusVersion
 import com.jgcampus.core.model.XkClassPage
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
+import com.jgcampus.core.model.KcCourse
+import com.jgcampus.core.parser.KcMatcher
 import com.jgcampus.core.parser.SyllabusParser
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,6 +37,8 @@ data class XkTermData(
     val classes: List<XkCourseClass>,
     /** key = baseName（课程班剥括号主干）；同课多版本大纲全关联。 */
     val syllabi: Map<String, List<SyllabusEntry>>,
+    /** 课程库检索三层兜底后仍无大纲的主干名（无数据标签；全部刷新时自动重试）。 */
+    val unmatchedBaseNames: List<String> = emptyList(),
 )
 
 /** 拉取进度（首拉引导卡渲染，Task 15A.7）。 */
@@ -68,6 +73,7 @@ object XkCodec {
         .put("fetchedAt", data.fetchedAt.toString())
         .put("rounds", JSONArray().apply { for (r in data.rounds) put(roundJson(r)) })
         .put("classes", JSONArray().apply { for (c in data.classes) put(classJson(c)) })
+        .put("unmatched", JSONArray().apply { for (u in data.unmatchedBaseNames) put(u) })
         .put("syllabi", JSONObject().apply {
             for ((k, entries) in data.syllabi) put(k, JSONArray().apply {
                 for (e in entries) put(
@@ -138,6 +144,8 @@ object XkCodec {
                     limitDesc = c.optString("limitDesc", ""),
                 )
             },
+            unmatchedBaseNames = (0 until (o.optJSONArray("unmatched")?.length() ?: 0))
+                .mapNotNull { k -> o.optJSONArray("unmatched")!!.optString(k).takeIf { it.isNotEmpty() } },
             syllabi = buildMap {
                 val s = o.optJSONObject("syllabi") ?: return@buildMap
                 for (key in s.keys()) {
@@ -215,13 +223,14 @@ class XkLocalStore(private val dir: File) {
         syllabi: Map<String, List<SyllabusEntry>>,
     ): Unit = withContext(Dispatchers.IO) {
         mergeWrite(termKey) { existing ->
-            Triple(
-                // rounds 按 id 新值覆盖
-                (existing?.rounds.orEmpty().associateBy { it.id } +
+            XkTermData(
+                termKey = termKey,
+                fetchedAt = LocalDate.now(),
+                rounds = (existing?.rounds.orEmpty().associateBy { it.id } +
                     rounds.associateBy { it.id }).values.toList(),
-                // classes 仅替换本次 roundId 的记录、他轮次保留
-                existing?.classes.orEmpty().filter { it.roundId != roundId } + classes,
-                existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+                classes = existing?.classes.orEmpty().filter { it.roundId != roundId } + classes,
+                syllabi = existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+                unmatchedBaseNames = existing?.unmatchedBaseNames.orEmpty(),
             )
         }
     }
@@ -233,24 +242,37 @@ class XkLocalStore(private val dir: File) {
     ): Unit = withContext(Dispatchers.IO) {
         if (syllabi.isEmpty()) return@withContext
         mergeWrite(termKey) { existing ->
-            Triple(
-                existing?.rounds.orEmpty(),
-                existing?.classes.orEmpty(),
-                existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+            XkTermData(
+                termKey = termKey,
+                fetchedAt = existing?.fetchedAt ?: LocalDate.now(),
+                rounds = existing?.rounds.orEmpty(),
+                classes = existing?.classes.orEmpty(),
+                syllabi = existing?.syllabi.orEmpty().toMutableMap().apply { putAll(syllabi) },
+                unmatchedBaseNames = existing?.unmatchedBaseNames.orEmpty(),
             )
         }
     }
 
+    /** 仅更新未匹配主干名列表（无数据标签持久化；全部刷新时对它们自动重试）。 */
+    suspend fun saveUnmatched(termKey: String, unmatched: List<String>): Unit =
+        withContext(Dispatchers.IO) {
+            mergeWrite(termKey) { existing ->
+                XkTermData(
+                    termKey = termKey,
+                    fetchedAt = existing?.fetchedAt ?: LocalDate.now(),
+                    rounds = existing?.rounds.orEmpty(),
+                    classes = existing?.classes.orEmpty(),
+                    syllabi = existing?.syllabi.orEmpty(),
+                    unmatchedBaseNames = unmatched,
+                )
+            }
+        }
+
     /** 读取-合并-原子写共用骨架。 */
-    private suspend fun mergeWrite(
-        termKey: String,
-        merge: (XkTermData?) -> Triple<List<XkRound>, List<XkCourseClass>, Map<String, List<SyllabusEntry>>>,
-    ) {
+    private suspend fun mergeWrite(termKey: String, build: (XkTermData?) -> XkTermData) {
         dir.mkdirs()
         val existing = load(termKey)
-        val (rounds, classes, syllabi) = merge(existing)
-        val data = XkTermData(termKey, LocalDate.now(), rounds, classes, syllabi)
-        writeAtomically(file(termKey), XkCodec.toJson(data))
+        writeAtomically(file(termKey), XkCodec.toJson(build(existing)))
     }
 
     /** 读取；无缓存或损坏返回 null。 */
@@ -299,9 +321,12 @@ class XkCollector(
     private val store: XkLocalStore,
     private val fetchRounds: suspend () -> List<XkRound>,
     private val fetchClassPage: suspend (entryUrl: String, page: Int, viewState: String?) -> XkPageWithState,
-    private val courseLib: suspend () -> Map<String, List<SyllabusVersion>> = { emptyMap() },
+    /** 课程库按需检索（主干名 → 命中列表；filter 服务端包含匹配，2026-12-22 实测）。 */
+    private val searchCourseLib: suspend (keyword: String) -> List<KcCourse> = { emptyList() },
     private val fetchSyllabusHtml: suspend (url: String) -> String = { "" },
     private val onProgress: (XkProgress) -> Unit = {},
+    /** 大纲阶段请求间隔（防脚本判定；RequestPacer 同款节奏，测试传 0）。 */
+    private val syllabusPacerMs: Long = 200L,
 ) {
 
     companion object {
@@ -309,26 +334,30 @@ class XkCollector(
         const val MAX_PAGES = 30
     }
 
-    /** 全量拉取并落库（单轮次刷新）。返回落库后的学期数据。 */
-    suspend fun collectAll(roundId: Int): XkTermData {
+    /** 全量拉取并落库（单轮次）。[resume] 见 [collectAllRounds]。 */
+    suspend fun collectAll(roundId: Int, resume: Boolean = false): XkTermData {
         val rounds = fetchRounds()
-        return collectRounds(rounds, listOf(roundId))
+        return collectRounds(rounds, listOf(roundId), resume)
     }
 
     /**
      * 全轮次拉取并落库（2026-12-21 用户拍板：一次拉全部轮次——创新创业/通识/技能/专业
      * 一次入库，同 tmId 键合并；进度按累计类班数/累计 total 回调）。无轮次返回 null。
+     *
+     * @param resume 断点续拉：true=已入库的大纲跳过检索（首次拉取中途退出后接着补）；
+     * false=全部刷新（2026-12-22 用户拍板：方案会改，全量重拉覆盖）。
      */
-    suspend fun collectAllRounds(): XkTermData? {
+    suspend fun collectAllRounds(resume: Boolean = false): XkTermData? {
         val rounds = fetchRounds()
         if (rounds.isEmpty()) return null
-        return collectRounds(rounds, rounds.map { it.id })
+        return collectRounds(rounds, rounds.map { it.id }, resume)
     }
 
     /** 多轮次拉取共用骨架：逐轮次分页 → 累计进度 → 每轮次落库 → 大纲统一关联。 */
     private suspend fun collectRounds(
         rounds: List<XkRound>,
         roundIds: List<Int>,
+        resume: Boolean,
     ): XkTermData {
         val termKey = rounds.firstOrNull { it.id == roundIds.first() }
             ?.let { XkKeys.termKeyFromRoundName(it.name) }
@@ -362,26 +391,58 @@ class XkCollector(
             store.save(termKey, rounds, roundId, roundClasses, emptyMap())
         }
 
-        // 2. baseName → 课程库 → 逐门大纲（多版本全关联；跨轮次按主干去重）
-        val lib = courseLib()
-        val syllabi = mutableMapOf<String, List<SyllabusEntry>>()
-        val seenBaseNames = mutableSetOf<String>()
-        for ((index, c) in classes.withIndex()) {
-            if (seenBaseNames.add(c.baseName)) {
-                val versions = lib[c.baseName].orEmpty()
-                if (versions.isNotEmpty()) {
-                    syllabi[c.baseName] = versions.map { v ->
+        // 2. baseName → 课程库按需检索（三层兜底）→ 逐门大纲（多版本全关联；
+        //    跨轮次按主干去重）。全部刷新(resume=false)不跳过；断点续拉(resume=true)
+        //    跳过已入库主干名。检索与正文抓取间 200ms 节流（防脚本判定）。
+        val cached = if (resume) store.load(termKey)?.syllabi.orEmpty().toMutableMap() else mutableMapOf()
+        val uniqueBaseNames = classes.map { it.baseName }.distinct()
+        val unmatched = mutableListOf<String>()
+        var pacerLastAt = 0L
+        uniqueBaseNames.forEachIndexed { index, baseName ->
+            if (!(resume && cached.containsKey(baseName))) {
+                // 变体阶梯：主干名 → 前 6 字前缀（filter 是包含匹配，实测截断可命中）
+                val variants = buildList {
+                    add(baseName)
+                    if (baseName.length > 6) add(baseName.take(6))
+                }
+                var best: KcCourse? = null
+                for (variant in variants) {
+                    if (syllabusPacerMs > 0) {
+                        val now = System.currentTimeMillis()
+                        val wait = pacerLastAt + syllabusPacerMs - now
+                        if (wait > 0) delay(wait)
+                        pacerLastAt = System.currentTimeMillis()
+                    }
+                    val hits = runCatching { searchCourseLib(variant) }.getOrDefault(emptyList())
+                    best = KcMatcher.pickBest(hits, baseName)
+                    if (best != null) break
+                }
+                if (best == null || best.syllabusUrls.isEmpty()) {
+                    unmatched.add(baseName)
+                } else {
+                    cached[baseName] = best.syllabusUrls.map { url ->
                         SyllabusEntry(
-                            title = v.title,
-                            url = v.url,
-                            assessments = SyllabusParser.parseAssessments(fetchSyllabusHtml(v.url)),
+                            title = syllabusTitle(url),
+                            url = url,
+                            assessments = runCatching {
+                                SyllabusParser.parseAssessments(fetchSyllabusHtml(url))
+                            }.getOrDefault(emptyList()),
                         )
                     }
                 }
             }
-            onProgress(XkProgress(XkPhase.SYLLABUS, index + 1, classes.size))
+            onProgress(XkProgress(XkPhase.SYLLABUS, index + 1, uniqueBaseNames.size))
         }
-        store.saveSyllabi(termKey, syllabi)
-        return store.load(termKey) ?: XkTermData(termKey, LocalDate.now(), rounds, classes, syllabi)
+        store.saveSyllabi(termKey, cached)
+        store.saveUnmatched(termKey, unmatched)
+        return store.load(termKey)
+            ?: XkTermData(termKey, LocalDate.now(), rounds, classes, cached, unmatched)
+    }
+
+    /** 大纲版本名：dgv2→2.0版大纲、dgv3→3.0版大纲（课程库只有指导版两列，实测）。 */
+    private fun syllabusTitle(url: String): String = when {
+        url.contains("dgv2") -> "2.0版大纲"
+        url.contains("dgv3") -> "3.0版大纲"
+        else -> "执行大纲"
     }
 }

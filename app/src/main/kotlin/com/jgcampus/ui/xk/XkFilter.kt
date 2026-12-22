@@ -13,18 +13,31 @@ import com.jgcampus.data.store.SyllabusEntry
  * 闭卷判定基于本地全量库大纲（baseName → 多版本考核要求）。
  */
 
+/**
+ * 考核方式筛选词 → 数据侧关键词映射（实测数据里方式是自由文本：
+ * 「课设」在数据中写作「课程设计」，需按关键词组匹配）。
+ */
+val MODE_KEYWORDS: Map<String, List<String>> = mapOf(
+    "闭卷" to listOf("闭卷"),
+    "开卷" to listOf("开卷"),
+    "机考" to listOf("机考"),
+    "课设" to listOf("课程设计", "课设"),
+)
+
 /** 筛选条件（全部为空 = 不筛选，返回原序）。 */
 data class XkFilter(
     val query: String = "",
     val days: Set<Int> = emptySet(),
     val sections: Set<Int> = emptySet(),
     val teachers: Set<String> = emptySet(),
-    /** null=不限；true=任一版本考核含闭卷；false=大纲在手且全部无闭卷。 */
-    val closedExam: Boolean? = null,
+    /** 考核方式多选（闭卷/开卷/机考/课设，任一关键词命中即通过；空=不限）。 */
+    val modes: Set<String> = emptySet(),
+    /** 无数据标签：未匹配到大纲的课（2026-12-22 用户要求）。 */
+    val noSyllabus: Boolean = false,
 ) {
     val isActive: Boolean
         get() = query.isNotBlank() || days.isNotEmpty() || sections.isNotEmpty() ||
-            teachers.isNotEmpty() || closedExam != null
+            teachers.isNotEmpty() || modes.isNotEmpty() || noSyllabus
 }
 
 /** 本地过滤（保持原顺序）。 */
@@ -47,11 +60,17 @@ fun applyFilter(
             if (!covers) return@filter false
         }
         if (filter.teachers.isNotEmpty() && c.teacher !in filter.teachers) return@filter false
-        if (filter.closedExam != null) {
+        if (filter.modes.isNotEmpty()) {
             val entries = syllabi[c.baseName].orEmpty()
-            if (entries.isEmpty()) return@filter false // 无大纲数据不进任一集合
-            val closed = entries.any { SyllabusParser.hasClosedExam(it.assessments) }
-            if (closed != filter.closedExam) return@filter false
+            if (entries.isEmpty()) return@filter false // 无大纲数据不进方式集合
+            val modeTexts = entries.flatMap { it.assessments }.map { it.mode }
+            val hit = filter.modes.any { m ->
+                MODE_KEYWORDS[m].orEmpty().any { kw -> modeTexts.any { it.contains(kw) } }
+            }
+            if (!hit) return@filter false
+        }
+        if (filter.noSyllabus && syllabi[c.baseName].orEmpty().isNotEmpty()) {
+            return@filter false // 无数据标签：只留未匹配大纲的课
         }
         true
     }
