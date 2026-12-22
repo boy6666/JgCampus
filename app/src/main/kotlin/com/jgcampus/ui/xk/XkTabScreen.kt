@@ -42,6 +42,7 @@ import com.jgcampus.JgApplication
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.core.model.XkRound
 import com.jgcampus.data.model.kDefaultSectionTimes
+import com.jgcampus.data.store.KcCourseLibLoader
 import com.jgcampus.data.store.XkLocalStore
 import com.jgcampus.data.store.XkTermData
 import com.jgcampus.data.store.XkCollector
@@ -89,6 +90,14 @@ fun XkTabScreen() {
     }
 
     val store = remember { XkLocalStore(File(app.filesDir, "xk_store_v1")) }
+    // 课程库索引（Phase 15A.0 ①③ 接线）：全量抓一次缓存 24h/7 天，主干名→多版本大纲链接；
+    // awaitTurn 让收集器的 dgv2 正文逐门抓取与索引抓取共用同一节拍器（≈5 req/s 上限）
+    val kcLib = remember {
+        KcCourseLibLoader(
+            cacheFile = File(app.filesDir, "kc_lib_index.json"),
+            fetchPage = { page -> app.client.fetchKcCourseLibPage(page) },
+        )
+    }
     val collector = remember {
         XkCollector(
             store = store,
@@ -96,7 +105,11 @@ fun XkTabScreen() {
             fetchClassPage = { entryUrl, page, viewState ->
                 app.client.fetchXkClasses(entryUrl, page, viewState)
             },
-            fetchSyllabusHtml = { url -> app.client.fetchSyllabusHtml(url) },
+            fetchSyllabusHtml = { url ->
+                kcLib.awaitTurn()
+                app.client.fetchSyllabusHtml(url)
+            },
+            courseLib = { kcLib.load() },
         )
     }
 

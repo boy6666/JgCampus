@@ -10,6 +10,7 @@ import com.jgcampus.core.net.JwSessionCheck
 import com.jgcampus.core.net.XkPaging
 import com.jgcampus.core.parser.HomeParser
 import com.jgcampus.core.parser.JwParser
+import com.jgcampus.core.parser.KcParser
 import com.jgcampus.core.parser.XkParser
 import com.jgcampus.data.model.Course
 import com.jgcampus.data.model.ExamRecord
@@ -248,6 +249,20 @@ class JgClient(private val jw: JwClient) {
     suspend fun fetchSyllabusHtml(url: String): String = withContext(Dispatchers.IO) {
         jw.fetchRawHtml(url)
     }
+
+    // ---------- 课程库（Phase 15A.0 ①，开卷/闭卷数据源） ----------
+
+    /**
+     * 课程库索引一页（`?c=Kc&a=index`，20 条/页，全库约 4798 门/240 页）。
+     * Kc 属 /student/ 区需登录，会话判定与教务页一致；解析交给 core [KcParser]
+     * （p_curpage 自校验在加载器层做，见 KcCourseLibLoader）。
+     */
+    suspend fun fetchKcCourseLibPage(page: Int): com.jgcampus.core.parser.KcParser.CourseLibPage =
+        withContext(Dispatchers.IO) {
+            val html = jw.fetchKcIndexHtml(page)
+            if (!isLoggedInHtml(html)) throw JgException("会话已失效", sessionExpired = true)
+            KcParser.parseCourseLib(html)
+        }
 
     // ---------- 权威周次（规格 v1.1 §2.2） ----------
 
