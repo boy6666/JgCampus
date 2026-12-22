@@ -2,11 +2,13 @@
 
 package com.jgcampus.ui.xk
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,15 +16,25 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jgcampus.ui.theme.RadiusTokens
+import com.jgcampus.ui.theme.TypeTokens
+import com.jgcampus.ui.theme.semanticColors
 
 /**
  * 选课筛选面板（Task 15A.5，PRD §2.20）：搜索（本地即搜）+ 星期 chips +
@@ -87,20 +99,20 @@ fun XkFilterPanel(
         ) {
             Text("考核", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant)
             Spacer(Modifier.width(4.dp))
-            FilterChip(
+            XkFilterChip(
+                label = "不限",
                 selected = filter.closedExam == null,
                 onClick = { onChanged(filter.copy(closedExam = null)) },
-                label = { Text("不限", fontSize = 12.sp) },
             )
-            FilterChip(
+            XkFilterChip(
+                label = "有闭卷",
                 selected = filter.closedExam == true,
                 onClick = { onChanged(filter.copy(closedExam = true)) },
-                label = { Text("有闭卷", fontSize = 12.sp) },
             )
-            FilterChip(
+            XkFilterChip(
+                label = "无闭卷",
                 selected = filter.closedExam == false,
                 onClick = { onChanged(filter.copy(closedExam = false)) },
-                label = { Text("无闭卷", fontSize = 12.sp) },
             )
         }
     }
@@ -122,12 +134,51 @@ private fun <T> ChipRow(
         Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(4.dp))
         chips.forEach { (label, value) ->
-            FilterChip(
+            XkFilterChip(
+                label = label,
                 selected = value in selected,
                 onClick = { onToggle(value) },
-                label = { Text(label, fontSize = 12.sp) },
             )
         }
+    }
+}
+
+/**
+ * 自定义筛选 chip（视觉规范）：选中=primary 实底白字，未选中=灰底。
+ * 热区：minimumInteractiveComponentSize 把布局撑到 48dp（视觉胶囊仍 34dp 高，
+ * 居中绘制），触摸区由系统按 48dp 扩展，相邻 chip 8dp 间距不会互相打架。
+ */
+@Composable
+fun XkFilterChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val sem = semanticColors()
+    val bg = if (selected) scheme.primary else sem.neutralContainer
+    val fg = if (selected) scheme.onPrimary else scheme.onSurfaceVariant
+    Box(
+        modifier
+            .minimumInteractiveComponentSize()
+            .clip(RoundedCornerShape(RadiusTokens.pill))
+            .background(bg)
+            .clickable(role = Role.Checkbox, onClick = onClick)
+            .semantics {
+                contentDescription = label
+                this.selected = selected
+            }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            fontSize = TypeTokens.labelLarge,
+            fontWeight = FontWeight.Medium,
+            color = fg,
+            maxLines = 1,
+        )
     }
 }
 
