@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+function alert_yqzs(msg)
+{
+	if (msg=='' || msg=='无' || msg=='暂无') return true;
+	if (confirm("此课程需要预前知识：" + msg + "。\n\n要继续吗?")) return true;
+	else return false;
+}
+function alert_cancel(msg)
+{
+	if (confirm("该操作将取消课程班“" + msg + "”！！！\n\n确定要继续吗？")) return true;
+	else return false;
+}
+</script>
+<form action="/student/index.php?c=Xk&a=Random" method="post" name="form1">
+<input type="hidden" name="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" value="YTozMzp7czo2OiJ4a3RfaWQiO3M6NDoiMTQyMiI7czo1OiJ4a19pZCI7czozOiI0NjEiO3M6NjoieGt0X21jIjtzOjE6IjEiO3M6ODoieGt0X2tzc2oiO3M6MTA6IjE3OTc4MjU2MDAiO3M6ODoieGt0X2pzc2oiO3M6MTA6IjE3OTc5OTg0MDAiO3M6ODoieGt0X3hreXoiO3M6MToiUiI7czo4OiJ4a3RfeGtqZCI7czoxOiIwIjtzOjg6InhrdF9mYnNqIjtzOjEwOiIxNzk4MDc2NDAwIjtzOjY6InhrdF9vcCI7czoxOiJOIjtzOjExOiJ4a3Rfb3BfdGltZSI7czoxOiIwIjtzOjU6InhrX21jIjtzOjMyOiIyMDI2oaoyMDI30afE6rXatv7Rp8bazajKttGh0N6/ziI7czo1OiJ4a194biI7czo0OiIyMDI2IjtzOjU6InRtX2lkIjtzOjU6IjIwMjYyIjtzOjU6InhrX3h4IjtzOjE6IjAiO3M6NToieGtfeXgiO3M6MToiMSI7czo1OiJ4a19mYiI7czoxOiJZIjtzOjc6InhrX25qeXgiO3M6MToiTiI7czo3OiJ1c2VyX2lkIjtzOjM6IjE0OSI7czoxMDoieGtfa2NiX251bSI7czozOiIxODgiO3M6OToieGtfeHpfbnVtIjtzOjI6Ijk4IjtzOjk6InhrX21kX251bSI7czoxOiIwIjtzOjExOiJ4a190aW1lX251bSI7czoxOiI0IjtzOjc6ImNyZWF0ZWQiO3M6MTA6IjE3OTcyMzEyMTMiO3M6NzoidXBkYXRlZCI7czoxMDoiMTc5NzIzMTIxMyI7czo3OiJ4a3h6X2lkIjtzOjU6IjE0MzQyIjtzOjU6Inp5X2lkIjtzOjI6IjI3IjtzOjg6Inp5X2Z4X2lkIjtzOjE6IjAiO3M6NToienlfbmoiO3M6NDoiMjAyNCI7czo1OiJ6eV9jYyI7czowOiIiO3M6MTE6InhreHpfeGZfbWF4IjtzOjE6IjYiO3M6MTE6InhreHpfeGZfbWluIjtzOjE6IjAiO3M6Mjoia3giO2I6MTtzOjExOiJidG5fZGlzYWJsZSI7YjoxO30=" />
+<div id="main2">
+  <div id="page-nav">
+  <table cellpadding="0" border="0">
+    <tr><td>&nbsp;
+<b>2026—2027学年第二学期通识选修课</b>&nbsp;
+<input type="button" value="返  回" onclick="__doPostBack('Back')" />
+<input type="button" value="刷  新" onclick="__doPostBack('Refresh')" />
+<input type="button" value="可选课程班" onclick="__doPostBack('Some')" disabled />
+<input type="button" value="全部课程班" onclick="__doPostBack('All')"  />
+    </td>
+    <td align="right" style="font-size:14px">1-30/178&nbsp;[<span class="red">1</span>]<a href="javascript:__doPostBack('Page','2')"> [2] </a><a href="javascript:__doPostBack('Page','3')"> [3] </a><a href="javascript:__doPostBack('Page','4')"> [4] </a><a href="javascript:__doPostBack('Page','5')"> [5] </a><a href="javascript:__doPostBack('Page','6')"> [6] </a>&nbsp;</td>
+    </tr>
+  </table>
+  </div>
+  <div id="content">
+  <table cellpadding="0" class="data small">
+    <tr>
+      <th>轮次</th>
+      <th>选课原则</th>
+      <th>选课阶段</th>
+      <th>学分(max)</th>
+      <th>可选学分</th>
+      <th>已选学分</th>
+      <th>培养方案</th>
+    </tr>
+    <tr class="odd">
+      <td>1</td>
+      <td>随机筛选</td>
+      <td>初选</td>
+      <td>6</td>
+      <td>12</td>
+      <td>12</td>
+      <td><a target="_blank" href="/student/index.php?c=Search&a=pyfa">查看</a></td>
+    </tr>
+    <tr class="even"><td colspan="12" class="left">&nbsp;注意: <span class="red">随机筛选原则下，系统不判断上课时间冲突；但为了能增加被筛选上的几率，请同学们尽量选择不同上课时间的课程班。</span></td></tr>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table2">
+    <thead>
+    <tr>
+      <th>已选课程班名称</th>
+      <th>学分</th>
+      <th>起止周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限选人数</th>
+      <th>报名人数</th>
+      <th>志愿次序</th>
+      <th>取消操作</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left">大数据导论(MOOC) (自然科学类) /  (科学精神与科技创新)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郑武</td>
+      <td class="left"></td>
+      <td>100</td>
+      <td><span class="red">1688</span></td>
+      <td>1</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('大数据导论(MOOC) (自然科学类) /  (科学精神与科技创新)')) __doPostBack('Del','154150')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">西方哲学十五讲(3班) (人文艺术类-人文类) /  (人类文明与人文关怀)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td>80</td>
+      <td><span class="red">135</span></td>
+      <td>2</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('西方哲学十五讲(3班) (人文艺术类-人文类) /  (人类文明与人文关怀)')) __doPostBack('Del','153710')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">亲密关系:爱与成长的心理学(2班) (社会科学类-社会科学类) /  (社会科学与现代社会)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>翁誉华</td>
+      <td class="left">周三3-4节(每周)(待定)(1-15周)</td>
+      <td>80</td>
+      <td><span class="red">192</span></td>
+      <td>3</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('亲密关系:爱与成长的心理学(2班) (社会科学类-社会科学类) /  (社会科学与现代社会)')) __doPostBack('Del','153943')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">生态文明:撑起美丽中国梦(MOOC) (自然科学类) /  (生命关怀与环境保护)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>孙鲁闽</td>
+      <td class="left"></td>
+      <td>100</td>
+      <td><span class="red">1677</span></td>
+      <td>4</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('生态文明:撑起美丽中国梦(MOOC) (自然科学类) /  (生命关怀与环境保护)')) __doPostBack('Del','153745')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">大学生健康教育(MOOC) (自然科学类) /  (生命关怀与环境保护)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>韩睿</td>
+      <td class="left"></td>
+      <td>100</td>
+      <td><span class="red">1767</span></td>
+      <td>5</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('大学生健康教育(MOOC) (自然科学类) /  (生命关怀与环境保护)')) __doPostBack('Del','153723')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">流行歌曲赏析 (人文艺术类-艺术类) /  (艺术体验与审美鉴赏)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>黄泽盛</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td>80</td>
+      <td><span class="red">443</span></td>
+      <td>6</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('流行歌曲赏析 (人文艺术类-艺术类) /  (艺术体验与审美鉴赏)')) __doPostBack('Del','153761')" />
+      </td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="form">
+    <tbody>
+    <tr><th rowspan="5" width="30">上<br />课<br />时<br />段<br />过<br />滤</th></tr>
+        <tr>
+      <th width="70">上午</th>
+      <td><input type="checkbox" name="sd0[]" id="sd0_1" value="周一" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_1" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_2" value="周二" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_2" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_3" value="周三" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_3" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_4" value="周四" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_4" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_5" value="周五" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_5" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_6" value="周六" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_6" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_7" value="周日" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_7" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">中午</th>
+      <td><input type="checkbox" name="sd1[]" id="sd1_8" value="周一" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_8" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_9" value="周二" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_9" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_10" value="周三" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_10" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_11" value="周四" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_11" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_12" value="周五" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_12" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_13" value="周六" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_13" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_14" value="周日" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_14" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">下午</th>
+      <td><input type="checkbox" name="sd2[]" id="sd2_15" value="周一" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_15" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_16" value="周二" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_16" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_17" value="周三" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_17" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_18" value="周四" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_18" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_19" value="周五" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_19" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_20" value="周六" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_20" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_21" value="周日" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_21" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">晚上</th>
+      <td><input type="checkbox" name="sd3[]" id="sd3_22" value="周一" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_22" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_23" value="周二" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_23" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_24" value="周三" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_24" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_25" value="周四" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_25" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_26" value="周五" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_26" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_27" value="周六" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_27" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_28" value="周日" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_28" class="for">周日</label></td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table">
+    <thead>
+    <tr>
+      <th>课程班名称</th>
+      <th>学<br>分</th>
+      <th>起止<br>周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限制</th>
+      <th>限选<br>人数</th>
+      <th>报名<br>人数</th>
+      <th>选课</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153817')">《道德经》导读 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何定攀</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153817')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">79</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153817')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153817"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153672')">《周易》入门(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>梁忠</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153672')">查看</a></td>
+      <td>79</td>
+      <td><span class="red">464</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153672')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153672"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153673')">《周易》入门(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>梁忠</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153673')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">269</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153673')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153673"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153521')">城市赏析(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>谭跃</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153521')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">36</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153521')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153521"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>建筑,景观,城规不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153643')">城市赏析(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>王勤</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153643')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">83</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153643')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153643"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>建筑,景观,城规不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153523')">地域性建筑赏析(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>王鑫刚</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153523')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">72</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153523')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153523"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>建筑,景观,城规不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153524')">地域性建筑赏析(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李鎨翰</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153524')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">16</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153524')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153524"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>建筑,景观,城规不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153527')">福建土楼与客家文化(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈宏</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153527')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">79</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153527')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153527"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153868')">福建土楼与客家文化(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>林建辉</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153868')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">99</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153868')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153868"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153706')">科学思想史(1班) (人文艺术类-人文类) /  (科学精神与科技创新)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周一3-4节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153706')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">108</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153706')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153706"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153707')">科学思想史(2班) (人文艺术类-人文类) /  (科学精神与科技创新)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周一5-6节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153707')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">133</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153707')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153707"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153591')">鲁迅研究 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>林祁</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153591')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">29</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153591')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153591"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153595')">日本历史与文化(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>邹圣杰</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153595')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">127</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《日本概况》、《日本国概况》重复修读')) __doPostBack('Add','153595')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153595"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《日本概况》、《日本国概况》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153596')">日本历史与文化(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>邹圣杰</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153596')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">90</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《日本概况》、《日本国概况》重复修读')) __doPostBack('Add','153596')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153596"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《日本概况》、《日本国概况》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153598')">莎士比亚与西方社会 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郭悦</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153598')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">21</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153598')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153598"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153827')">台湾文化遨游 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>吕得成</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153827')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">163</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153827')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153827"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153669')">西方文化史(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>孙博</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153669')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">50</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153669')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153669"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153670')">西方文化史(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>孙博</td>
+      <td class="left">周三9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153670')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">92</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153670')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153670"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153846')">西方文化史(3班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>孙博</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153846')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">24</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153846')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153846"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153708')">西方哲学十五讲(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153708')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">208</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153708')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153708"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153709')">西方哲学十五讲(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153709')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">111</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153709')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153709"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153711')">西方哲学十五讲(4班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈绿洲</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153711')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">80</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153711')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153711"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153969')">英语口语与文化 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郭洁</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153969')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">65</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153969')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153969"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153650')">中国传统文化 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>曲志强</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153650')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">12</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《中国传统文化概论》《中国文化思想史》《中国文化与遗产资源》重复修读')) __doPostBack('Add','153650')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153650"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《中国传统文化概论》《中国文化思想史》《中国文化与遗产资源》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文,新闻,广告,广电,文管不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153674')">中国古代五行哲学思想研究(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>梁忠</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153674')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">91</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153674')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153674"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153675')">中国古代五行哲学思想研究(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>梁忠</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153675')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">60</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153675')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153675"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153966')">中国历史与文化(英文授课) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>宋晓东</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153966')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">1</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('学生需具备中级或以上英语水平，能听懂全英文授课，并较为熟练地使用英语进行课堂讨论、汇报及写作')) __doPostBack('Add','153966')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153966"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>学生需具备中级或以上英语水平，能听懂全英文授课，并较为熟练地使用英语进行课堂讨论、汇报及写作</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153651')">中国诗歌艺术赏析 (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>彭秋溪</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153651')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">32</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153651')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153651"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153702')">中国文化思想史(1班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何定攀</td>
+      <td class="left">周一7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153702')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">74</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《中国传统文化》重复修读')) __doPostBack('Add','153702')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153702"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《中国传统文化》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文,新闻,广告,广电,文管不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153703')">中国文化思想史(2班) (人文艺术类-人文类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何定攀</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153703')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">23</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《中国传统文化》重复修读')) __doPostBack('Add','153703')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="153703"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《中国传统文化》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文,新闻,广告,广电,文管不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        </tbody>
+    <tfoot>
+    <tr><td colspan="20" class="left" style="font-size:14px">1-30/178&nbsp;[<span class="red">1</span>]<a href="javascript:__doPostBack('Page','2')"> [2] </a><a href="javascript:__doPostBack('Page','3')"> [3] </a><a href="javascript:__doPostBack('Page','4')"> [4] </a><a href="javascript:__doPostBack('Page','5')"> [5] </a><a href="javascript:__doPostBack('Page','6')"> [6] </a>&nbsp;</td></tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+</form>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+function alert_yqzs(msg)
+{
+	if (msg=='' || msg=='无' || msg=='暂无') return true;
+	if (confirm("此课程需要预前知识：" + msg + "。\n\n要继续吗?")) return true;
+	else return false;
+}
+function alert_cancel(msg)
+{
+	if (confirm("该操作将取消课程班“" + msg + "”！！！\n\n确定要继续吗？")) return true;
+	else return false;
+}
+</script>
+<form action="/student/index.php?c=Xk&a=Random" method="post" name="form1">
+<input type="hidden" name="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" value="YTozMzp7czo2OiJ4a3RfaWQiO3M6NDoiMTQxOSI7czo1OiJ4a19pZCI7czozOiI0NTgiO3M6NjoieGt0X21jIjtzOjE6IjEiO3M6ODoieGt0X2tzc2oiO3M6MTA6IjE3OTc4MjU2MDAiO3M6ODoieGt0X2pzc2oiO3M6MTA6IjE3OTc5OTg0MDAiO3M6ODoieGt0X3hreXoiO3M6MToiUiI7czo4OiJ4a3RfeGtqZCI7czoxOiIwIjtzOjg6InhrdF9mYnNqIjtzOjEwOiIxNzk4MDc2NDAwIjtzOjY6InhrdF9vcCI7czoxOiJOIjtzOjExOiJ4a3Rfb3BfdGltZSI7czoxOiIwIjtzOjU6InhrX21jIjtzOjMyOiIyMDI2oaoyMDI30afE6rXatv7Rp8ba16jStdGh0N6/ziI7czo1OiJ4a194biI7czo0OiIyMDI2IjtzOjU6InRtX2lkIjtzOjU6IjIwMjYyIjtzOjU6InhrX3h4IjtzOjE6IjAiO3M6NToieGtfeXgiO3M6MToiMSI7czo1OiJ4a19mYiI7czoxOiJZIjtzOjc6InhrX25qeXgiO3M6MToiTiI7czo3OiJ1c2VyX2lkIjtzOjM6IjE0OSI7czoxMDoieGtfa2NiX251bSI7czozOiI2MjEiO3M6OToieGtfeHpfbnVtIjtzOjM6IjExMyI7czo5OiJ4a19tZF9udW0iO3M6MToiMCI7czoxMToieGtfdGltZV9udW0iO3M6MToiNCI7czo3OiJjcmVhdGVkIjtzOjEwOiIxNzk3MjMwOTY1IjtzOjc6InVwZGF0ZWQiO3M6MTA6IjE3OTcyMzA5NjUiO3M6NzoieGt4el9pZCI7czo1OiIxNDI0MSI7czo1OiJ6eV9pZCI7czoyOiIyNyI7czo4OiJ6eV9meF9pZCI7czoxOiIwIjtzOjU6Inp5X25qIjtzOjQ6IjIwMjQiO3M6NToienlfY2MiO3M6MDoiIjtzOjExOiJ4a3h6X3hmX21heCI7czoyOiIxMCI7czoxMToieGt4el94Zl9taW4iO3M6MToiMCI7czoyOiJreCI7YjoxO3M6MTE6ImJ0bl9kaXNhYmxlIjtiOjA7fQ==" />
+<div id="main2">
+  <div id="page-nav">
+  <table cellpadding="0" border="0">
+    <tr><td>&nbsp;
+<b>2026—2027学年第二学期专业选修课</b>&nbsp;
+<input type="button" value="返  回" onclick="__doPostBack('Back')" />
+<input type="button" value="刷  新" onclick="__doPostBack('Refresh')" />
+<input type="button" value="可选课程班" onclick="__doPostBack('Some')" disabled />
+<input type="button" value="全部课程班" onclick="__doPostBack('All')"  />
+    </td>
+    <td align="right" style="font-size:14px">1-12/12&nbsp;[<span class="red">1</span>]&nbsp;</td>
+    </tr>
+  </table>
+  </div>
+  <div id="content">
+  <table cellpadding="0" class="data small">
+    <tr>
+      <th>轮次</th>
+      <th>选课原则</th>
+      <th>选课阶段</th>
+      <th>学分(max)</th>
+      <th>可选学分</th>
+      <th>已选学分</th>
+      <th>培养方案</th>
+    </tr>
+    <tr class="odd">
+      <td>1</td>
+      <td>随机筛选</td>
+      <td>初选</td>
+      <td>10</td>
+      <td>20</td>
+      <td>9</td>
+      <td><a target="_blank" href="/student/index.php?c=Search&a=pyfa">查看</a></td>
+    </tr>
+    <tr class="even"><td colspan="12" class="left">&nbsp;注意: <span class="red">随机筛选原则下，系统不判断上课时间冲突；但为了能增加被筛选上的几率，请同学们尽量选择不同上课时间的课程班。</span></td></tr>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table2">
+    <thead>
+    <tr>
+      <th>已选课程班名称</th>
+      <th>学分</th>
+      <th>起止周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限选人数</th>
+      <th>报名人数</th>
+      <th>志愿次序</th>
+      <th>取消操作</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left">智能体开发(24软件)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>王华敏</td>
+      <td class="left">周三7-8节(每周)(理工#512)(1-15周)</td>
+      <td>40</td>
+      <td><span class="red">109</span></td>
+      <td>1</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('智能体开发(24软件)')) __doPostBack('Del','151412')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">人工智能(24软件)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>康恺</td>
+      <td class="left">周五5-6节(每周)(待定)(1-15周)</td>
+      <td>55</td>
+      <td><span class="red">92</span></td>
+      <td>2</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('人工智能(24软件)')) __doPostBack('Del','151413')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">微信小程序开发(24软件)(2班)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td></td>
+      <td class="left">周三1-2节(每周)(待定)(1-15周)</td>
+      <td>45</td>
+      <td><span class="red">51</span></td>
+      <td>3</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('微信小程序开发(24软件)(2班)')) __doPostBack('Del','151408')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">HarmonyOS(鸿蒙)北向开发基础(24软件)(1班)</td>
+      <td>3</td>
+      <td>1-15</td>
+      <td>徐怀婷</td>
+      <td class="left">周四5-6节(双周)(理工#502D)(2-14周)<br />周五3-4节(每周)(理工#502D)(1-15周)</td>
+      <td>45</td>
+      <td><span class="red">74</span></td>
+      <td>4</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('HarmonyOS(鸿蒙)北向开发基础(24软件)(1班)')) __doPostBack('Del','153971')" />
+      </td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="form">
+    <tbody>
+    <tr><th rowspan="5" width="30">上<br />课<br />时<br />段<br />过<br />滤</th></tr>
+        <tr>
+      <th width="70">上午</th>
+      <td><input type="checkbox" name="sd0[]" id="sd0_1" value="周一" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_1" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_2" value="周二" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_2" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_3" value="周三" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_3" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_4" value="周四" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_4" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_5" value="周五" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_5" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_6" value="周六" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_6" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_7" value="周日" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_7" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">中午</th>
+      <td><input type="checkbox" name="sd1[]" id="sd1_8" value="周一" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_8" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_9" value="周二" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_9" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_10" value="周三" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_10" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_11" value="周四" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_11" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_12" value="周五" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_12" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_13" value="周六" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_13" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_14" value="周日" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_14" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">下午</th>
+      <td><input type="checkbox" name="sd2[]" id="sd2_15" value="周一" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_15" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_16" value="周二" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_16" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_17" value="周三" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_17" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_18" value="周四" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_18" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_19" value="周五" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_19" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_20" value="周六" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_20" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_21" value="周日" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_21" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">晚上</th>
+      <td><input type="checkbox" name="sd3[]" id="sd3_22" value="周一" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_22" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_23" value="周二" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_23" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_24" value="周三" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_24" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_25" value="周四" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_25" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_26" value="周五" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_26" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_27" value="周六" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_27" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_28" value="周日" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_28" class="for">周日</label></td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table">
+    <thead>
+    <tr>
+      <th>课程班名称</th>
+      <th>学<br>分</th>
+      <th>起止<br>周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限制</th>
+      <th>限选<br>人数</th>
+      <th>报名<br>人数</th>
+      <th>选课</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left"><a href="javascript:toggle('151406')">.Net应用(24软件)</a></td>
+      <td>3</td>
+      <td>1-15</td>
+      <td>黄荣跃</td>
+      <td class="left">周一5-6节(每周)(待定)(1-15周)<br />周三3-4节(单周)(待定)(1-13周)</td>
+      <td><a href="javascript:toggle('151406')">查看</a></td>
+      <td>55</td>
+      <td><span class="red">84</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','151406')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="151406"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153972')">HarmonyOS(鸿蒙)北向开发基础(24软件)(2班)</a></td>
+      <td>3</td>
+      <td>1-15</td>
+      <td>周建平</td>
+      <td class="left">周三3-4节(双周)(理工#502D)(2-14周)<br />周五5-6节(每周)(理工#502D)(1-15周)</td>
+      <td><a href="javascript:toggle('153972')">查看</a></td>
+      <td>45</td>
+      <td><span class="red">13</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153972')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153972"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>已修读过《HarmonyOS开发入门》的同学不可选。</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('152525')">Web前端框架技术(24软件)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>黄宸玮</td>
+      <td class="left">周一3-4节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('152525')">查看</a></td>
+      <td>50</td>
+      <td><span class="red">44</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','152525')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="152525"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('152524')">Web前端框架技术(24软件/24大数据技术)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>吴东航</td>
+      <td class="left">周五7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('152524')">查看</a></td>
+      <td>20</td>
+      <td><span class="red">6</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','152524')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="152524"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153336')">创客实验课Ⅰ(24广告/25广告/24广电/25广电/计算机/物联网)(3班)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郭娟</td>
+      <td class="left">周三9-11节(每周)(主1#407)(1-15周)</td>
+      <td><a href="javascript:toggle('153336')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">41</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153336')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153336"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153469')">创客实验课Ⅰ(24广告/25广告/24广电/25广电/计算机/物联网)(4班)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郭娟</td>
+      <td class="left">周四9-11节(每周)(主1#407)(1-15周)</td>
+      <td><a href="javascript:toggle('153469')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">32</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153469')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153469"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153334')">创客实验课Ⅰ(24广告/25广告/24广电/25广电/软件/计算机/物联网)(1班)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李瞻良</td>
+      <td class="left">周一9-11节(每周)(主1#509)(1-15周)</td>
+      <td><a href="javascript:toggle('153334')">查看</a></td>
+      <td>30</td>
+      <td><span class="red">54</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153334')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153334"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153335')">创客实验课Ⅰ(24广告/25广告/24广电/25广电/软件/计算机/物联网)(2班)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李瞻良</td>
+      <td class="left">周三9-11节(每周)(主1#509)(1-15周)</td>
+      <td><a href="javascript:toggle('153335')">查看</a></td>
+      <td>30</td>
+      <td><span class="red">29</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153335')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153335"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('150367')">高代选讲(2024级)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>许振明</td>
+      <td class="left">周四3-4节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('150367')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">186</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','150367')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="150367"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('153724')">高数选讲(2024级)</a></td>
+      <td>3</td>
+      <td>1-15</td>
+      <td>单福奎</td>
+      <td class="left">周一1-2节(每周)(待定)(1-15周)<br />周五1-2节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('153724')">查看</a></td>
+      <td>80</td>
+      <td><span class="red">116</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','153724')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="153724"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('151411')">图像处理与机器视觉(24软件)</a></td>
+      <td>3</td>
+      <td>1-15</td>
+      <td>黄炜钦</td>
+      <td class="left">周二5-6节(每周)(待定)(1-15周)<br />周四5-6节(单周)(待定)(1-13周)</td>
+      <td><a href="javascript:toggle('151411')">查看</a></td>
+      <td>55</td>
+      <td><span class="red">47</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','151411')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="151411"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('151407')">微信小程序开发(24软件)(1班)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈彩云</td>
+      <td class="left">周一7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('151407')">查看</a></td>
+      <td>45</td>
+      <td><span class="red">23</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','151407')"
+ />
+          </td>
+    </tr>
+    <tr style="display: none" id="151407"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        </tbody>
+    <tfoot>
+    <tr><td colspan="20" class="left" style="font-size:14px">1-12/12&nbsp;[<span class="red">1</span>]&nbsp;</td></tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+</form>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>

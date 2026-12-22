@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<script>
+function alert_yqzs(msg)
+{
+	if (msg=='' || msg=='无' || msg=='暂无') return true;
+	if (confirm("此课程需要预前知识：" + msg + "。\n\n要继续吗?")) return true;
+	else return false;
+}
+function alert_cancel(msg)
+{
+	if (confirm("该操作将取消课程班“" + msg + "”！！！\n\n确定要继续吗？")) return true;
+	else return false;
+}
+</script>
+<form action="/student/index.php?c=Xk&a=Random" method="post" name="form1">
+<input type="hidden" name="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" value="YTozMzp7czo2OiJ4a3RfaWQiO3M6NDoiMTQyMSI7czo1OiJ4a19pZCI7czozOiI0NjAiO3M6NjoieGt0X21jIjtzOjE6IjEiO3M6ODoieGt0X2tzc2oiO3M6MTA6IjE3OTc4MjU2MDAiO3M6ODoieGt0X2pzc2oiO3M6MTA6IjE3OTc5OTg0MDAiO3M6ODoieGt0X3hreXoiO3M6MToiUiI7czo4OiJ4a3RfeGtqZCI7czoxOiIwIjtzOjg6InhrdF9mYnNqIjtzOjEwOiIxNzk4MDc2NDAwIjtzOjY6InhrdF9vcCI7czoxOiJOIjtzOjExOiJ4a3Rfb3BfdGltZSI7czoxOiIwIjtzOjU6InhrX21jIjtzOjMyOiIyMDI2oaoyMDI30afE6rXatv7Rp8bavLzE3NGh0N6/ziI7czo1OiJ4a194biI7czo0OiIyMDI2IjtzOjU6InRtX2lkIjtzOjU6IjIwMjYyIjtzOjU6InhrX3h4IjtzOjE6IjAiO3M6NToieGtfeXgiO3M6MToiMSI7czo1OiJ4a19mYiI7czoxOiJZIjtzOjc6InhrX25qeXgiO3M6MToiTiI7czo3OiJ1c2VyX2lkIjtzOjM6IjE0OSI7czoxMDoieGtfa2NiX251bSI7czozOiIxMjUiO3M6OToieGtfeHpfbnVtIjtzOjI6IjcxIjtzOjk6InhrX21kX251bSI7czoxOiIwIjtzOjExOiJ4a190aW1lX251bSI7czoxOiI0IjtzOjc6ImNyZWF0ZWQiO3M6MTA6IjE3OTcyMzEwNzgiO3M6NzoidXBkYXRlZCI7czoxMDoiMTc5NzIzMTA3OCI7czo3OiJ4a3h6X2lkIjtzOjU6IjE0NTk0IjtzOjU6Inp5X2lkIjtzOjI6IjI3IjtzOjg6Inp5X2Z4X2lkIjtzOjE6IjAiO3M6NToienlfbmoiO3M6NDoiMjAyNCI7czo1OiJ6eV9jYyI7czowOiIiO3M6MTE6InhreHpfeGZfbWF4IjtzOjE6IjIiO3M6MTE6InhreHpfeGZfbWluIjtzOjE6IjAiO3M6Mjoia3giO2I6MTtzOjExOiJidG5fZGlzYWJsZSI7YjoxO30=" />
+<div id="main2">
+  <div id="page-nav">
+  <table cellpadding="0" border="0">
+    <tr><td>&nbsp;
+<b>2026—2027学年第二学期技能选修课</b>&nbsp;
+<input type="button" value="返  回" onclick="__doPostBack('Back')" />
+<input type="button" value="刷  新" onclick="__doPostBack('Refresh')" />
+<input type="button" value="可选课程班" onclick="__doPostBack('Some')" disabled />
+<input type="button" value="全部课程班" onclick="__doPostBack('All')"  />
+    </td>
+    <td align="right" style="font-size:14px">1-30/109&nbsp;[<span class="red">1</span>]<a href="javascript:__doPostBack('Page','2')"> [2] </a><a href="javascript:__doPostBack('Page','3')"> [3] </a><a href="javascript:__doPostBack('Page','4')"> [4] </a>&nbsp;</td>
+    </tr>
+  </table>
+  </div>
+  <div id="content">
+  <table cellpadding="0" class="data small">
+    <tr>
+      <th>轮次</th>
+      <th>选课原则</th>
+      <th>选课阶段</th>
+      <th>学分(max)</th>
+      <th>可选学分</th>
+      <th>已选学分</th>
+      <th>培养方案</th>
+    </tr>
+    <tr class="odd">
+      <td>1</td>
+      <td>随机筛选</td>
+      <td>初选</td>
+      <td>2</td>
+      <td>4</td>
+      <td>4</td>
+      <td><a target="_blank" href="/student/index.php?c=Search&a=pyfa">查看</a></td>
+    </tr>
+    <tr class="even"><td colspan="12" class="left">&nbsp;注意: <span class="red">随机筛选原则下，系统不判断上课时间冲突；但为了能增加被筛选上的几率，请同学们尽量选择不同上课时间的课程班。</span></td></tr>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table2">
+    <thead>
+    <tr>
+      <th>已选课程班名称</th>
+      <th>学分</th>
+      <th>起止周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限选人数</th>
+      <th>报名人数</th>
+      <th>志愿次序</th>
+      <th>取消操作</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left">沟通的艺术(MOOC)(1班) (职业技能类-职业技能类) /  (社会科学与现代社会)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>连智华</td>
+      <td class="left"></td>
+      <td>100</td>
+      <td><span class="red">1113</span></td>
+      <td>1</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('沟通的艺术(MOOC)(1班) (职业技能类-职业技能类) /  (社会科学与现代社会)')) __doPostBack('Del','154110')" />
+      </td>
+    </tr>
+        <tr>
+      <td class="left">组织行为与领导力(MOOC)(1班) (职业技能类-职业技能类) /  (社会科学与现代社会)</td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>张峰</td>
+      <td class="left"></td>
+      <td>100</td>
+      <td><span class="red">730</span></td>
+      <td>2</td>
+      <td>
+<input type="button" value="取 消"
+onclick="if(alert_cancel('组织行为与领导力(MOOC)(1班) (职业技能类-职业技能类) /  (社会科学与现代社会)')) __doPostBack('Del','154143')" />
+      </td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="form">
+    <tbody>
+    <tr><th rowspan="5" width="30">上<br />课<br />时<br />段<br />过<br />滤</th></tr>
+        <tr>
+      <th width="70">上午</th>
+      <td><input type="checkbox" name="sd0[]" id="sd0_1" value="周一" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_1" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_2" value="周二" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_2" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_3" value="周三" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_3" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_4" value="周四" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_4" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_5" value="周五" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_5" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_6" value="周六" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_6" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd0[]" id="sd0_7" value="周日" onclick="__doPostBack('FilterSd0', this.value)"/><label for="sd0_7" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">中午</th>
+      <td><input type="checkbox" name="sd1[]" id="sd1_8" value="周一" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_8" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_9" value="周二" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_9" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_10" value="周三" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_10" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_11" value="周四" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_11" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_12" value="周五" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_12" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_13" value="周六" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_13" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd1[]" id="sd1_14" value="周日" onclick="__doPostBack('FilterSd1', this.value)"/><label for="sd1_14" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">下午</th>
+      <td><input type="checkbox" name="sd2[]" id="sd2_15" value="周一" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_15" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_16" value="周二" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_16" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_17" value="周三" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_17" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_18" value="周四" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_18" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_19" value="周五" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_19" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_20" value="周六" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_20" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd2[]" id="sd2_21" value="周日" onclick="__doPostBack('FilterSd2', this.value)"/><label for="sd2_21" class="for">周日</label></td>
+    </tr>
+        <tr>
+      <th width="70">晚上</th>
+      <td><input type="checkbox" name="sd3[]" id="sd3_22" value="周一" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_22" class="for">周一</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_23" value="周二" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_23" class="for">周二</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_24" value="周三" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_24" class="for">周三</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_25" value="周四" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_25" class="for">周四</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_26" value="周五" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_26" class="for">周五</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_27" value="周六" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_27" class="for">周六</label>&nbsp;&nbsp;
+<input type="checkbox" name="sd3[]" id="sd3_28" value="周日" onclick="__doPostBack('FilterSd3', this.value)"/><label for="sd3_28" class="for">周日</label></td>
+    </tr>
+        </tbody>
+  </table>
+
+  <table cellpadding="0" class="data small" id="data_table">
+    <thead>
+    <tr>
+      <th>课程班名称</th>
+      <th>学<br>分</th>
+      <th>起止<br>周</th>
+      <th>任课教师</th>
+      <th>上课时间地点</th>
+      <th>限制</th>
+      <th>限选<br>人数</th>
+      <th>报名<br>人数</th>
+      <th>选课</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154170')">德语入门 (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈颂</td>
+      <td class="left">周三3-4节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154170')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">32</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154170')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154170"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154171')">俄语入门 (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>杨波(法)</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154171')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">26</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154171')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154171"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154044')">韩国语入门(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李晨尧</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154044')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">199</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154044')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154044"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154045')">韩国语入门(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李英玉</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154045')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">184</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154045')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154045"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154046')">韩国语入门(3班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>李英玉</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154046')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">127</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154046')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154046"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154047')">剑桥商务英语(高级)(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何康民</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154047')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">25</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《商务英语(A)、(B)》重复修读。')) __doPostBack('Add','154047')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154047"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《商务英语(A)、(B)》重复修读。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>1.非英语专业学生：应掌握相应的英语词汇量及语法知识，掌握基本的听说读写译的技能，大学英语四级考试成绩在450分以上。 2.英语专业学生：须为大二以上，具备足够的词汇量，且《基础英语Ⅰ》和《基础英语Ⅱ》成绩合格。</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154048')">剑桥商务英语(高级)(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何康民</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154048')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">2</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《商务英语(A)、(B)》重复修读。')) __doPostBack('Add','154048')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154048"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《商务英语(A)、(B)》重复修读。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>1.非英语专业学生：应掌握相应的英语词汇量及语法知识，掌握基本的听说读写译的技能，大学英语四级考试成绩在450分以上。 2.英语专业学生：须为大二以上，具备足够的词汇量，且《基础英语Ⅰ》和《基础英语Ⅱ》成绩合格。</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154049')">剑桥商务英语(中级)(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何康民</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154049')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">15</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《商务英语(A)、(B)》重复修读。')) __doPostBack('Add','154049')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154049"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《商务英语(A)、(B)》重复修读。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>1.非英语专业学生：应掌握相应地英语词汇量及语法知识，掌握基本的听说读写译的技能，大学英语四级考试成绩在425分以上。 2.英语专业学生：须为大二以上，具备足够的词汇量。且《基础英语I》和《基础英语II》成绩合格。</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154050')">剑桥商务英语(中级)(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>何康民</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154050')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">6</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《商务英语(A)、(B)》重复修读。')) __doPostBack('Add','154050')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154050"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《商务英语(A)、(B)》重复修读。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>1.非英语专业学生：应掌握相应地英语词汇量及语法知识，掌握基本的听说读写译的技能，大学英语四级考试成绩在425分以上。 2.英语专业学生：须为大二以上，具备足够的词汇量。且《基础英语I》和《基础英语II》成绩合格。</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154172')">科技英语 (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>郑锐</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154172')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">8</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154172')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154172"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154051')">林语堂英文作品选读(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈智淦</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154051')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">27</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154051')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154051"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154052')">林语堂英文作品选读(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈智淦</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154052')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">1</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154052')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154052"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154283')">日语入门(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>林筱</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154283')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">68</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154283')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154283"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154284')">日语入门(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>周恒恒</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154284')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">9</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154284')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154284"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154285')">日语入门(3班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>姚阿玲</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154285')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">61</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154285')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154285"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154286')">日语入门(4班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>姚阿玲</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154286')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">53</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154286')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154286"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154287')">日语入门(5班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈霞明</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154287')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">17</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154287')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154287"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154288')">日语入门(6班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>黄旭</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154288')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">38</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。')) __doPostBack('Add','154288')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154288"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>1.修读过《实用日语会话》、《第二外语(日语)》、《综合日语》、《初级日语》、《大学日语》等日语相关课程学分的学生不可选；2.日语小语种学生不可选。</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>日本语言与文化学院、英语语言文化学院第二外语为日语、第一公共外语为日语的学生不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154174')">实用旅游英语 (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>洪秀琴</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154174')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">41</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154174')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154174"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语,旅游不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154175')">实用意大利语 (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>苏永超</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154175')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">37</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154175')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154175"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154060')">西班牙语入门Ⅰ(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>Steven Champion Gauntt</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154060')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">70</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154060')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154060"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154061')">西班牙语入门Ⅰ(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>Steven Champion Gauntt</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154061')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">65</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('建议零基础学生修读')) __doPostBack('Add','154061')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154061"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>建议零基础学生修读</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154062')">写作与修辞(1班) (语言技能类) /  (思维方法与思维训练)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>王世海</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154062')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">29</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154062')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154062"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154063')">写作与修辞(2班) (语言技能类) /  (思维方法与思维训练)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>张翠真</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154063')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">16</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154063')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154063"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154064')">演讲与口才(1班) (语言技能类) /  (思维方法与思维训练)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈露</td>
+      <td class="left">周二7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154064')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">45</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154064')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154064"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文,新闻,广告,广电,文管不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154065')">演讲与口才(2班) (语言技能类) /  (思维方法与思维训练)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈露</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154065')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">22</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154065')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154065"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>中文,新闻,广告,广电,文管不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154066')">演员台词基础(1班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>杨健</td>
+      <td class="left">周二9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154066')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">24</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154066')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154066"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>新闻学、广告学（2023级及之前年级）、广播电视学不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154067')">演员台词基础(2班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>杨健</td>
+      <td class="left">周四7-8节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154067')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">41</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154067')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154067"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>新闻学、广告学（2023级及之前年级）、广播电视学不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154068')">演员台词基础(3班) (语言技能类) /  (人类文明与人文关怀)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>杨健</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154068')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">21</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('')) __doPostBack('Add','154068')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154068"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>新闻学、广告学（2023级及之前年级）、广播电视学不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        <tr>
+      <td class="left"><a href="javascript:toggle('154069')">英语短篇小说与文学原理(1班) (语言技能类) /  (思维方法与思维训练)</a></td>
+      <td>2</td>
+      <td>1-15</td>
+      <td>陈智淦</td>
+      <td class="left">周四9-10节(每周)(待定)(1-15周)</td>
+      <td><a href="javascript:toggle('154069')">查看</a></td>
+      <td>40</td>
+      <td><span class="red">5</span></td>
+      <td>
+    <input type="button" value="选 择"
+onclick="if(alert_yqzs('不可与《英语短篇小说导读》重复修读')) __doPostBack('Add','154069')"
+disabled />
+          </td>
+    </tr>
+    <tr style="display: none" id="154069"><td colspan="20">
+      <table cellpadding="0" class="desc">
+      <tr>
+        <th width="120">备注信息</th>
+        <td></td>
+      </tr>
+      <tr>
+        <th>预前知识</th>
+        <td>不可与《英语短篇小说导读》重复修读</td>
+      </tr>
+      <tr>
+        <th>限制描述</th>
+        <td>英语不可选</td>
+      </tr>
+      </table>
+    </td></tr>
+        </tbody>
+    <tfoot>
+    <tr><td colspan="20" class="left" style="font-size:14px">1-30/109&nbsp;[<span class="red">1</span>]<a href="javascript:__doPostBack('Page','2')"> [2] </a><a href="javascript:__doPostBack('Page','3')"> [3] </a><a href="javascript:__doPostBack('Page','4')"> [4] </a>&nbsp;</td></tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+</form>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>
