@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<div id="main2">
+  <h3>查看课程教学大纲(指导版)2.0版</h3>
+  <div id="page-nav">
+  <table cellpadding="0">
+    <tr><td>&nbsp;
+<input type="button" value="返回列表" onclick="fnOnUrlChange('/student/index.php?c=Kc&a=index&filter=%B5%C0%B5%C2%BE%AD');" />
+    </td></tr>
+  </table>
+  </div>
+  <div id="content">
+
+  <p class="b">&nbsp;一、课程基本信息</p>
+  <table cellpadding="0" class="data small solid">
+    <thead>
+    <tr>
+      <th>课程名称</th>
+      <th>学分</th>
+      <th>总学时</th>
+      <th>理论学时</th>
+      <th>实践学时</th>
+      <th>课程管理单位</th>
+      <th>教研室</th>
+      <th>校选课类别</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr class="even">
+      <td>《道德经》导读</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td>
+32      </td>
+      <td>
+0      </td>
+      <td>通识教育中心</td>
+      <td></td>
+      <td>人文艺术类-人文类</td>
+    </tr>
+    </tbody>
+  </table>
+  <br style="display:inline;line-height:2px;" />
+
+  <table cellpadding="0" class="form">
+    <tr>
+      <th width="90">课程代码</th>
+      <td class="left"></td>
+    </tr>
+    <tr>
+      <th>英文名称</th>
+      <td class="left">Introduction to Tao Te Ching</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;二、课程性质、目的与要求</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td class="left">本课程是面向全院同学的通识选修课，是一门理论性较强的综合应用型课程。一般在第二、三学年开设。本课程以理论教学为主，旨在引导学生研读中国传统道家经典《道德经》，从中领悟为人处事的道理，深切感悟《道德经》中的国学智慧，把自己培养成为具有深厚哲学修养的现代人才。本课程有利于提升学生的文化素质和文化修养，培养学生健全的人格；拓展学生的知识视野，进一步丰富学生的知识结构；培养学生创新思维及创新能力，增强社会适应能力。<br />
+　　通过本课程的学习，使学生了解《道德经》作为我国道家学派和道教最著名的一部经典——综罗百代，广博精微，以“道”为核心，建构了上至帝王御世，下至隐士修身，蕴含无比丰富的哲理体系。通过对《道德经》的介绍、解读，使学生能够理解和掌握其中各章句的基本含义并从中了解我国国学文化的博大精深。在培养学生热爱传统文化情感的同时，让学生能初步从整体上掌握《道德经》中关于人生哲理的论述，并用以指导自己的人生，为形成正确的人生观与价值观提供有益帮助。</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;三、先修要求</p>
+  <p>&nbsp;<span class="b">修读条件</span></p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td class="left">无</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p>&nbsp;<span class="b">先修课程</span>：该课程必须修读合格方能开始本课程的学习</p>
+  <table cellpadding="0" class="data small solid" id="data_table" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">课程代码</th>
+      <th>课程名称</th>
+      <th width="200">课程学分</th>
+    </tr>
+    </thead>
+    <tbody>
+        </tbody>
+    <tr><td class="left" colspan="6">&nbsp;&nbsp;
+<b>先修关系</b>：
+    </td></tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;四、课程基本内容</p>
+  <table cellpadding="0" class="data small solid" id="data_table2" no_mark>
+    <thead>
+    <tr>
+      <th>标题</th>
+      <th width="80">理论学时</th>
+      <th width="80">实践学时</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td class="left">第一章　老子思想概述(2学时)</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.从老子到孙子；<br />
+　　2.内用黄老，外示儒术(重点)；<br />
+　　3.黄老的内涵(重点)；<br />
+　　4.汉文帝与黄老学说；<br />
+　　5.阴柔不是阴谋(难点)；<br />
+　　6.道家思想与儒家思想。<br />
+　　教学要求：了解老子思想的渊源；理解老子在中国传统文化中的重要地位；掌握黄老学说的内涵。      </td>
+    </tr>
+        <tr>
+      <td class="left">第二章　老子构建“道”思想的思维方法(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.深刻道论的形象阐明(重点)；<br />
+　　2.“得道忘言”的形象塑造(难点)；<br />
+　　3.“大象无形”通妙道；<br />
+　　4.“有无相生”促创新。<br />
+　　教学要求：了解“有无相生”含义；理解老子“道”思想综罗百代、广博精微的表述；掌握“大象无形”的作用及意义。      </td>
+    </tr>
+        <tr>
+      <td class="left">第三章　老子“道”思想的自然主义情怀(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.“道法自然”的科学追问(难点)；<br />
+　　2.“自然无为”彰显科学与人文的交融(重点)；<br />
+　　3.老子之道洋溢科学气质。<br />
+　　教学要求：了解老子之道洋溢的科学气质；理解“道法自然”的科学追问；掌握“自然无为”所彰显的科学与人文交融的深刻意境。      </td>
+    </tr>
+        <tr>
+      <td class="left">第四章　老子的修身、齐家、治国、平天下思想(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.道法自然：三才为之贞正；<br />
+　　2.尊道贵德：修身养生之要旨(重点)；<br />
+　　3.积善之家，必有余庆；<br />
+　　4.治大邦，若烹小鲜(难点)；<br />
+　　5.清静可以为天下正(难点)。<br />
+　　教学要求：了解道法自然的内涵以及“积善之家，必有余庆”的意义；理解“治大邦，若烹小鲜”与“清静可以为天下正”的意义；掌握“尊道贵德”修身养生的要旨。      </td>
+    </tr>
+        <tr>
+      <td class="left">第五章　老子之“愚”与人生道德境界(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.老子之“愚”与道德境界(难点)；<br />
+　　2.老子之“愚”与人生智慧；<br />
+　　3.老子之“愚”与成就自我(重点)。<br />
+　　教学要求：了解老子之“愚”是人们提升人生智慧的思想；理解老子之“愚”与人们道德境界修养的关系；掌握老子之“愚”——人们成就自我的有效方法。      </td>
+    </tr>
+        <tr>
+      <td class="left">第六章　老子的学习思想管窥(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+　　1.从学习思想看老子“道”之玄妙；<br />
+　　2.从“为学日益”到“绝学无忧”(难点)；<br />
+　　3.老子学习思想中“道”的指向(重点)；<br />
+　　4.虽古犹新的老子学习思想。<br />
+　　教学要求：了解学习思想中老子“道”之玄妙以及虽古犹新的学习思想；理解从“为学日益”到“绝学无忧”的道理；掌握老子学习思想中“道”的指向。      </td>
+    </tr>
+        <tr>
+      <td class="left">第七章　老子军事哲学思想(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.老子军事哲学中的辩证法思想(重点)；<br />
+　　2.老子的反战思想；<br />
+　　3.老子“以正治国、以奇治兵”的思想(难点)；<br />
+　　4.老子“善胜敌者不与”的思想。<br />
+　　教学要求：了解老子军事哲学思想；理解老子的反战思想以及用兵、治兵的思想；掌握老子军事哲学中的辩证法思想。      </td>
+    </tr>
+        <tr>
+      <td class="left">第八章　老子的修行思想探幽(4学时)</td>
+      <td>4</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.广为流传的“老子试徐甲”传说；<br />
+　　2.“知道为智，体道为德”的涵义(难点)；<br />
+　　3.“惟道是从”的修行精神(重点)；<br />
+　　4.体道、悟道、得道的关系(难点)。<br />
+　　教学要求：了解广为流传的“老子试徐甲”传说；理解“知道为智，体道为德”的涵义和体道、悟道、得道的关系；掌握“惟道是从”的修行精神，并应用到现实生活中去。      </td>
+    </tr>
+        <tr>
+      <td class="left">第九章　老子小国寡民的乌托邦思想(2学时)</td>
+      <td>2</td>
+      <td>0</td>
+    </tr>
+    <tr follow>
+      <td colspan="4" class="left">
+1.“小国寡民”思想的内涵(重点)；<br />
+　　2.“小国寡民”思想的现代意义(难点)。<br />
+　　教学要求：了解“小国寡民”思想；理解“小国寡民”思想的现代意义；掌握“小国寡民”思想的内涵。      </td>
+    </tr>
+        </tbody>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b">&nbsp;五、教材与教学参考资料</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <th width="90">建议使用教材</th>
+      <td class="left">《老子今注今译》，陈鼓应主编，商务印书馆，2008年。</td>
+    </tr>
+    <tr>
+      <th>教学参考资料</th>
+      <td class="left">1.《老子传真》，黄友敬主编，海峡文艺出版社，1998年。<br />
+　　2.《老子大道思想指要》，谢清果主编，宗教文化出版社，2008年。<br />
+　　3.《老子他说》，南怀瑾著述，复旦大学出版社，2011年。</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="khfs">&nbsp;六、考核方式与要求</p>
+  <table cellpadding="0" class="data small solid" id="data_table3" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">构成名称</th>
+      <th width="200">考核方式</th>
+      <th width="100">成绩比例</th>
+      <th>备注</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td>1</td>
+      <td>出勤</td>
+      <td>点名</td>
+      <td>10</td>
+      <td class="left"></td>
+    </tr>
+        <tr>
+      <td>2</td>
+      <td>平时</td>
+      <td>作业、课堂讨论</td>
+      <td>30</td>
+      <td class="left"></td>
+    </tr>
+        <tr>
+      <td>3</td>
+      <td>期末</td>
+      <td>开卷</td>
+      <td>60</td>
+      <td class="left"></td>
+    </tr>
+        </tbody>
+  </table>
+  </div>
+</div>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>

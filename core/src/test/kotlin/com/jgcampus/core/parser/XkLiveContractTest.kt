@@ -57,4 +57,33 @@ class XkLiveContractTest {
         // 合计 319 门（collectAllRounds 的拉取量）
         assertEquals(319, 20 + 178 + 109 + 12)
     }
+
+    // ---------- 开卷闭卷链路活体（课程库检索 → 大纲 → 考核表） ----------
+
+    @Test
+    fun `课程库检索 - filter 服务端过滤命中道德经`() {
+        // GET &filter=<GBK 主干名> 是服务端检索（2026-12-22 实测）：结果页与课程库同构 → 复用 parseCourseLib
+        val p = KcParser.parseCourseLib(res("xk1222_kc_search.html"))
+        assertEquals(1, p.courses.size)
+        val kc = p.courses.first()
+        assertEquals("《道德经》导读", kc.name)
+        // dgv2 + dgv3 双版本大纲链接都在
+        assertTrue(kc.syllabusUrls.any { it.contains("a=dgv2") && it.contains("kc_id=2852") })
+        assertTrue(kc.syllabusUrls.any { it.contains("a=dgv3") && it.contains("kc_id=2852") })
+    }
+
+    @Test
+    fun `大纲活体 - 道德经开卷 60 判无闭卷`() {
+        // 真实 dgv2（kc_id=2852）：出勤点名 10 / 平时作业课堂讨论 30 / 期末开卷 60
+        val a = SyllabusParser.parseAssessments(res("xk1222_ds_2852_v2.html"))
+        assertEquals(3, a.size)
+        assertEquals("期末", a[2].component)
+        assertEquals("开卷", a[2].mode)
+        assertEquals(60, a[2].percent)
+        assertEquals(false, SyllabusParser.hasClosedExam(a))
+        // dgv3（3.0 版）同页含考核表，解析不为空
+        val a3 = SyllabusParser.parseAssessments(res("xk1222_ds_2852_v3.html"))
+        assertTrue(a3.isNotEmpty())
+        assertEquals(false, SyllabusParser.hasClosedExam(a3))
+    }
 }

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="gbk">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>综合教务系统</title>
+<link href="http://static.xujc.com/inc/style.min.css?702" rel="stylesheet">
+<script src="http://static.xujc.com/inc/common_functions.min.js"></script>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="logo"></div>
+    <div id="menuinf">
+        <div id="inf">欢迎您，SWE24006</div>
+        <div id="menu">
+<ul id="nav">
+	<li><a href="#">基本信息</a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=index">通告信息</a></li>
+<li><a href="/student/index.php?c=Default&a=inf">个人信息</a></li>
+<li><a href="/student/index.php?c=Default&a=Kb">课程表</a></li>
+<li><a href="/student/index.php?c=Default&a=Wdkc">我的课程</a></li>
+<li><a href="/student/index.php?c=Default&a=sxjh">课程实习计划</a></li>
+<li><a href="/student/index.php?c=Default&a=tbk">调停补课信息</a></li>
+<li><a href="/student/index.php?c=Default&a=kq">学风情况</a></li>
+<li><a href="/student/index.php?c=Default&a=kqMxb">考勤明细</a></li>
+<li><a href="/student/index.php?c=Default&a=gzzd">规章制度</a></li>
+<li><a href="/student/index.php?c=Kc&a=index">课程库</a></li>
+<li><a href="/student/index.php?c=Client&a=index">移动端应用</a></li>
+<li><a href="/student/index.php?c=Default&a=pass">修改密码</a></li>
+		</ul>
+	</li>
+	<li><a href="#">信息查询</a>
+		<ul>
+<li><a href="/student/index.php?c=Search&a=ksap">1. 考试安排</a></li>
+<li><a href="/student/index.php?c=Search&a=pyfa">2. 培养方案</a></li>
+<li><a href="/student/index.php?c=Search&a=jcfy">3. 代办费查询</a></li>
+<li><a href="/student/index.php?c=Search&a=cj">4. 成绩查询</a></li>
+<li><a href="/student/index.php?c=Search&a=gpa">5. 绩点查询</a></li>
+<li><a href="/student/index.php?c=Search&a=zhcp">6. 综合测评</a></li>
+<li><a href="/student/index.php?c=Search&a=xytj">7. 学业统计</a></li>
+<li><a href="/student/index.php?c=Search&a=scxf">8. 双创学分</a></li>
+<li><a href="/student/index.php?c=Search&a=labor">9. 劳动教育实践</a></li>
+<li><a target="_blank" href="/pub/">10. 全校课表查询</a></li>
+<li><a target="_blank" href="https://jwb.xujc.com/2016/1229/c3426a50705/page.htm">11. 教务部学生用表</a></li>
+		</ul>
+	</li>
+	<li><a href="#">选课报名</a>
+		<ul>
+<li><a href="/student/index.php?c=Xk&a=index">选课</a></li>
+<li><a href="/student/index.php?c=Cbx&a=index">其他修课申请</a></li>
+<li><a href="/student/index.php?c=Bhk&a=index">补缓考申请</a></li>
+<li><a href="/student/index.php?c=QtKs&a=index">其他考试申请</a></li>
+<li><a href="/student/index.php?c=Cet&a=index">四六级考试图像采集</a></li>
+<li><a href="/student/index.php?c=BaoMing&a=index">国家普通话水平测试报名</a></li>
+		</ul>
+	</li>
+	<li><a href="#">调查申报</a>
+		<ul>
+<li><a href="/student/index.php?c=SzMx&a=index">学生综合素质表现申报</a></li>
+<li><a href="/student/index.php?c=Zzy&a=index">转专业申请</a></li>
+<li><a href="/student/index.php?c=Wzy&a=index">微专业申请</a></li>
+<li><a href="/student/index.php?c=Survey&a=index">学生问卷调查</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Pn&a=index">教学互评互促服务平台</a></li>
+	<li><a href="/student/index.php?c=Default&a=url"><span class="red">常用链接</span></a>
+		<ul>
+<li><a href="/student/index.php?c=Default&a=url">常用链接</a></li>
+<li><a target="_blank" href="/student/index.php?c=Default&a=room">教室借用预约系统</a></li>
+		</ul>
+	</li>
+	<li><a href="/student/index.php?c=Default&a=logout">退出</a></li>
+</ul>
+        </div>
+    </div>
+  </div>
+  <div id="main">
+    <div id="m_ext">
+<div id="main2">
+  <h3>查看课程教学大纲(指导版)3.0版</h3>
+  <div id="page-nav">
+  <table cellpadding="0">
+    <tr><td>&nbsp;
+<input type="button" value="返回列表" onclick="fnOnUrlChange('/student/index.php?c=Kc&a=index&filter=%B5%C0%B5%C2%BE%AD');" />
+    </td></tr>
+  </table>
+  </div>
+  <div id="content">
+  <p class="b" id="jbxx">&nbsp;一、基本信息</p>
+  <table cellpadding="0" class="data small solid">
+    <thead>
+    <tr>
+      <th>课程代码</th>
+      <th>课程名称(中文)</th>
+      <th>课程名称(英文)</th>
+      <th>学分</th>
+      <th>理论学时</th>
+      <th>实践学时</th>
+      <th>课程层次</th>
+      <th>课程管理单位</th>
+      <th>教研室</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr class="even">
+      <td>X0090</td>
+      <td>《道德经》导读</td>
+      <td>Introduction to Tao Te Ching</td>
+      <td>2</td>
+      <td>
+32      </td>
+      <td>
+0      </td>
+      <td>本科</td>
+      <td>通识教育中心</td>
+      <td></td>
+    </tr>
+    </tbody>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="kcjj">&nbsp;二、课程简介</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td width="120" class="even center"><p class="b">课程性质:</p></td>
+      <td class="left">根据联合国教科文组织统计，《道德经》是除了《圣经》以外，被翻译成外国文字发布量最多的文化名著，他的思想蕴含极为丰富的人生哲理与智慧，深深的影响了几千年的中华文化。而本课程作为面向全校各专业学生的通识选修课，可以让学生藉此了解《道德经》的传统文化内涵之外，更能藉由理解古人的智慧，开阔视野，提高人文素养，树立正确的历史文化观以及人生价值观。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">主要内容:</p></td>
+      <td class="left">本课程会将《道德经》的内容进行分类，从中抽译出跟当代以及现今大学生比较关心和关联的内容，分别从老子的政治观、自然观、伦理观、为人处事观、养生观等，来对《道德经》的思想在当代的意涵进行分析和解读。培养学生形成更深层次的文化关怀与使命意识。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">课程目标<br />预期素质获得:</p></td>
+      <td class="left">1.对中国传统文化有更深一层的认识。<br />
+2.藉由理解古人的智慧，开阔视野，提高人文素养，树立正确的历史文化观以及人生价值观。<br />
+3.增强学生对中国传统文化的认识，促进其文化自信。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">课程目标<br />预期能力获得:</p></td>
+      <td class="left">1.增强学生阅读古文的能力。<br />
+2.提升其对一些人生价值和为人处世等道理的思考能力。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">课程目标<br />预期知识获得:</p></td>
+      <td class="left">1.可以正确的认识《道德经》这本书及其思想内涵。<br />
+2.更深入的理解老子这个人及其在中国传统文化上所扮演的角色及其重要性。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">基本要求:</p></td>
+      <td class="left">1.要求学生要有基本的阅读古文以及理解的能力。<br />
+2.要求学生能深入的去思考古人的价值观和其蕴含的智慧，以便能在自己的人生中有所启发和运用。</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="jc">&nbsp;三、教材及教学参考资料</p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td width="120" class="even center"><p class="b">使用教材:</p></td>
+      <td class="left">自编教材以及《老子注译及评介》，陈鼓应 ，中华书局，2014年版。</td>
+    </tr>
+    <tr>
+      <td class="even center"><p class="b">教学参考资料:</p></td>
+      <td class="left">1.《老子研读》，董平，中华书局，2015年版。<br />
+2.《曾仕强详解道德经：道经+德经》，曾仕强，民主与建设出版社，2018年版。<br />
+3.《老子他说》，南怀瑾，东方出版社，2019年版。</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="xxyq">&nbsp;四、先修要求</p>
+  <p>&nbsp;<span class="b">修读条件</span></p>
+  <table cellpadding="0" class="form">
+    <tr>
+      <td class="left">无</td>
+    </tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p>&nbsp;<span class="b">先修课程</span>：该课程必须修读合格方能开始本课程的学习</p>
+  <table cellpadding="0" class="data small solid" id="data_table" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">课程代码</th>
+      <th>课程名称</th>
+      <th width="200">课程学分</th>
+    </tr>
+    </thead>
+    <tbody>
+        </tbody>
+    <tr><td class="left" colspan="6">&nbsp;&nbsp;
+<b>先修关系</b>：
+    </td></tr>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="jxap">&nbsp;五、教学安排</p>
+  <table cellpadding="0" class="data small solid" id="data_table2" no_mark>
+    <thead>
+    <tr>
+      <th width="50">课次</th>
+      <th width="50">教学周</th>
+      <th width="40">理论<br />学时</th>
+      <th width="40">实践<br />学时</th>
+      <th>教学内容<br>（含课程思政映射与融入点）</th>
+      <th>作业<br>（包含预习安排、练习题、<br>知识拓展三部分）</th>
+      <th>思考点</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td>1</td>
+      <td>1</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+导论，《道德经》的来源、内容以及老子这个人<br />
+在当今学习《道德经》的意义和价值</td>
+      <td class="left">预习：上网浏览与《道德经》以及老子相关的讯息介绍。 <br />
+在游览的相关信息中梳理出有意义和价值的数据。</td>
+      <td class="left">在当今社会发展快速、信息日新月异的时代，学习《道德经》的意义和价值？</td>
+    </tr>
+        <tr>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的形上思想（宇宙和自然观）：<br />
+把《道德经》中有关宇宙和自然观的主要相关文献列举出来进行解读和分析。<br />
+重点：道的定义以及道无所不在的意涵</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">宇宙或自然法则和规律与人的关系？</td>
+    </tr>
+        <tr>
+      <td>3</td>
+      <td>3</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的形上思想（宇宙和自然观）：<br />
+把《道德经》中有关宇宙和自然观的主要相关文献列举出来进行解读和分析。<br />
+重点：道运行的原理和方法</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">人类与自然环境的关系？</td>
+    </tr>
+        <tr>
+      <td>4</td>
+      <td>4</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的政治观（为政之道）：<br />
+把《道德经》中有关为政之道的主要相关文献列举出来进行解读和分析。<br />
+重点：治理国家的方法</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">如何能做一个贤明的统治者或领导？</td>
+    </tr>
+        <tr>
+      <td>5</td>
+      <td>5</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">《道德经》中的政治观（治国之道）：<br />
+把《道德经》中有关治国之道的主要相关文献列举出来进行解读和分析。<br />
+重点：国家的理想型态</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">怎样型态的国家才是能百姓能安居乐业，幸福感爆棚的？</td>
+    </tr>
+        <tr>
+      <td>6</td>
+      <td>6</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的政治观（为政治国之道）：<br />
+把《道德经》中有关的主要相关文献列举出来进行解读和分析。<br />
+重点：统治的艺术</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">如何能做到日理万机又能从容自若？</td>
+    </tr>
+        <tr>
+      <td>7</td>
+      <td>7</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的伦理思想（道德观）：<br />
+把《道德经》中有关的主要相关文献列举出来进行解读和分析。<br />
+重点：如何看待社会已经形成的道德观</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">老子是如何理解道德的？以及其价值与意义？</td>
+    </tr>
+        <tr>
+      <td>8</td>
+      <td>8</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的伦理思想（道德观）：<br />
+把《道德经》中有关伦理思想的主要相关文献列举出来进行解读和分析。<br />
+重点：为人处世的最高境界</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">如何能做到为善不欲人知，不着痕迹的善行？</td>
+    </tr>
+        <tr>
+      <td>9</td>
+      <td>9</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的人生态度（为人处世观）：<br />
+把《道德经》中有关为人处世观的主要相关文献列举出来进行解读和分析。<br />
+重点：活在重重枷锁的人世间，如何突破？</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">老子为何要打破美丑、善恶、高低等，后天人为造作而来的价值观？以及你如何看待其主张？</td>
+    </tr>
+        <tr>
+      <td>10</td>
+      <td>10</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的人生态度（为人处世观）：<br />
+把《道德经》中有关为人处世观的主要相关文献列举出来进行解读和分析。<br />
+重点：在人际关系中如何做到“不争”的境界？</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">如何能做到不争而人又莫能与你争的境界？</td>
+    </tr>
+        <tr>
+      <td>11</td>
+      <td>11</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的人生态度（为人处世观）：<br />
+把《道德经》中有关为人处世观的主要相关文献列举出来进行解读和分析。<br />
+重点：“以柔克刚”为人处世之道</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">何谓“以柔克刚”？</td>
+    </tr>
+        <tr>
+      <td>12</td>
+      <td>12</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的人生态度（为人处世观）：<br />
+把《道德经》中有关为人处世观的主要相关文献列举出来进行解读和分析。<br />
+重点：“谦逊”的意义和价值</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">谦逊的好处？</td>
+    </tr>
+        <tr>
+      <td>13</td>
+      <td>13</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的人生态度（为人处世观）：<br />
+把《道德经》中有关为人处世观的主要相关文献列举出来进行解读和分析。<br />
+重点：“以退为进”的为人处世之道</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">以退为进的智慧？</td>
+    </tr>
+        <tr>
+      <td>14</td>
+      <td>14</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的修养论（养生观）：<br />
+把《道德经》中有关修养论的主要相关文献列举出来进行解读和分析。<br />
+重点：老子的“养生观”</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">老子的养生之道有哪些？</td>
+    </tr>
+        <tr>
+      <td>15</td>
+      <td>15</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">教学形式：理论讲授<br />
+《道德经》中的艺术观：<br />
+把《道德经》中有关艺术观的主要相关文献列举出来进行解读和分析。<br />
+重点：老子的“艺术观”</td>
+      <td class="left">预习：选录出来的相关文献。<br />
+练习：翻译其中一篇文献。<br />
+知识扩展：阅读与本周思考点相关的课外书籍或论文。</td>
+      <td class="left">中国自然山水画为什么是黑白的？且为何重视的是留白的部份？</td>
+    </tr>
+        <tr>
+      <td>16</td>
+      <td>16</td>
+      <td>2</td>
+      <td>0</td>
+      <td class="left">期末考核</td>
+      <td class="left">期末考核</td>
+      <td class="left">期末考核</td>
+    </tr>
+        </tbody>
+  </table>
+  <br style="display:inline;line-height:5px;" />
+
+  <p class="b" id="khfs">&nbsp;六、考核要求</p>
+  <table cellpadding="0" class="data small solid" id="data_table3" no_mark>
+    <thead>
+    <tr>
+      <th width="50">序号</th>
+      <th width="100">成绩构成</th>
+      <th width="200">考核方式</th>
+      <th width="100">成绩比例</th>
+      <th width="90">考试时长(分钟)</th>
+      <th>评分标准</th>
+    </tr>
+    </thead>
+    <tbody>
+        <tr>
+      <td>1</td>
+      <td>出勤</td>
+      <td>随堂</td>
+      <td>10</td>
+      <td></td>
+      <td class="left"><p>曠課1次扣2分,曠課4次.直接拒絕期末考核.</p></td>
+    </tr>
+        <tr>
+      <td>2</td>
+      <td>平时</td>
+      <td>课堂作业，课堂表现</td>
+      <td>30</td>
+      <td></td>
+      <td class="left"><p>依據作業完成的質量,是否獨立完成,有否按時提交,以及上課是否積極參與互動來做評定.</p></td>
+    </tr>
+        <tr>
+      <td>3</td>
+      <td>期末</td>
+      <td>开卷</td>
+      <td>60</td>
+      <td>90</td>
+      <td class="left"><p>90-100分,立意原創,觀點明確,內容完整,邏輯清楚,語言通暢.</p>
+
+<p>80-89分,立意原創,觀點明確,內容較完整,邏輯較清楚,語言通暢.</p>
+
+<p>70-79分,有一定立意,內容原創,邏輯基本清楚,符合本課程基本要求.</p>
+
+<p>60-69分,有基本觀點,內容基本完整,基本符合本課程的要求.</p>
+
+<p>60分以下,沒有基本觀點,內容缺乏邏輯和課程不相關,基本不符合本課程的要求.</p></td>
+    </tr>
+        </tbody>
+  </table>
+  <br style="display:inline;line-height:10px;" />
+  </div>
+</div>
+    </div>
+  </div>
+  <div id="footer">Copyright &copy; 2013 <a href="http://www.jgxy.xmu.edu.cn" target="_blank">厦门大学嘉庚学院</a>, All Rights Reserved</div>
+</div>
+</body>
+</html>
