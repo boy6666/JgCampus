@@ -36,6 +36,9 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
  */
 private val LightColors = lightColorScheme(
     primary = Seed,
+    onPrimary = LightSurface,
+    primaryContainer = Color(0xFFD5E8FA),
+    onPrimaryContainer = Color(0xFF002B4E),
     surface = LightSurface,
     onSurface = LightOnSurface,
     // background 同步覆盖：Scaffold 等默认取 background，
@@ -51,6 +54,9 @@ private val LightColors = lightColorScheme(
 
 private val DarkColors = darkColorScheme(
     primary = Seed,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF0B3D5E),
+    onPrimaryContainer = Color(0xFFC5E4FF),
     surface = DarkSurface,
     onSurface = DarkOnSurface,
     background = DarkSurface,

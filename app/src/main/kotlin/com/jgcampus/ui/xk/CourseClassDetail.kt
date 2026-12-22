@@ -17,13 +17,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +38,7 @@ import com.jgcampus.core.model.AssessmentComponent
 import com.jgcampus.core.model.XkCourseClass
 import com.jgcampus.data.store.SyllabusEntry
 import com.jgcampus.ui.glass.GlassDialog
+import com.jgcampus.ui.theme.semanticColors
 import java.time.format.DateTimeFormatter
 
 /**
@@ -50,7 +58,33 @@ fun CourseClassDetailDialog(
     onToggleSelect: () -> Unit,
     onSwapTo: (XkCourseClass) -> Unit,
 ) {
-    var showSiblings by remember { mutableIntStateOf(0) } // 0=详情 1=换班列表
+    // remember(cls.id)：同一个调用点换课程班时必须复位，否则会带着上一个班的页签/待确认状态
+    var showSiblings by remember(cls.id) { mutableIntStateOf(0) } // 0=详情 1=换班列表
+    // 换班二次确认：点其他班只挂起候选，确认后才真的换（避免误触把已选班换掉）
+    var pendingSwap by remember(cls.id) { mutableStateOf<XkCourseClass?>(null) }
+    val swapTarget = pendingSwap
+    if (swapTarget != null) {
+        // 与详情共用同一对话框位（GlassDialog 必须挂在主窗口坐标，不能嵌套）
+        GlassDialog(
+            visible = true,
+            onDismissRequest = { pendingSwap = null },
+            title = "确认换班",
+            textString = buildString {
+                append("将从《${cls.name}》换到《${swapTarget.name}》。\n\n")
+                append("上课时间：${cls.timeText.ifEmpty { "待定" }} → ${swapTarget.timeText.ifEmpty { "待定" }}\n")
+                append("教师：${cls.teacher.ifEmpty { "待定" }} → ${swapTarget.teacher.ifEmpty { "待定" }}\n\n")
+                append("仅调整本页的选课计划，正式选课仍在教务系统完成。")
+            },
+            confirmText = "换班",
+            onConfirm = {
+                pendingSwap = null
+                onSwapTo(swapTarget)
+            },
+            dismissText = "取消",
+            onDismiss = { pendingSwap = null },
+        )
+        return
+    }
     // lessons：GlassDialog 尾参是 textMaxHeight: Dp，正文必须具名 text = {}
     GlassDialog(
         visible = true,
@@ -58,7 +92,7 @@ fun CourseClassDetailDialog(
         title = cls.baseName,
         text = {
             if (showSiblings == 1) {
-                SiblingListBody(siblings, cls.id, onSwapTo)
+                SiblingListBody(siblings, cls.id, onPick = { pendingSwap = it })
             } else {
                 DetailBody(cls, syllabusEntries, clashTexts)
             }
@@ -77,6 +111,7 @@ fun CourseClassDetailDialog(
 @Composable
 private fun DetailBody(cls: XkCourseClass, entries: List<SyllabusEntry>, clashTexts: List<String>) {
     val scheme = MaterialTheme.colorScheme
+    val sem = semanticColors()
     Column(Modifier.verticalScroll(rememberScrollState())) {
         InfoLine("老师", cls.teacher.ifEmpty { "待定" })
         InfoLine("时间地点", cls.timeText.ifEmpty { "待定" })
@@ -87,17 +122,17 @@ private fun DetailBody(cls: XkCourseClass, entries: List<SyllabusEntry>, clashTe
         if (cls.limitDesc.isNotBlank()) InfoLine("限制描述", cls.limitDesc)
         if (cls.note.isNotBlank()) InfoLine("备注", cls.note)
         Spacer(Modifier.height(10.dp))
-        // 冲突预检卡：红=有冲突 / 绿=无冲突（只读提示，App 无选课提交入口）
+        // 冲突预检卡：danger=有冲突 / success=无冲突（只读提示，App 无选课提交入口）
         Text(
             if (clashTexts.isEmpty()) "✓ 冲突预检通过：与已选课程和已有课表均无时间冲突"
             else clashTexts.joinToString("\n"),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = if (clashTexts.isEmpty()) Color(0xFF34C759) else scheme.error,
+            color = if (clashTexts.isEmpty()) sem.success else sem.danger,
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    (if (clashTexts.isEmpty()) Color(0xFF34C759) else scheme.error).copy(alpha = 0.10f),
+                    if (clashTexts.isEmpty()) sem.successContainer else sem.dangerContainer,
                     RoundedCornerShape(10.dp),
                 )
                 .padding(10.dp),
@@ -110,17 +145,20 @@ private fun DetailBody(cls: XkCourseClass, entries: List<SyllabusEntry>, clashTe
             var picked by remember { mutableIntStateOf(0) }
             Row(Modifier.horizontalScroll(rememberScrollState())) {
                 entries.forEachIndexed { i, e ->
+                    val selected = i == picked
                     Text(
                         e.title,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = if (i == picked) scheme.primary else scheme.onSurfaceVariant,
+                        color = if (selected) scheme.primary else scheme.onSurfaceVariant,
                         modifier = Modifier
-                            .clickable { picked = i }
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(8.dp))
                             .background(
-                                scheme.primary.copy(alpha = if (i == picked) 0.12f else 0.05f),
-                                RoundedCornerShape(8.dp),
+                                scheme.primary.copy(alpha = if (selected) 0.12f else 0.05f),
                             )
+                            .clickable(role = Role.Tab) { picked = i }
+                            .semantics { this.selected = selected }
                             .padding(horizontal = 10.dp, vertical = 6.dp),
                     )
                     Spacer(Modifier.width(6.dp))
@@ -177,31 +215,50 @@ private fun AssessmentTable(rows: List<AssessmentComponent>) {
     }
 }
 
-/** 同课名多班换班列表（含本班高亮；点击即换）。 */
+/** 同课名多班换班列表（含本班高亮；点击只挂起候选，由外层二次确认后才换）。 */
 @Composable
 private fun SiblingListBody(
     siblings: List<XkCourseClass>,
     currentId: Int,
-    onSwapTo: (XkCourseClass) -> Unit,
+    onPick: (XkCourseClass) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text("同课名班级（点击换班）", fontSize = 12.sp, color = scheme.onSurfaceVariant)
+        Text("同课名班级（点击后需确认换班）", fontSize = 12.sp, color = scheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         siblings.forEach { s ->
-            Text(
-                buildString {
-                    append(if (s.id == currentId) "● " else "○ ")
-                    append(s.name)
-                },
-                fontSize = 12.sp,
-                fontWeight = if (s.id == currentId) FontWeight.Medium else FontWeight.Normal,
-                color = if (s.id == currentId) scheme.primary else scheme.onSurface,
-                modifier = Modifier
+            val current = s.id == currentId
+            Row(
+                Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = s.id != currentId) { onSwapTo(s) }
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(
+                        enabled = !current,
+                        role = Role.Button,
+                        onClickLabel = if (current) null else "换到这个班（需确认）",
+                    ) { onPick(s) }
+                    .semantics {
+                        contentDescription = buildString {
+                            append(if (current) "当前班级 " else "换班候选 ")
+                            append(s.name)
+                            append("，")
+                            append(s.timeText.ifEmpty { "时间待定" })
+                        }
+                    }
                     .padding(vertical = 8.dp),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    buildString {
+                        append(if (current) "● " else "○ ")
+                        append(s.name)
+                    },
+                    fontSize = 12.sp,
+                    fontWeight = if (current) FontWeight.Medium else FontWeight.Normal,
+                    color = if (current) scheme.primary else scheme.onSurface,
+                )
+            }
         }
     }
 }
