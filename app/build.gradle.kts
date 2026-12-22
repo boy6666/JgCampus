@@ -13,8 +13,8 @@ android {
         applicationId = "com.jgcampus.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.5.11"
+        versionCode = 17
+        versionName = "0.5.12"
     }
 
     buildTypes {
